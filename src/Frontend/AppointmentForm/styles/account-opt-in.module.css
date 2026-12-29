@@ -1,0 +1,34 @@
+.wrap { margin-bottom: calc(var(--baf-rem) * 1); }
+
+.label {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--baf-rem) * 0.625);
+  min-height: var(--baf-control);
+  font-size: calc(var(--baf-rem) * 0.875);
+  font-weight: 500;
+  color: var(--baf-text);
+  cursor: pointer;
+}
+
+.label input {
+  flex: none;
+  width: calc(var(--baf-rem) * 1.25);
+  height: calc(var(--baf-rem) * 1.25);
+  margin: 0;
+  accent-color: var(--baf-primary);
+  cursor: pointer;
+}
+
+.label input:focus-visible {
+  outline: 2px solid var(--baf-border-focus);
+  outline-offset: 2px;
+}
+
+.hint {
+  margin: 0;
+  padding-inline-start: calc(var(--baf-rem) * 1.875);
+  font-size: calc(var(--baf-rem) * 0.8125);
+  line-height: 1.5;
+  color: var(--baf-text-muted);
+}

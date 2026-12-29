@@ -1,0 +1,5 @@
+.split { margin: calc(var(--baf-rem) * 0.5) 0 calc(var(--baf-rem) * 1); font-size: calc(var(--baf-rem) * 0.875); }
+.row { display: flex; justify-content: space-between; gap: calc(var(--baf-rem) * 0.75); padding: calc(var(--baf-rem) * 0.25) 0; }
+.row dt, .row dd { margin: 0; font-weight: 400; }
+.row dd { white-space: nowrap; }
+.row:first-child dt, .row:first-child dd { font-weight: 600; }

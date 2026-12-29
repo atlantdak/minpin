@@ -1,0 +1,287 @@
+/* admin-calendar.css — the bookings calendar: day, week, month. */
+
+.minpin-app .cal { --hour: 88px; }
+/* Narrow: List / Calendar takes its own row above the toolbar. */
+.minpin-app .cal-switch { margin-bottom: var(--s-3); }
+
+/* ── Toolbar ──────────────────────────────────────────────── */
+.minpin-app .cal-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
+.minpin-app .cal .page-hd-block--row { align-items: flex-start; }
+.minpin-app .cal-nav { display: flex; align-items: center; gap: var(--s-1); min-width: 0; }
+.minpin-app .cal-nav__back { transform: rotate(180deg); }
+.minpin-app .cal-nav__date {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: var(--ctl-md);
+  padding: 0 var(--s-2);
+  border-radius: var(--radius-control);
+  color: var(--text);
+  font-size: var(--t-lead);
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  cursor: pointer;
+}
+.minpin-app .cal-nav__date:hover { background: var(--surface-muted); }
+.minpin-app .cal-nav__date:focus-within { outline: 2px solid var(--brand-mark); outline-offset: 1px; }
+/* The date field lies over the title unseen: a press anywhere opens the browser's own calendar. */
+.minpin-app .cal-nav__date input { position: absolute; inset: 0; width: 100%; height: 100%; min-width: 0; padding: 0; border: 0; font-size: var(--t-input); opacity: 0; cursor: pointer; }
+.minpin-app .cal-nav__date input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; cursor: pointer; }
+.minpin-app .cal-chips .applied-chips { display: flex; flex-wrap: wrap; margin: 0; }
+.minpin-app .cal-body { margin-top: var(--s-3); }
+.minpin-app .cal-note { margin: var(--s-2) 0; color: var(--text-subtle); font-size: var(--t-body); }
+.minpin-app .cal-note:empty { display: none; }
+.minpin-app .cal-warning { display: flex; align-items: center; gap: var(--s-2); margin: var(--s-3) 0 0; padding: var(--s-2) var(--s-3); border-radius: var(--radius-control); background: var(--warning-tint); color: var(--warning-ink); font-size: var(--t-body); }
+.minpin-app .cal-warning svg { flex: none; }
+.minpin-app .cal-empty { margin: 0; padding: var(--s-8) var(--s-4); border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface); color: var(--text-subtle); font-size: var(--t-lead); text-align: center; }
+
+/* ── A visit. The edge says the status as well as the colour ── */
+.minpin-app :is(.cal-visit, .cal-chip, .cal-stream__row) { --tint: var(--surface-sunken); --ink: var(--text-subtle); --mark: var(--text-muted); }
+.minpin-app :is(.cal-visit, .cal-chip, .cal-stream__row)[data-tone="brand"] { --tint: var(--brand-tint); --ink: var(--brand-ink); --mark: var(--brand-mark); }
+.minpin-app :is(.cal-visit, .cal-chip, .cal-stream__row)[data-tone="warning"] { --tint: var(--warning-tint); --ink: var(--warning-ink); --mark: var(--warning-mark); }
+.minpin-app :is(.cal-visit, .cal-chip, .cal-stream__row)[data-tone="info"] { --tint: var(--info-tint); --ink: var(--info-ink); --mark: var(--info-mark); }
+.minpin-app :is(.cal-visit, .cal-chip, .cal-stream__row)[data-tone="error"] { --tint: var(--error-tint); --ink: var(--error-ink); --mark: var(--error-mark); }
+.minpin-app :is(.cal-visit, .cal-chip, .cal-stream__row)[data-tone="violet"] { --tint: var(--cat-violet-tint); --ink: var(--cat-violet-ink); --mark: var(--cat-violet-mark); }
+
+.minpin-app :is(.cal-visit, .cal-chip) {
+  overflow: hidden;
+  border: 1px solid var(--mark);
+  border-inline-start-width: 4px;
+  border-radius: var(--radius-control);
+  background: var(--tint);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--t-meta);
+  line-height: 1.3;
+  text-align: start;
+  cursor: pointer;
+}
+.minpin-app :is(.cal-visit, .cal-chip)[data-edge="soft"] { border-style: dashed; border-inline-start-style: solid; }
+.minpin-app :is(.cal-visit, .cal-chip)[data-edge="dashed"] { border-style: dashed; }
+.minpin-app :is(.cal-visit, .cal-chip)[data-edge="dotted"] { border-style: dotted; }
+.minpin-app [data-edge="struck"] :is(b, span) { text-decoration: line-through; }
+.minpin-app .cal-visit { position: absolute; z-index: 2; display: flex; flex-direction: column; min-width: 0; padding: 3px 6px; }
+.minpin-app .cal-visit > * { flex: none; overflow: hidden; max-width: 100%; text-overflow: ellipsis; white-space: nowrap; }
+.minpin-app .cal-visit b { font-weight: 600; }
+.minpin-app .cal-visit small { font-size: var(--t-meta); }
+.minpin-app .cal-visit[data-short] { flex-direction: row; gap: 6px; align-items: center; padding-block: 0; }
+.minpin-app .cal-visit[data-short] > span { flex: 0 1 auto; }
+.minpin-app .cal-visit[data-short] small { display: none; }
+.minpin-app .cal-visit[data-moving] { opacity: .45; }
+.minpin-app .cal-visit--ghost { z-index: 6; inset-inline: 2px; box-shadow: var(--shadow-lift); pointer-events: none; }
+.minpin-app .cal-chip { display: block; width: 100%; min-height: 26px; padding: 2px 6px; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.minpin-app .cal-chip b { font-weight: 600; }
+.minpin-app :is(.cal-visit, .cal-chip):hover { box-shadow: var(--shadow-md); }
+.minpin-app .cal :is(button):focus-visible { outline: 2px solid var(--brand-mark); outline-offset: 1px; }
+
+/* ── Time axis ────────────────────────────────────────────── */
+.minpin-app .cal-grid {
+  --axis: 64px;
+  overflow: auto;
+  max-height: max(360px, calc(100dvh - var(--host-bar) - 210px));
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  overscroll-behavior-x: contain;
+}
+.minpin-app .cal-grid.is-dragging { cursor: grabbing; user-select: none; }
+.minpin-app .cal-grid.is-dragging button { cursor: grabbing; }
+.minpin-app :is(.cal-grid__heads, .cal-grid__body) { display: grid; grid-template-columns: var(--axis) repeat(var(--cols), minmax(150px, 1fr)); width: max(100%, calc(var(--axis) + var(--cols) * 150px)); }
+.minpin-app .cal-grid__heads { position: sticky; top: 0; z-index: 8; border-bottom: 1px solid var(--line); background: var(--surface); }
+.minpin-app .cal-grid__corner { position: sticky; inset-inline-start: 0; z-index: 1; background: var(--surface); }
+.minpin-app .cal-grid__head { display: flex; align-items: center; gap: var(--s-2); min-width: 0; padding: var(--s-2); border-inline-start: 1px solid var(--line-soft); }
+.minpin-app .cal-who { display: grid; min-width: 0; line-height: 1.3; }
+.minpin-app .cal-who > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.minpin-app .cal-who b { color: var(--text); font-size: var(--t-body); font-weight: 600; }
+.minpin-app .cal-who small { color: var(--text-subtle); font-size: var(--t-meta); }
+.minpin-app .cal-grid__body { height: calc(var(--hour) * var(--hours)); }
+.minpin-app .cal-grid__axis { position: sticky; inset-inline-start: 0; z-index: 7; background: var(--surface); }
+.minpin-app .cal-grid__axis span { position: absolute; inset-inline: 0; padding: 2px var(--s-2) 0 0; color: var(--text-subtle); font-size: var(--t-meta); font-variant-numeric: tabular-nums; text-align: end; }
+.minpin-app .cal-col {
+  position: relative;
+  overflow: hidden;
+  border-inline-start: 1px solid var(--line-soft);
+  background-image: linear-gradient(var(--line-soft) 1px, transparent 1px);
+  background-size: 100% var(--hour);
+}
+.minpin-app :is(.cal-col__off, .cal-col__rest) { position: absolute; inset-inline: 0; }
+.minpin-app .cal-col__off { background: repeating-linear-gradient(135deg, var(--line-soft) 0 1px, transparent 1px 7px), color-mix(in srgb, var(--surface-sunken) 45%, transparent); }
+.minpin-app .cal-col__rest { padding: 3px var(--s-2); border-block: 1px dashed var(--line-strong); background: var(--surface-muted); color: var(--text-subtle); font-size: var(--t-meta); }
+.minpin-app .cal-col__now { position: absolute; z-index: 5; inset-inline: 0; border-top: 2px solid var(--error-mark); pointer-events: none; }
+.minpin-app .cal-col__now::before { content: ""; position: absolute; top: -5px; inset-inline-start: 0; width: 8px; height: 8px; border-radius: var(--radius-pill); background: var(--error-mark); }
+.minpin-app .cal-free { position: absolute; z-index: 1; inset: 0; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
+.minpin-app .cal .cal-free:focus-visible { outline-offset: -2px; }
+.minpin-app .cal-free__mark {
+  position: absolute;
+  inset-inline: 2px;
+  height: calc(var(--hour) / 4);
+  padding-inline: 6px;
+  border: 1px dashed var(--brand-mark);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--brand-ink);
+  font-size: var(--t-label);
+  line-height: 18px;
+  text-align: start;
+  opacity: 0;
+  pointer-events: none;
+}
+.minpin-app .cal-free:focus-visible + .cal-free__mark { z-index: 4; opacity: 1; }
+@media (hover: hover) {
+  .minpin-app .cal-grid:not(.is-dragging) .cal-free:hover + .cal-free__mark { opacity: 1; }
+}
+
+/* ── Day on a phone ───────────────────────────────────────── */
+.minpin-app .cal-people { margin: 0 calc(var(--s-3) * -1) var(--s-3); padding: 2px var(--s-3); overflow-x: auto; scrollbar-width: none; }
+.minpin-app .cal-people .chip-group { flex-wrap: nowrap; width: max-content; }
+.minpin-app .cal-people .chip { min-height: var(--tap); white-space: nowrap; }
+.minpin-app .cal-stream { overflow: hidden; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface); list-style: none; }
+.minpin-app .cal-stream li { margin: 0; }
+.minpin-app .cal-stream li + li { border-top: 1px solid var(--line-soft); }
+.minpin-app .cal-stream__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px var(--s-2);
+  width: 100%;
+  padding: var(--s-3) var(--s-4) var(--s-3) var(--s-3);
+  border: 0;
+  border-inline-start: 4px solid var(--mark);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--t-body);
+  text-align: start;
+  cursor: pointer;
+}
+.minpin-app .cal-stream__row[data-edge="dashed"] { border-inline-start-style: dashed; }
+.minpin-app .cal-stream__row[data-edge="dotted"] { border-inline-start-style: dotted; }
+.minpin-app .cal-stream__time { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+.minpin-app .cal-stream__row > b { grid-column: 1 / -1; font-size: var(--t-lead); font-weight: 600; overflow-wrap: anywhere; }
+.minpin-app .cal-stream__what { grid-column: 1 / -1; color: var(--text-subtle); overflow-wrap: anywhere; }
+.minpin-app .cal-stream__now { padding: 3px var(--s-4); border-top: 2px solid var(--error-mark) !important; color: var(--error-ink); font-size: var(--t-meta); font-weight: 600; }
+
+/* ── Week and month ───────────────────────────────────────── */
+.minpin-app :is(.cal-week, .cal-month) { overflow: auto; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface); }
+.minpin-app .cal-week { max-height: max(360px, calc(100dvh - var(--host-bar) - 210px)); }
+.minpin-app :is(.cal-week, .cal-month) table { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
+.minpin-app :is(.cal-week, .cal-month) :is(th, td) { padding: 0; border: 0; text-align: start; vertical-align: top; }
+.minpin-app :is(.cal-week, .cal-month) td { height: 1px; border-top: 1px solid var(--line-soft); }
+.minpin-app :is(.cal-week, .cal-month) :is(td + td, th + td) { border-inline-start: 1px solid var(--line-soft); }
+.minpin-app .cal-week thead th { position: sticky; top: 0; z-index: 3; border-bottom: 1px solid var(--line); background: var(--surface); }
+.minpin-app .cal-week thead th:first-child { width: 150px; }
+.minpin-app .cal-week tbody th { border-top: 1px solid var(--line-soft); }
+.minpin-app .cal-week__who { display: flex; align-items: center; gap: var(--s-2); padding: var(--s-3) var(--s-2); color: var(--text); font-size: var(--t-body); line-height: 1.3; overflow-wrap: anywhere; }
+.minpin-app .cal-week__who b { min-width: 0; font-weight: 600; }
+.minpin-app td[data-off] { background: color-mix(in srgb, var(--surface-sunken) 45%, transparent); }
+.minpin-app .cal-cell { display: flex; flex-direction: column; gap: 3px; height: 100%; min-height: 108px; padding: var(--s-1); }
+.minpin-app .cal-cell__hours { overflow: hidden; padding: 0 3px; color: var(--text-subtle); font-size: var(--t-label); text-overflow: ellipsis; white-space: nowrap; }
+.minpin-app .cal-cell__note { padding: 0 6px; color: var(--text-subtle); font-size: var(--t-meta); overflow-wrap: anywhere; }
+.minpin-app .cal-month td[data-closed] { background: repeating-linear-gradient(135deg, var(--line-soft) 0 1px, transparent 1px 7px), color-mix(in srgb, var(--surface-sunken) 45%, transparent); }
+.minpin-app .cal-dates { display: grid; gap: var(--s-2); margin: var(--s-3) 0 0; padding: 0; color: var(--text-subtle); font-size: var(--t-body); list-style: none; }
+.minpin-app .cal-dates li { margin: 0; overflow-wrap: anywhere; }
+.minpin-app .cal-dates b { color: var(--text); font-weight: 600; }
+.minpin-app .cal-more { min-height: 24px; padding: 0 6px; border: 0; border-radius: var(--radius-control); background: none; color: var(--text-subtle); font: inherit; font-size: var(--t-meta); font-weight: 600; text-align: start; cursor: pointer; }
+.minpin-app .cal-more:hover { background: var(--surface-muted); color: var(--text); }
+/* The rest of a cell is the place for a new booking. */
+.minpin-app .cal-add { display: grid; flex: 1 1 24px; place-items: center; min-height: 24px; padding: 0; border: 1px dashed transparent; border-radius: var(--radius-control); background: none; color: transparent; cursor: pointer; }
+.minpin-app .cal-add:is(:hover, :focus-visible) { border-color: var(--brand-mark); background: var(--surface-muted); color: var(--brand-ink); }
+
+.minpin-app .cal-dayhead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s-2); width: 100%; min-height: var(--tap); padding: var(--s-2); border: 0; border-radius: var(--radius-control); background: none; color: var(--text); font: inherit; font-size: var(--t-body); text-align: start; cursor: pointer; }
+.minpin-app .cal-dayhead:hover { background: var(--surface-muted); }
+.minpin-app .cal-dayhead b { font-weight: 600; }
+.minpin-app .cal-dayhead small { color: var(--text-subtle); font-size: var(--t-meta); }
+.minpin-app .cal-dayhead .cal-dayhead__note { flex: 0 0 100%; overflow-wrap: anywhere; }
+.minpin-app .cal-dayhead[data-today] b { color: var(--brand-ink); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.minpin-app .cal-grid__head > .cal-dayhead { margin: calc(var(--s-2) * -1); width: calc(100% + var(--s-4)); }
+
+.minpin-app .cal-days { display: grid; gap: var(--s-2); }
+.minpin-app .cal-days__day { display: grid; gap: var(--s-1); min-width: 0; padding: var(--s-2); border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface); }
+.minpin-app .cal-days .cal-dayhead { justify-content: space-between; }
+.minpin-app .cal-days .cal-chip { min-height: var(--tap); padding-inline: var(--s-2); font-size: var(--t-body); }
+.minpin-app .cal-days .cal-more { min-height: var(--tap); }
+
+.minpin-app .cal-month thead th { padding: var(--s-2); color: var(--text-subtle); font-size: var(--t-meta); font-weight: 600; }
+.minpin-app .cal-month td[data-other] { background: color-mix(in srgb, var(--surface-sunken) 45%, transparent); }
+.minpin-app .cal-date { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px; width: 100%; min-height: 32px; padding: 3px 6px; border: 0; border-radius: var(--radius-control); background: none; color: var(--text); font: inherit; font-size: var(--t-body); cursor: pointer; }
+.minpin-app .cal-date:hover { background: var(--surface-muted); }
+.minpin-app .cal-date b { font-weight: 600; }
+.minpin-app .cal-date small { color: var(--text-subtle); font-size: var(--t-meta); font-variant-numeric: tabular-nums; }
+.minpin-app .cal-date[data-today] b { min-width: 24px; padding: 2px 5px; border-radius: var(--radius-pill); background: var(--brand-fill); color: #fff; text-align: center; }
+.minpin-app .cal-date__load { flex: 0 0 100%; height: 4px; overflow: hidden; border-radius: 2px; }
+.minpin-app .cal-date__load i { display: block; height: 100%; border-radius: 2px; background: var(--brand-mark); }
+
+/* ── Card, filters, move ──────────────────────────────────── */
+.minpin-app .cal-card { display: grid; gap: var(--s-3); width: 300px; max-width: 100%; padding: var(--s-4); font-size: var(--t-body); }
+.minpin-app .dialog .cal-card { width: 100%; padding: 0; }
+/* The sheet has the name in its own title. */
+.minpin-app .dialog .cal-card__head > b { display: none; }
+.minpin-app .cal-card__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-2); }
+.minpin-app .cal-card__head > b { min-width: 0; color: var(--text); font-size: var(--t-title); font-weight: 600; overflow-wrap: anywhere; }
+.minpin-app :is(.cal-card, .cal-move) dl { display: grid; gap: var(--s-2); margin: 0; }
+.minpin-app :is(.cal-card, .cal-move) dl > div { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: var(--s-2); }
+.minpin-app :is(.cal-card, .cal-move) dt { color: var(--text-subtle); }
+.minpin-app :is(.cal-card, .cal-move) dd { margin: 0; color: var(--text); overflow-wrap: anywhere; }
+.minpin-app .cal-card__foot { display: flex; justify-content: flex-end; }
+.minpin-app .cal-card ul { overflow: auto; max-height: 260px; margin: 0; padding: 0; list-style: none; }
+.minpin-app .cal-card li { margin: 0; border-top: 1px solid var(--line-soft); }
+.minpin-app .cal-card__booking { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); width: 100%; min-height: 44px; padding: 0 2px; border: 0; background: none; color: var(--text); font: inherit; text-align: start; cursor: pointer; }
+.minpin-app .cal-card__booking:hover { background: var(--surface-muted); }
+.minpin-app .cal-card__booking b { min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+.minpin-app .cal-move { display: grid; gap: var(--s-3); font-size: var(--t-body); }
+.minpin-app .cal-move p { margin: 0; }
+.minpin-app .cal-filters { display: grid; gap: var(--s-3); width: 300px; max-width: 100%; max-height: min(620px, calc(100dvh - 120px)); padding: var(--s-4); overflow-y: auto; }
+.minpin-app .dialog .cal-filters { width: 100%; max-height: none; padding: 0; }
+.minpin-app .cal-filters .bk-select { width: 100%; }
+.minpin-app .cal-filters fieldset { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; padding: 0; border: 0; }
+.minpin-app .cal-filters legend { margin-bottom: var(--s-1); padding: 0; }
+.minpin-app .cal-filters .cal-note { grid-column: 1 / -1; margin-bottom: 0; font-size: var(--t-meta); }
+.minpin-app .cal-filters__status { display: flex; align-items: center; gap: var(--s-2); min-height: 36px; color: var(--text); font-size: var(--t-body); cursor: pointer; }
+.minpin-app .cal-filters__status input { flex: none; margin: 0; }
+.minpin-app .cal-filters__status i { flex: none; width: 8px; height: 8px; border-radius: var(--radius-pill); background: var(--text-muted); }
+.minpin-app .cal-filters__status i[data-tone="brand"] { background: var(--brand-mark); }
+.minpin-app .cal-filters__status i[data-tone="warning"] { background: var(--warning-mark); }
+.minpin-app .cal-filters__status i[data-tone="info"] { background: var(--info-mark); }
+.minpin-app .cal-filters__status i[data-tone="error"] { background: var(--error-mark); }
+.minpin-app .cal-filters__status i[data-tone="violet"] { background: var(--cat-violet-mark); }
+
+@media (max-width: 999px) {
+  .minpin-app .cal-month .cal-cell { min-height: 60px; }
+  .minpin-app .cal-month .cal-date { flex-direction: column; justify-content: flex-start; height: 100%; min-height: 52px; padding: 3px; }
+  .minpin-app .cal-month .cal-date__load { flex: none; width: 100%; margin-top: auto; }
+}
+/* Tablet: the calendar's own controls get a whole row under List / Calendar and New booking. */
+@media (min-width: 701px) and (max-width: 1023px) {
+  .minpin-app .cal .page-hd-block--row { flex-wrap: wrap; }
+  .minpin-app .cal .page-hd-block--row > * { flex: 1 1 100%; }
+  .minpin-app .cal-bar .filters-btn__label { display: none; }
+  .minpin-app .cal-bar { flex-wrap: nowrap; }
+}
+/* The list shares its row with List / Calendar: sort and views keep their icons only. */
+@media (min-width: 1024px) and (max-width: 1365px) {
+  .minpin-app .minpin-bookings-page .sort-btn .toolbar-btn__label,
+  .minpin-app .minpin-bookings-page .views-btn .toolbar-btn__label,
+  .minpin-app .minpin-bookings-page .views-btn .toolbar-btn__chev { display: none; }
+}
+@media (max-width: 700px) {
+  /* The page scrolls, not the calendar in it; the days or people take the height they need. */
+  .minpin-app .cal-grid { --axis: 52px; max-height: none; }
+  .minpin-app :is(.cal-grid__heads, .cal-grid__body) { grid-template-columns: var(--axis) repeat(var(--cols), minmax(0, 1fr)); width: auto; }
+  .minpin-app .cal-nav { flex: 1 1 calc(100% - var(--ctl-md) - var(--s-2)); }
+  .minpin-app .cal-nav__date { flex: 1 1 0; padding: 0 2px; font-size: var(--t-body); }
+  /* First row: the dates and the filters (New booking stands beside them); second: Today and the span. */
+  .minpin-app .cal-nav { max-width: calc(100% - var(--ctl-md) - var(--s-2)); }
+  .minpin-app .cal-bar > .filters-btn { order: 1; }
+  .minpin-app .cal-today { order: 2; }
+  .minpin-app .cal-span { flex: 1 1 0; order: 3; min-width: 0; }
+  .minpin-app .cal-filters__status { min-height: 44px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .minpin-app .cal-date__load i { transition: width .2s ease; }
+}
+
+.cal-sk { display: grid; gap: 16px; padding: 16px; }
+.cal-sk__row { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 16px; align-items: start; }

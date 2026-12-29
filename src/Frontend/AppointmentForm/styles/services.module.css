@@ -1,0 +1,46 @@
+.list { display: grid; }
+.search { margin-bottom: calc(var(--baf-rem) * 0.5); }
+.nothing { margin: calc(var(--baf-rem) * 0.5) 0; font-size: calc(var(--baf-rem) * 0.875); color: var(--baf-text-muted); }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--baf-rem) * 11.5)), 1fr)); gap: calc(var(--baf-rem) * 0.75); }
+
+.service {
+  display: flex; align-items: center; gap: calc(var(--baf-rem) * 0.875); width: 100%; min-height: var(--baf-control); margin: 0; box-sizing: border-box;
+  padding: calc(var(--baf-rem) * 0.75); border: 1px solid transparent; border-radius: var(--baf-radius);
+  background: none; color: var(--baf-text); font: inherit; line-height: 1.4; letter-spacing: normal; text-transform: none; text-align: start; cursor: pointer;
+  transition: background-color var(--baf-transition), border-color var(--baf-transition);
+}
+.service:hover { background: var(--baf-bg-muted); color: var(--baf-text); }
+.service:focus-visible { outline: 2px solid var(--baf-border-focus); outline-offset: 2px; }
+.service[aria-pressed='true'] { border-color: var(--baf-primary); background: var(--baf-primary-light); }
+/* A line between two rows, unless one of them is lit. */
+.list .service { position: relative; }
+.list .service + .service::before { content: ''; position: absolute; inset: -1px calc(var(--baf-rem) * 0.625) auto; border-top: 1px solid var(--baf-border); }
+.list .service[aria-pressed='true']::before, .list .service[aria-pressed='true'] + .service::before, .list .service:hover::before, .list .service:hover + .service::before { border-color: transparent; }
+
+.image { flex: none; width: calc(var(--baf-rem) * 3.5); height: calc(var(--baf-rem) * 3.5); border-radius: var(--baf-radius); object-fit: cover; }
+.info { flex: 1; display: grid; gap: calc(var(--baf-rem) * 0.125); min-width: 0; overflow-wrap: anywhere; }
+.name { font-size: calc(var(--baf-rem) * 1); font-weight: 600; }
+.facts { display: flex; flex-wrap: wrap; gap: 0 calc(var(--baf-rem) * 0.75); font-size: calc(var(--baf-rem) * 0.8125); color: var(--baf-text-muted); }
+.about { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; font-size: calc(var(--baf-rem) * 0.8125); color: var(--baf-text-muted); }
+.price { display: grid; justify-items: end; font-size: calc(var(--baf-rem) * 0.9375); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.per { font-size: calc(var(--baf-rem) * 0.75); font-weight: 400; color: var(--baf-text-muted); }
+
+.mark {
+  flex: none; display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; box-sizing: border-box;
+  border: 1.5px solid var(--baf-border); border-radius: 50%; color: transparent;
+}
+.service[aria-pressed='true'] .mark { border-color: var(--baf-primary); background: var(--baf-primary); color: var(--baf-on-primary); }
+
+.tiles .service { position: relative; flex-direction: column; align-items: stretch; gap: calc(var(--baf-rem) * 0.5); border-color: var(--baf-border); }
+.tiles .service[aria-pressed='true'] { border-color: var(--baf-primary); box-shadow: inset 0 0 0 1px var(--baf-primary); }
+.tiles .image { width: 100%; height: auto; aspect-ratio: 4 / 3; }
+.tiles .info { flex: none; align-content: start; }
+.tiles .price { justify-items: start; margin-top: auto; }
+.tiles .mark { position: absolute; inset-block-end: calc(var(--baf-rem) * 0.75); inset-inline-end: calc(var(--baf-rem) * 0.75); }
+
+:global(.minpin-appointment-form[data-density='compact']) .service { padding: calc(var(--baf-rem) * 0.375) calc(var(--baf-rem) * 0.625); }
+:global(.minpin-appointment-form[data-density='compact']) .about { display: none; }
+:global(.minpin-appointment-form[data-density='compact']) .name { font-size: calc(var(--baf-rem) * 0.9375); }
+:global(.minpin-appointment-form[data-density='compact']) .list .image { width: calc(var(--baf-rem) * 2.25); height: calc(var(--baf-rem) * 2.25); }
+/* Name and length in one line. */
+:global(.minpin-appointment-form[data-density='compact']) .list .info { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 calc(var(--baf-rem) * 0.5); }

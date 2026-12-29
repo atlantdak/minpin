@@ -1,0 +1,112 @@
+/* Список записей в настройках (ItemsField, ItemDialog): строки с порядком и окно одной записи.
+   --it-tap — сторона области нажатия: на телефоне и под пальцем 44px. */
+.minpin-app .it-list { --it-tap: 36px; display: grid; margin: 0; padding: 0; list-style: none; }
+.minpin-app .it-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--it-tap) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s-1) var(--s-2);
+  min-height: 60px;
+  margin: 0;
+  padding: var(--s-2) 0;
+}
+.minpin-app .it-row + .it-row { border-top: 1px solid var(--line-soft); }
+.minpin-app .it-row:hover { background: color-mix(in srgb, var(--text) 2.5%, transparent); }
+.minpin-app .it-row.is-drag { background: var(--brand-tint); }
+.minpin-app .it-row__txt { display: grid; gap: 2px; min-width: 0; }
+.minpin-app .it-row__name { display: flex; align-items: center; gap: 6px; min-width: 0; }
+/* Название открывает запись нажатием на всю строку; остальные кнопки — над ним. */
+.minpin-app .it-row__open {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--t-body);
+  font-weight: 500;
+  line-height: 1.4;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.minpin-app .it-row__open::after { content: ""; position: absolute; inset: 0; border-radius: var(--r-lg); }
+.minpin-app .it-row__open:focus-visible { outline: none; }
+.minpin-app .it-row__open:focus-visible::after { outline: 2px solid var(--brand-mark); outline-offset: -2px; }
+.minpin-app .it-row__open:disabled { cursor: default; }
+.minpin-app .it-row__sub { color: var(--text-muted); font-size: var(--t-meta); line-height: 1.5; overflow-wrap: anywhere; }
+.minpin-app .it-row.is-off .it-row__open { color: var(--text-muted); }
+.minpin-app .it-row__act { display: flex; align-items: center; gap: var(--s-1); }
+.minpin-app .it-row__arrows { display: none; }
+.minpin-app .it-btn {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--it-tap);
+  height: var(--it-tap);
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-lg);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.minpin-app .it-btn:hover:not(:disabled) { background: var(--surface-sunken); color: var(--text); }
+.minpin-app .it-btn:focus-visible { outline: 2px solid var(--brand-mark); outline-offset: -1px; }
+.minpin-app .it-btn:disabled { cursor: not-allowed; opacity: .4; }
+.minpin-app .it-btn--grip { cursor: grab; touch-action: none; }
+.minpin-app .it-btn--grip:active { cursor: grabbing; }
+.minpin-app .it-btn--up svg { transform: rotate(180deg); }
+.minpin-app .it-tgl { position: relative; z-index: 1; justify-content: center; min-width: 46px; min-height: var(--it-tap); }
+.minpin-app .it-tgl input:focus-visible + .field__toggle { outline: 2px solid var(--brand-mark); outline-offset: 2px; }
+.minpin-app .it-tgl:has(input:disabled) { cursor: not-allowed; opacity: .6; }
+/* Куда встанет строка, если её отпустить. */
+.minpin-app .it-line { position: relative; z-index: 2; height: 0; margin: 0; }
+.minpin-app .it-line::before { content: ""; position: absolute; top: -2px; right: 0; left: 0; height: 3px; border-radius: 2px; background: var(--brand-mark); }
+
+/* Несколько вариантов галочками. */
+.minpin-app .set-checks { display: grid; max-height: 220px; padding: var(--s-1) var(--s-3); overflow-y: auto; border: 1px solid var(--line-field); border-radius: var(--r-lg); }
+.minpin-app .set-checks__it { display: flex; align-items: center; gap: var(--s-2); min-height: 36px; color: var(--text); font-size: var(--t-body); overflow-wrap: anywhere; cursor: pointer; }
+
+/* Окно одной записи: поля и рядом то, что увидит клиент. */
+.minpin-app .it-edit { display: grid; gap: var(--s-5); margin: 0; }
+.minpin-app .it-edit__fields { display: grid; align-content: start; gap: var(--s-4); min-width: 0; }
+.minpin-app .it-preview {
+  display: grid;
+  align-content: start;
+  align-self: start;
+  gap: var(--s-3);
+  min-width: 0;
+  padding: var(--s-4);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-xl);
+  background: var(--surface-muted);
+}
+.minpin-app .it-preview__t { margin: 0; color: var(--text-muted); font-size: var(--t-meta); font-weight: 500; }
+@media (min-width: 768px) {
+  .minpin-app .it-edit--preview { grid-template-columns: minmax(0, 1fr) minmax(0, 300px); }
+  .minpin-app .it-edit--preview .it-preview { position: sticky; top: 0; }
+}
+
+/* Здесь, как и в форме записи, границы всех полей одного цвета. */
+.minpin-app .it-edit .bk-textarea:not(:focus) { border-color: var(--line-field); }
+.minpin-app .it-edit .bk-textarea.bk-input--error { border-color: var(--error-mark); }
+.minpin-app .it-preview legend { padding: 0; }
+
+/* Под пальцем и на узкой странице порядок меняют кнопками. */
+@media (pointer: coarse) {
+  .minpin-app .it-list { --it-tap: 44px; }
+  .minpin-app .set-checks__it { min-height: var(--tap); }
+  .minpin-app .it-edit :is(.bk-input, .bk-select, .bk-textarea) { font-size: 16px; }
+}
+@container pane (max-width: 760px) {
+  .minpin-app .it-list { --it-tap: 44px; }
+  .minpin-app .it-row { grid-template-columns: minmax(0, 1fr); padding: var(--s-3) 0 var(--s-1); }
+  .minpin-app .it-row:first-child { padding-top: 0; }
+  .minpin-app .it-btn--grip { display: none; }
+  .minpin-app .it-row__act { justify-content: flex-end; }
+  .minpin-app .it-row__arrows { display: flex; margin-right: auto; margin-left: -12px; }
+}

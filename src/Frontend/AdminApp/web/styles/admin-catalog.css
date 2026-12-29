@@ -1,0 +1,332 @@
+/* Catalog screens: services, employees, locations, coupons, schedules, customers.
+   Loaded right after admin-spa.css; colours, type and spacing come from its tokens only. */
+
+/* ── Lists ─────────────────────────────────────────────────── */
+.minpin-app .cat-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2) var(--s-3);
+  padding: var(--s-3) var(--s-6);
+}
+.minpin-app .elv__table--cat th { border-top: 1px solid var(--line-soft); }
+.minpin-app .elv__table--cat th:first-child,
+.minpin-app .elv__table--cat td:first-child { padding-left: var(--s-6); }
+.minpin-app .elv__table--cat th:last-child,
+.minpin-app .elv__table--cat td:last-child { padding-right: var(--s-4); }
+.minpin-app .elv__table--cat tbody tr { height: 64px; }
+
+.minpin-app .cat-lead { display: flex; align-items: center; gap: var(--s-3); min-width: 0; }
+.minpin-app .cat-lead > .avatar { flex: none; }
+.minpin-app .cat-lead__text { min-width: 0; }
+.minpin-app .cat-lead__name { color: var(--text); font-size: var(--t-body); font-weight: 600; overflow-wrap: anywhere; }
+.minpin-app a.cat-lead__name:hover { color: var(--brand-ink); text-decoration: underline; }
+.minpin-app a.cat-lead__name:focus-visible { border-radius: 4px; outline: 2px solid var(--brand-mark); outline-offset: 2px; }
+.minpin-app .cat-lead__name--code { font-family: var(--font-mono); }
+.minpin-app .cat-lead__sub {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: var(--t-meta);
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+}
+.minpin-app .cat-tile {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-control);
+  background: var(--brand-tint);
+  color: var(--brand-ink);
+}
+.minpin-app .cat-actions { display: flex; align-items: center; justify-content: flex-end; gap: var(--s-1); }
+.minpin-app .cat-link { color: var(--brand-ink); }
+.minpin-app .cat-link:hover { text-decoration: underline; }
+.minpin-app .cat-strong { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.minpin-app .cat-cards { display: grid; margin: 0; padding: 0; list-style: none; }
+.minpin-app .cat-card {
+  min-width: 0;
+  margin: 0;
+  padding: var(--s-3) var(--s-6);
+  border-top: 1px solid var(--line-soft);
+  cursor: pointer;
+}
+.minpin-app .cat-card:hover { background: var(--surface-muted); }
+.minpin-app .cat-card__top { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); }
+.minpin-app .cat-card__side { display: flex; flex: none; align-items: center; gap: var(--s-1); margin-right: calc(var(--s-2) * -1); }
+.minpin-app .cat-card__facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-2) var(--s-4);
+  margin: 0;
+  padding: var(--s-2) 0 0 var(--s-8);
+}
+.minpin-app .cat-card__facts > div { min-width: 0; }
+.minpin-app .cat-card__facts dt { color: var(--text-muted); font-size: var(--t-meta); font-weight: 400; }
+.minpin-app .cat-card__facts dd { margin: 0; color: var(--text); font-size: var(--t-body); overflow-wrap: anywhere; }
+
+@media (min-width: 701px) and (max-width: 1120px) {
+  .minpin-app .cat-card__facts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 767px) {
+  .minpin-app .cat-toolbar,
+  .minpin-app .cat-card { padding-inline: var(--s-4); }
+}
+@media (max-width: 700px) {
+  .minpin-app .cat-toolbar .filter-bar__select { flex: 1 1 100%; }
+  /* A name on a card is the way in: give the finger the whole height of the row. */
+  .minpin-app .cat-lead { min-height: 44px; }
+  .minpin-app .cat-card a.cat-lead__name { display: inline-block; padding-block: var(--s-1); }
+}
+@media (forced-colors: active) {
+  .minpin-app .cat-tile { border: 1px solid CanvasText; }
+}
+
+@media (max-width: 700px) {
+  .minpin-app .cat-card__wide { grid-column: 1 / -1; }
+}
+/* No picture in the lead (coupons): nothing to line the facts up with. */
+.minpin-app .cat-card:not(:has(.cat-lead__media)) .cat-card__facts { padding-left: 0; }
+
+/* ── Forms ─────────────────────────────────────────────────── */
+.minpin-app .cat-form { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--s-5); }
+.minpin-app .cat-form__col { display: flex; flex: 2 1 480px; flex-direction: column; gap: var(--s-5); min-width: 0; }
+.minpin-app aside.cat-form__col { flex: 1 1 300px; }
+.minpin-app .cat-form .form-section { margin-bottom: 0; }
+.minpin-app .cat-form__col > * { min-width: 0; }
+.minpin-app aside.cat-form__col .form-section__bd { grid-template-columns: minmax(0, 1fr); }
+.minpin-app .cat-with-button { display: flex; gap: var(--s-2); }
+.minpin-app .cat-with-button > :first-child { flex: 1; min-width: 0; }
+.minpin-app .field__input.cat-code { font-family: var(--font-mono); text-transform: uppercase; }
+.minpin-app .cat-checks { display: grid; }
+.minpin-app .cat-check { display: flex; align-items: center; gap: var(--s-3); min-height: 44px; color: var(--text); font-weight: 500; cursor: pointer; }
+.minpin-app .cat-check > span { min-width: 0; overflow-wrap: anywhere; }
+.minpin-app .cat-note { margin: 0; color: var(--text-subtle); font-size: var(--t-body); }
+
+.minpin-app .cat-preview {
+  padding: var(--s-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-popover);
+  background: var(--surface-muted);
+}
+.minpin-app .cat-preview__top { display: flex; justify-content: space-between; gap: var(--s-3); color: var(--text); font-size: var(--t-lead); font-weight: 600; }
+.minpin-app .cat-preview__top > :first-child { min-width: 0; overflow-wrap: anywhere; }
+.minpin-app .cat-preview__time { margin: var(--s-1) 0 var(--s-3); color: var(--text-muted); }
+.minpin-app .cat-preview__text { margin: 0; color: var(--text-subtle); overflow-wrap: anywhere; }
+
+@media (max-width: 1120px) {
+  .minpin-app .cat-form__col,
+  .minpin-app aside.cat-form__col { flex: 1 1 100%; }
+}
+@media (max-width: 767px) {
+  .minpin-app .cat-form,
+  .minpin-app .cat-form__col { gap: var(--s-3); }
+}
+@media (pointer: coarse), (max-width: 700px) {
+  .minpin-app .minpin-kv-remove { width: 44px; height: 44px; }
+  .minpin-app .minpin-kv-add { min-height: 44px; }
+}
+
+/* A picture of a service or an employee. */
+.minpin-app .cat-picture { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); }
+.minpin-app .cat-picture__img { width: 104px; height: 72px; border: 1px solid var(--line); border-radius: var(--r-lg); object-fit: cover; }
+.minpin-app .cat-picture__img--round { width: 72px; border-radius: 50%; }
+.minpin-app .cat-preview__img { display: block; width: 100%; max-height: 160px; margin-bottom: var(--s-3); border-radius: var(--r-lg); object-fit: cover; }
+
+/* What one person has different from the service. */
+.minpin-app .cat-terms { min-width: 0; }
+.minpin-app .cat-terms__own { display: grid; justify-items: start; gap: var(--s-2); padding-inline-start: calc(16px + var(--s-3)); }
+.minpin-app .cat-terms__toggle { min-height: 36px; margin-inline-start: calc(-1 * var(--s-3)); }
+.minpin-app .cat-terms__fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: var(--s-3); width: 100%; padding-bottom: var(--s-3); }
+.minpin-app .cat-terms__fields[hidden] { display: none; }
+.minpin-app .cat-terms__fields .field { min-width: 0; }
+.minpin-app .cat-terms__help { grid-column: 1 / -1; margin: 0; }
+
+/* ── Schedules ─────────────────────────────────────────────── */
+.minpin-app .cat-people { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--s-2); }
+.minpin-app .cat-person {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-width: 0;
+  min-height: 56px;
+  padding: var(--s-2) var(--s-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-popover);
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--t-body);
+  font-weight: 600;
+  text-align: start;
+}
+.minpin-app .cat-person:hover { background: var(--surface-muted); }
+.minpin-app .cat-person[aria-pressed="true"] { border-color: var(--brand-mark); background: var(--brand-tint); color: var(--brand-ink); }
+.minpin-app .cat-person__name { min-width: 0; overflow-wrap: anywhere; }
+.minpin-app .cat-person:focus-visible,
+.minpin-app .cat-days__row:focus-visible { outline: 2px solid var(--brand-mark); outline-offset: -2px; }
+
+.minpin-app .cat-week .form-section__bd { display: block; padding: var(--s-3) 0 0; }
+.minpin-app .cat-days { margin: 0; padding: 0; list-style: none; }
+.minpin-app .cat-days li { margin: 0; border-top: 1px solid var(--line-soft); }
+.minpin-app .cat-days__row {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) minmax(0, 1fr) 16px;
+  align-items: center;
+  gap: var(--s-1) var(--s-4);
+  width: 100%;
+  min-height: 64px;
+  padding: var(--s-2) var(--s-6);
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: var(--t-body);
+  text-align: start;
+}
+.minpin-app .cat-days__row:hover { background: var(--surface-muted); }
+.minpin-app .cat-days__row[aria-pressed="true"] { background: var(--brand-tint); }
+.minpin-app .cat-days__name { font-weight: 600; }
+.minpin-app .cat-days__hours { min-width: 0; }
+.minpin-app .cat-days__row .cat-lead__sub { -webkit-line-clamp: 2; }
+.minpin-app .cat-days__row[aria-pressed="true"] :is(.cat-lead__sub, .text-muted) { color: var(--text-subtle); }
+.minpin-app .cat-days__go { color: var(--text-muted); }
+.minpin-app .cat-days__strip { position: relative; height: 12px; border-radius: 6px; background: var(--surface-sunken); overflow: hidden; }
+.minpin-app .cat-bar { position: absolute; inset-block: 0; border-radius: 6px; background: var(--brand-mark); }
+.minpin-app .cat-bar--break,
+.minpin-app .cat-bar--lunch { border-radius: 0; background: var(--surface-sunken); }
+
+.minpin-app .cat-day { display: grid; gap: var(--s-4); }
+.minpin-app .cat-block {
+  display: grid;
+  gap: var(--s-3);
+  min-width: 0;
+  margin: 0;
+  padding: var(--s-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-popover);
+}
+.minpin-app .cat-block + .time-block { border-top: 1px solid var(--line); }
+.minpin-app .cat-block .field__select,
+.minpin-app .cat-block .field__input { height: var(--ctl-md); padding: 0 var(--s-3); font-size: var(--t-body); }
+.minpin-app .cat-block__top { display: flex; align-items: flex-end; gap: var(--s-2); }
+.minpin-app .cat-block__top .field { flex: 1; min-width: 0; }
+.minpin-app .cat-block__times { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: var(--s-3); }
+.minpin-app .cat-day__add { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.minpin-app .cat-day__copy { justify-self: start; }
+
+/* Dates that differ from the week. */
+.minpin-app .cat-dates { margin: 0; padding: 0; list-style: none; }
+.minpin-app .cat-dates__row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-1) var(--s-3); margin: 0; padding: var(--s-2) 0; }
+.minpin-app .cat-dates__row + .cat-dates__row { border-top: 1px solid var(--line-soft); }
+.minpin-app .cat-dates__text { display: grid; flex: 1 1 180px; min-width: 0; color: var(--text); overflow-wrap: anywhere; }
+.minpin-app .cat-dates__what { color: var(--text-subtle); font-size: var(--t-body); }
+.minpin-app .cat-dates__act { display: flex; gap: var(--s-1); }
+.minpin-app .cat-affected { display: grid; gap: var(--s-2); padding: var(--s-3); border: 1px solid var(--warning); border-radius: var(--radius-popover); }
+.minpin-app .cat-affected__title { display: flex; align-items: center; gap: var(--s-2); margin: 0; color: var(--text); font-weight: 600; }
+.minpin-app .cat-affected__title svg { flex: none; color: var(--warning); }
+.minpin-app .cat-affected__list { display: grid; gap: var(--s-2); max-height: 220px; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.minpin-app .cat-affected__list li { display: grid; margin: 0; overflow-wrap: anywhere; }
+
+@media (max-width: 767px) {
+  .minpin-app .cat-days__row { padding-inline: var(--s-4); }
+}
+@media (max-width: 700px) {
+  .minpin-app .cat-people { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .minpin-app .cat-days__row { grid-template-columns: 88px minmax(0, 1fr) 16px; }
+  .minpin-app .cat-days__strip { grid-row: 2; grid-column: 2; height: 6px; }
+  .minpin-app .cat-days__go { grid-row: 1; grid-column: 3; }
+  .minpin-app .cat-day__add > .btn { flex: 1 1 96px; }
+}
+@media (forced-colors: active) {
+  .minpin-app .cat-person[aria-pressed="true"],
+  .minpin-app .cat-days__row[aria-pressed="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
+  .minpin-app .cat-bar { border: 1px solid CanvasText; background: Highlight; forced-color-adjust: none; }
+  .minpin-app :is(.cat-bar--break, .cat-bar--lunch) { background: Canvas; }
+  .minpin-app .cat-bar--elsewhere { background: GrayText; }
+}
+/* A colleague's time at another manager's location: seen, not edited. */
+.minpin-app .cat-block--elsewhere { display: flex; flex-wrap: wrap; justify-content: space-between; color: var(--text-subtle); font-size: var(--t-body); }
+.minpin-app .cat-bar--elsewhere { background: repeating-linear-gradient(135deg, var(--line-strong) 0 3px, var(--surface-sunken) 3px 6px); }
+
+/* ── Customer card: bookings ───────────────────────────────── */
+.minpin-app .cat-form > .cust-detail-grid__bookings { flex: 2 1 480px; min-width: 0; }
+@media (max-width: 1120px) {
+  .minpin-app .cat-form > .cust-detail-grid__bookings { flex-basis: 100%; }
+}
+
+/* ── Customer card ─────────────────────────────────────────── */
+.minpin-app .cat-customer {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  overflow: hidden;
+}
+.minpin-app .cat-customer .cust-detail-grid__contact { display: flex; align-items: center; gap: var(--s-4); padding: var(--s-5) var(--s-6); }
+.minpin-app .cat-customer__links { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-5); min-width: 0; margin: 0; padding: 0; list-style: none; }
+.minpin-app .cust-contact { display: grid; flex: 1; gap: var(--s-2); min-width: 0; }
+.minpin-app .cust-account { display: flex; align-items: center; gap: var(--s-3); min-width: 0; font-size: var(--t-body); }
+.minpin-app .cust-account__who { display: grid; min-width: 0; overflow-wrap: anywhere; }
+.minpin-app .cust-account__who small { color: var(--text-subtle); font-size: var(--t-meta); }
+.minpin-app .cat-customer__links li { min-width: 0; margin: 0; overflow-wrap: anywhere; }
+.minpin-app .cat-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: var(--s-4);
+  margin: 0;
+  padding: var(--s-4) var(--s-6);
+  border-top: 1px solid var(--line-soft);
+  background: var(--surface-muted);
+}
+.minpin-app .cat-stats dt { color: var(--text-subtle); font-size: var(--t-label); }
+.minpin-app .cat-stats dd { margin: 0; color: var(--text); font-size: var(--t-lead); font-weight: 600; }
+.minpin-app .cat-notes__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--s-2); }
+@media (max-width: 767px) {
+  .minpin-app .cat-customer .cust-detail-grid__contact { padding: var(--s-4); }
+  .minpin-app .cat-stats { padding: var(--s-3) var(--s-4); }
+}
+@media (pointer: coarse), (max-width: 700px) {
+  .minpin-app .cat-customer__links a { display: inline-flex; align-items: center; min-height: 44px; }
+}
+
+/* ── Erasing and deleting a customer ───────────────────────── */
+.minpin-app .cat-removal { display: grid; gap: var(--s-4); color: var(--text); font-size: var(--t-body); line-height: 1.5; }
+.minpin-app .cat-removal :is(p, h3, ul) { margin: 0; }
+.minpin-app .cat-removal h3 { color: var(--text); font-size: var(--t-body); font-weight: 600; }
+.minpin-app .cat-removal ul { padding-inline-start: var(--s-5); color: var(--text-subtle); list-style: disc; }
+.minpin-app .cat-removal li { margin: var(--s-1) 0 0; }
+.minpin-app .cat-removal__left { display: flex; flex: 1; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-2) var(--s-4); min-width: 0; overflow-wrap: anywhere; }
+.minpin-app .cat-removal__left p { margin: 0; }
+
+/* A finger gets 44px where the text itself is shorter. */
+@media (pointer: coarse), (max-width: 700px) {
+  /* The extra height lies over the caption and the gap, so the card stays compact. */
+  .minpin-app .cat-card__facts .cat-link { display: inline-flex; align-items: center; min-height: 44px; margin-block: -12px; }
+  .minpin-app a.cat-lead__name { position: relative; }
+  .minpin-app a.cat-lead__name::after { content: ''; position: absolute; inset: -10px; }
+}
+.minpin-app .cat-lead__media { display: contents; }
+@media (max-width: 700px) {
+  /* Under 16px a phone zooms the page when the field is tapped. */
+  .minpin-app .cat-block :is(.field__select, .field__input) { font-size: 16px; }
+}
+@media (forced-colors: active) {
+  .minpin-app .cat-actions .btn { border: 1px solid ButtonBorder; }
+  /* The switch is drawn with backgrounds alone, which this mode removes. */
+  .minpin-app .field__toggle { border: 1px solid CanvasText; forced-color-adjust: none; background: Canvas; }
+  .minpin-app .field__toggle::after { background: CanvasText; }
+  .minpin-app .field__toggle-wrap input:checked + .field__toggle { background: Highlight; }
+  .minpin-app .field__toggle-wrap input:checked + .field__toggle::after { background: HighlightText; }
+  .minpin-app :is(.color-picker__swatch, .color-picker__preview-dot) { forced-color-adjust: none; }
+}
+@media (max-width: 700px) {
+  /* 36px pages keep their size (seven must fit in 320px); the finger gets 44. */
+  .minpin-app .cust-detail-grid__bookings .pg-btn { position: relative; }
+  .minpin-app .cust-detail-grid__bookings .pg-btn::after { content: ''; position: absolute; inset: -4px; }
+  .minpin-app .cat-form .field__toggle-wrap,
+  .minpin-app .cat-day .field__toggle-wrap { min-height: 44px; }
+}
+.minpin-app .cat-dates-sk { display: grid; gap: var(--s-3); }

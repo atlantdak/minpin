@@ -1,0 +1,47 @@
+:root {
+  --baf-primary: #3858e9;
+  --baf-primary-hover: #3154a3;
+  --baf-primary-light: #eaf1fe;
+  --baf-primary-text: #3154a3;
+  --baf-on-primary: #ffffff;
+  --baf-error: #b91c1c;
+  --baf-error-light: #fef2f2;
+  --baf-success: #15803d;
+  --baf-success-light: #f0fdf4;
+  --baf-text: #1b2130;
+  --baf-text-muted: #5b6475;
+  --baf-border: #d9dde5;
+  --baf-border-focus: #3858e9;
+  --baf-bg: #ffffff;
+  --baf-bg-muted: #f4f6f9;
+  --baf-radius: 8px;
+  --baf-radius-lg: 12px;
+  --baf-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --baf-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%231f2937' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+  --baf-transition: 150ms ease;
+}
+
+/*
+ * Sizes. --baf-rem is the "rem" of the form: themes change the real one. Everything is measured in it,
+ * so the size of the whole form is these four numbers.
+ */
+.minpin-appointment-form {
+  --baf-rem: 16px;
+  --baf-control: 44px;
+  --baf-pad: 24px;
+  --baf-gap: 20px;
+  --baf-max: 640px;
+}
+.minpin-appointment-form[data-density='compact'] { --baf-rem: 14.5px; --baf-control: 36px; --baf-pad: 14px; --baf-gap: 12px; }
+.minpin-appointment-form[data-density='spacious'] { --baf-rem: 17.5px; --baf-control: 52px; --baf-pad: 36px; --baf-gap: 30px; }
+.minpin-appointment-form[data-layout='summary'] { --baf-max: 920px; }
+.minpin-appointment-form[data-width='narrow'] { --baf-max: 380px; }
+.minpin-appointment-form[data-width='regular'] { --baf-max: 640px; }
+.minpin-appointment-form[data-width='wide'] { --baf-max: 920px; }
+.minpin-appointment-form[data-width='full'] { --baf-max: none; }
+
+/* A finger needs room whatever the size. */
+@media (pointer: coarse) {
+  .minpin-appointment-form { --baf-control: 44px; }
+  .minpin-appointment-form[data-density='compact'] { --baf-control: 44px; }
+}

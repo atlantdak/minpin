@@ -1,0 +1,20 @@
+.part { display: grid; gap: calc(var(--baf-rem) * 0.375); margin-bottom: calc(var(--baf-rem) * 0.75); }
+.partName { font-size: calc(var(--baf-rem) * 0.8125); color: var(--baf-text-muted); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--slot-width, calc(var(--baf-rem) * 4.75)), 1fr)); gap: calc(var(--baf-rem) * 0.375); }
+.ranges { --slot-width: calc(var(--baf-rem) * 9); }
+/* "12:00 pm – 12:30 pm" takes two lines where one is too narrow. */
+.ranges .slot { padding-block: 3px; line-height: 1.25; white-space: normal; }
+.slot {
+  min-height: calc(var(--baf-control) - 4px); margin: 0; padding: 0 4px; box-sizing: border-box; border: 1px solid var(--baf-border); border-radius: var(--baf-radius);
+  background: var(--baf-bg); color: var(--baf-text); font: inherit; font-size: calc(var(--baf-rem) * 0.9375); font-weight: 500; letter-spacing: normal; text-transform: none; text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap;
+  cursor: pointer; transition: background-color var(--baf-transition), border-color var(--baf-transition);
+}
+.slot:hover { border-color: var(--baf-primary); background: var(--baf-primary-light); color: var(--baf-text); }
+.slot:focus-visible { outline: 2px solid var(--baf-border-focus); outline-offset: 2px; }
+.slotSelected, .slotSelected:hover { border-color: var(--baf-primary); background: var(--baf-primary); color: var(--baf-on-primary); }
+.empty { padding: calc(var(--baf-rem) * 1) 0; font-size: calc(var(--baf-rem) * 0.875); color: var(--baf-text-muted); }
+@media (pointer: coarse) { .slot { min-height: 44px; } }
+:global(.minpin-appointment-form[data-look='soft']) .slot { border-color: transparent; border-radius: 999px; background: color-mix(in srgb, var(--baf-primary) 9%, var(--baf-bg)); }
+:global(.minpin-appointment-form[data-look='soft']) .slotSelected { background: var(--baf-primary); }
+:global(.minpin-appointment-form[data-density='compact']) .grid:not(.ranges) { --slot-width: calc(var(--baf-rem) * 4.25); }
+:global(.minpin-appointment-form[data-density='compact']) .slot { padding: 0 2px; font-size: calc(var(--baf-rem) * 0.875); }

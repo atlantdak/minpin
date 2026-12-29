@@ -1,0 +1,20 @@
+.group { margin-bottom: var(--baf-gap); }
+.groupTitle { margin: 0 0 calc(var(--baf-rem) * 0.75); padding: 0; font-family: inherit; font-size: calc(var(--baf-rem) * 1.125); line-height: 1.35; font-weight: 600; letter-spacing: normal; text-transform: none; color: var(--baf-text); overflow-wrap: anywhere; }
+.groupDisabled { opacity: 0.5; pointer-events: none; }
+.note { margin: 0 0 calc(var(--baf-rem) * 1); font-size: calc(var(--baf-rem) * 0.875); color: var(--baf-text-muted); }
+.about { margin: 0; font-size: calc(var(--baf-rem) * 0.875); line-height: 1.5; color: var(--baf-text-muted); white-space: pre-line; overflow-wrap: anywhere; }
+.customer { font-size: calc(var(--baf-rem) * 0.875); color: var(--baf-text-muted); overflow-wrap: anywhere; }
+.customer p { margin: 0; }
+.customer strong { color: var(--baf-text); font-weight: 600; }
+.coupon { display: flex; align-items: center; gap: calc(var(--baf-rem) * 0.625); font-size: calc(var(--baf-rem) * 0.875); }
+.coupon > :last-child { margin-inline-start: auto; }
+.couponCode { font-weight: 600; }
+.couponOff { color: var(--baf-success); }
+.couponEntry { display: flex; align-items: flex-start; gap: calc(var(--baf-rem) * 0.5); }
+.couponEntry > :first-child { flex: 1; min-width: 0; }
+
+/* The days and, where there is room, their times beside them. */
+.times:empty { display: none; }
+@container minpin-form (min-width: 600px) {
+  .when { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: calc(var(--baf-gap) * 1.2); align-items: start; }
+}

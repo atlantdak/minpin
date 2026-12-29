@@ -1,0 +1,54 @@
+.wrap { margin-top: calc(var(--baf-rem) * 1); }
+
+.label {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--baf-rem) * 0.625);
+  min-height: var(--baf-control);
+  font-size: calc(var(--baf-rem) * 0.875);
+  line-height: 1.5;
+  color: var(--baf-text);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.label input {
+  flex: none;
+  width: calc(var(--baf-rem) * 1.25);
+  height: calc(var(--baf-rem) * 1.25);
+  margin: 0;
+  accent-color: var(--baf-primary);
+  cursor: pointer;
+}
+
+.label input[aria-invalid] {
+  outline: 2px solid var(--baf-error);
+  outline-offset: 2px;
+}
+
+.label input:focus-visible,
+.label a:focus-visible {
+  outline: 2px solid var(--baf-border-focus);
+  outline-offset: 2px;
+}
+
+.label a {
+  color: var(--baf-primary-hover);
+  text-decoration: underline;
+}
+
+.error {
+  margin: 0;
+  padding-inline-start: calc(var(--baf-rem) * 1.875);
+  font-size: calc(var(--baf-rem) * 0.8125);
+  color: var(--baf-error);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

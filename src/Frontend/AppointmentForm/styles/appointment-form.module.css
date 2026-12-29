@@ -1,0 +1,42 @@
+.root {
+  container: minpin-form / inline-size;
+  width: 100%; max-width: var(--baf-max); margin: 0 auto; box-sizing: border-box;
+  font-family: var(--baf-font); font-size: calc(var(--baf-rem) * 0.9375); line-height: 1.5; color: var(--baf-text); color-scheme: var(--baf-scheme, light); text-align: start;
+}
+.frame { border: 1px solid var(--baf-border); border-radius: var(--baf-radius-lg); background: var(--baf-surface, var(--baf-bg)); }
+.frame > :first-child { border-start-start-radius: var(--baf-radius-lg); border-start-end-radius: var(--baf-radius-lg); }
+.frame > :last-child { border-end-start-radius: var(--baf-radius-lg); border-end-end-radius: var(--baf-radius-lg); }
+@container minpin-form (max-width: 420px) {
+  .frame { --baf-pad: 16px; --baf-gap: 16px; }
+}
+:global(.minpin-appointment-form[data-look='ticket']) .frame { border: 0; background: none; filter: drop-shadow(0 0 0.5px rgb(16 32 26 / 0.55)) drop-shadow(0 6px 14px rgb(16 32 26 / 0.12)); }
+:global(.minpin-appointment-form[data-look='soft']) .frame, :global(.minpin-appointment-form[data-look='night']) .frame { border-color: transparent; }
+:global(.minpin-appointment-form[data-look='line']) .frame { border: 0; border-radius: 0; background: none; }
+
+.title { margin: 0 0 var(--baf-gap); font-family: inherit; font-size: calc(var(--baf-rem) * 1.5); line-height: 1.25; font-weight: 600; letter-spacing: normal; text-transform: none; text-wrap: balance; color: var(--baf-text); overflow-wrap: anywhere; }
+.adding { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 calc(var(--baf-rem) * 1); margin-bottom: calc(var(--baf-rem) * 1); padding: 0 calc(var(--baf-rem) * 0.75); border-radius: var(--baf-radius); background: var(--baf-bg-muted); font-size: calc(var(--baf-rem) * 0.9375); font-weight: 600; }
+.error { margin-bottom: calc(var(--baf-rem) * 1); padding: calc(var(--baf-rem) * 0.75) calc(var(--baf-rem) * 1); border-radius: var(--baf-radius); background: var(--baf-error-light); color: var(--baf-error); font-size: calc(var(--baf-rem) * 0.875); }
+.errorText { margin: 0 0 calc(var(--baf-rem) * 0.5); }
+.success { display: grid; justify-items: center; text-align: center; }
+.success:focus { outline: none; }
+.successIcon { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; margin-bottom: calc(var(--baf-rem) * 0.75); border-radius: 50%; background: var(--baf-primary); color: var(--baf-on-primary); }
+.paymentBox { margin: calc(var(--baf-rem) * 1) 0; }
+.successTitle { margin-bottom: calc(var(--baf-rem) * 0.25); font-size: calc(var(--baf-rem) * 1.375); line-height: 1.3; font-weight: 600; text-wrap: balance; }
+.successMeta { margin: 0; font-size: calc(var(--baf-rem) * 0.9375); color: var(--baf-text-muted); text-wrap: pretty; }
+
+.payChoice { border: 0; margin: calc(var(--baf-rem) * 1) 0; padding: 0; min-width: 0; }
+.payChoice legend { padding: 0; margin-bottom: calc(var(--baf-rem) * 0.5); font-size: calc(var(--baf-rem) * 0.875); font-weight: 600; }
+.payOption {
+  display: flex; align-items: center; gap: calc(var(--baf-rem) * 0.75); min-height: var(--baf-control); box-sizing: border-box;
+  padding: calc(var(--baf-rem) * 0.5) calc(var(--baf-rem) * 0.75); margin-bottom: calc(var(--baf-rem) * 0.5);
+  border: 1px solid var(--baf-border); border-radius: var(--baf-radius); overflow-wrap: anywhere; cursor: pointer;
+}
+.payOption input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--baf-primary); }
+.payOption:has(input:checked) { border-color: var(--baf-primary); background: var(--baf-primary-light); box-shadow: inset 0 0 0 1px var(--baf-primary); }
+.payOption:has(input:focus-visible) { outline: 2px solid var(--baf-border-focus); outline-offset: 2px; }
+.payChoice:disabled .payOption { opacity: 0.6; cursor: not-allowed; }
+.payText { margin: 0 0 calc(var(--baf-rem) * 0.75); font-size: calc(var(--baf-rem) * 0.875); white-space: pre-line; overflow-wrap: anywhere; }
+.payHow { margin-top: calc(var(--baf-rem) * 1); padding: calc(var(--baf-rem) * 1); border-radius: var(--baf-radius); background: var(--baf-bg-muted); }
+.payHow h3 { margin: 0 0 calc(var(--baf-rem) * 0.5); font-family: inherit; font-size: calc(var(--baf-rem) * 1); font-weight: 600; color: inherit; }
+.payHow p { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
+.paypalButton { display: block; width: 100%; min-height: 44px; margin: calc(var(--baf-rem) * 1) 0; cursor: pointer; }

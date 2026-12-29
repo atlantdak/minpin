@@ -1,0 +1,136 @@
+/* Pages for customers: links of the emails, booking shortcodes, account.
+   Colours and fonts come from the theme; here is only the layout, from 320px. */
+
+.minpin-customer {
+	overflow-wrap: anywhere;
+}
+
+.minpin-customer p,
+.minpin-customer dl,
+.minpin-customer dd {
+	margin: 0;
+}
+
+.minpin-customer p,
+.minpin-customer .minpin-customer__facts {
+	margin-block-end: 0.75em;
+}
+
+.minpin-customer ul {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.minpin-customer__title {
+	margin-block: 1.5em 0.5em;
+	font-size: 1.25em;
+}
+
+.minpin-customer h3.minpin-customer__title {
+	margin-block-start: 0;
+	font-size: 1.1em;
+}
+
+.minpin-customer__service strong {
+	font-weight: 700;
+}
+
+.minpin-customer .minpin-customer__service {
+	margin-block-end: 0.25em;
+}
+
+.minpin-customer__visits > li + li,
+.minpin-customer__item + .minpin-customer__item {
+	margin-block-start: 1.25em;
+	border-block-start: 1px solid;
+	padding-block-start: 1.25em;
+}
+
+.minpin-customer__facts > div {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 1em;
+	padding-block: 0.25em;
+}
+
+.minpin-customer__facts dt {
+	flex: 0 0 8em;
+	font-weight: 600;
+}
+
+.minpin-customer__facts dd {
+	flex: 1 1 10em;
+	min-width: 0;
+}
+
+.minpin-customer .minpin-customer__extras {
+	margin: 1rem 0;
+	padding: 0;
+	list-style: none;
+}
+
+.minpin-customer__extras a {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	overflow-wrap: anywhere;
+}
+
+.minpin-customer .minpin-customer__links {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0 1.25em;
+	margin-block-end: 0.75em;
+}
+
+/* A finger needs 44px. */
+.minpin-customer__links a {
+	display: inline-flex;
+	align-items: center;
+	min-block-size: 44px;
+}
+
+.minpin-customer__links a[aria-current] {
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.minpin-customer button,
+.minpin-customer a.wp-element-button {
+	min-block-size: 44px;
+}
+
+.minpin-customer__cancel label,
+.minpin-customer__login label {
+	display: block;
+}
+
+.minpin-customer__login .login-remember label {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5em;
+	min-block-size: 44px;
+}
+
+.minpin-customer__cancel :is(select, textarea),
+.minpin-customer__login input:is([type="text"], [type="password"]) {
+	box-sizing: border-box;
+	inline-size: 100%;
+	max-inline-size: 24em;
+	min-block-size: 44px;
+	/* Smaller text makes iPhone zoom the page. */
+	font-size: max(1em, 16px);
+}
+
+.minpin-customer__login .button {
+	min-block-size: 44px;
+	padding-inline: 1.25em;
+}
+
+.minpin-customer__error {
+	border-inline-start: 4px solid;
+	padding-inline-start: 0.75em;
+	font-weight: 600;
+}

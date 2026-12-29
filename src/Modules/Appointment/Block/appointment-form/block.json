@@ -1,0 +1,41 @@
+{
+    "apiVersion": 3,
+    "name": "minpin/appointment-form",
+    "title": "Appointment Form",
+    "category": "minpin",
+    "description": "Lets visitors pick a service, time and staff member and book an appointment.",
+    "textdomain": "minpin",
+    "editorScript": "minpin-appointment-form-editor",
+    "attributes": {
+        "preset": {
+            "type": "string",
+            "default": ""
+        },
+        "service_id": {
+            "type": "number"
+        },
+        "employee_id": {
+            "type": "number"
+        },
+        "location_id": {
+            "type": "number"
+        },
+        "category_id": {
+            "type": "number"
+        },
+        "html_id": {
+            "type": "string"
+        },
+        "design": {
+            "type": "object"
+        }
+    },
+    "supports": {
+        "html": false,
+        "multiple": true,
+        "align": [
+            "wide",
+            "full"
+        ]
+    }
+}

@@ -1,0 +1,297 @@
+/*
+ * MinPin admin — Tailwind v4 entry.
+ * Scoped to .minpin-app; preflight NOT imported (existing admin-spa.css and
+ * WordPress admin chrome keep their resets).
+ */
+
+/*
+ * Layer strategy:
+ * - `theme` layer holds @theme variables (can be overridden by site config).
+ * - `base` layer holds our scoped reset.
+ * - Utilities are UNLAYERED so they beat WordPress admin's unlayered rules
+ *   (e.g. wp-admin common.css sets `h4 { font-size: 1em }` at specificity 0,0,1;
+ *   Tailwind utilities at 0,1,0 would win on specificity alone, but only if
+ *   they aren't trapped in a lower layer than the wp-admin unlayered rule).
+ */
+@layer theme, base;
+
+@import "tailwindcss/theme" layer(theme);
+/*
+ * source(none) выключает автоматический поиск исходников. Без него Tailwind
+ * сканирует ВЕСЬ репозиторий: правка в docs/*.md меняла собранный CSS, а
+ * старые имена утилит, упомянутые в планах и спеках, оставались рабочими
+ * правилами в бандле. Область задаётся ниже и только ею.
+ */
+@import "tailwindcss/utilities" source(none);
+
+/*
+ * Всё дерево админки: web/, core/ и features/. Тесты исключены намеренно — они цитируют
+ * имена классов в регулярках, и сканер воскрешал бы по ним мёртвые правила,
+ * включая те самые старые утилиты, от которых мы уходим.
+ */
+@source "../../**/*.{ts,tsx}";
+@source not "../../**/*.test.{ts,tsx}";
+
+@theme {
+  --font-system: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+  --default-font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+
+  /* Brand — основной цвет (#3858e9), та же рампа, что в admin-spa.css */
+  --color-brand-25:  #f8f9fe;
+  --color-brand-50:  #ebeefd;
+  --color-brand-100: #dbe1fc;
+  --color-brand-200: #c0cbf9;
+  --color-brand-300: #9babf4;
+  --color-brand-400: #6f87ef;
+  --color-brand-500: #3858e9;
+  --color-brand-600: #2145e6;
+  --color-brand-700: #183ad6;
+  --color-brand-800: #15309f;
+  --color-brand-900: #12277a;
+  /* P7: added brand-950 per style-spec.md §1 */
+  --color-brand-950: #0c1a52;
+
+  /* Gray — TailAdmin border/surface palette */
+  --color-gray-50:  #fafaf9;
+  --color-gray-100: #f3f4f3;
+  --color-gray-200: #e5e7e5;
+  --color-gray-300: #d2d5d1;
+  --color-gray-400: #9ca29a;
+  --color-gray-500: #6c7369;
+  --color-gray-600: #4e564c;
+  --color-gray-700: #3a4138;
+  --color-gray-800: #232a21;
+  --color-gray-900: #141a12;
+  /* P7: added gray-950 per style-spec.md §1 */
+  --color-gray-950: #0c100b;
+
+  /* Success */
+  --color-success-25:  #f6fef9;
+  --color-success-50:  #ecfdf3;
+  --color-success-100: #d1fadf;
+  --color-success-500: #12b76a;
+  --color-success-600: #039855;
+  --color-success-700: #027a48;
+
+  /* Error (used by negative deltas) */
+  --color-error-25:  #fffbfa;
+  --color-error-50:  #fef3f2;
+  --color-error-100: #fee4e2;
+  --color-error-500: #f04438;
+  --color-error-600: #d92d20;
+  --color-error-700: #b42318;
+
+  /* Warning */
+  --color-warning-25:  #fffcf5;
+  --color-warning-50:  #fffaeb;
+  --color-warning-500: #f79009;
+  --color-warning-600: #dc6803;
+
+  /* Info — TailAdmin blue-light */
+  --color-info-25:  #f5faff;
+  --color-info-50:  #f0f9ff;
+  --color-info-100: #e0f2fe;
+  --color-info-200: #bae6fd;
+  --color-info-500: #0ba5ec;
+  --color-info-600: #0086c9;
+  --color-info-700: #026aa2;
+
+  /*
+   * ── РОЛИ КОНТРАКТА КАК ЦВЕТА TAILWIND ──────────────────────────────────
+   *
+   * Сырая шкала выше намеренно НЕ меняется между темами: по контракту
+   * переключаются роли, а не шкала. Утилита от ступени шкалы — это один и тот
+   * же цвет в обеих темах, и компонент на таких утилитах остаётся светлым
+   * пятном в тёмной теме.
+   *
+   * Здесь шкале даются ИМЕНА РОЛЕЙ. Значения живут в admin-spa.css и
+   * переключаются вместе с темой; var() разрешается в точке применения, так
+   * что утилита следует за темой сама.
+   *
+   * Таблица «что на что менять» намеренно НЕ приводится здесь: сканер
+   * Tailwind читает и этот файл, и каждое упомянутое в комментарии старое имя
+   * порождало бы мёртвое правило — а заодно оставляло бы старую утилиту
+   * рабочей. Таблица лежит в сообщении сторожа:
+   * tests/js/design/no-raw-color-utilities.test.ts
+   */
+  --color-surface:         var(--surface);
+  --color-surface-muted:   var(--surface-muted);
+  --color-surface-sunken:  var(--surface-sunken);
+  --color-surface-control: var(--surface-control);
+  --color-page:            var(--page-bg);
+
+  --color-line:        var(--line);
+  --color-line-soft:   var(--line-soft);
+  --color-line-strong: var(--line-strong);
+
+  --color-ink:        var(--text);
+  --color-ink-subtle: var(--text-subtle);
+  --color-ink-muted:  var(--text-muted);
+
+  --color-brand-tint:   var(--brand-tint);
+  --color-brand-ink:    var(--brand-ink);
+  --color-brand-mark:   var(--brand-mark);
+  --color-success-tint: var(--success-tint);
+  --color-success-ink:  var(--success-ink);
+  --color-success-mark: var(--success-mark);
+  --color-error-tint:   var(--error-tint);
+  --color-error-ink:    var(--error-ink);
+  --color-error-mark:   var(--error-mark);
+  --color-warning-tint: var(--warning-tint);
+  --color-warning-ink:  var(--warning-ink);
+  --color-warning-mark: var(--warning-mark);
+  --color-info-tint:    var(--info-tint);
+  --color-info-ink:     var(--info-ink);
+  --color-info-mark:    var(--info-mark);
+  --color-violet-tint:  var(--cat-violet-tint);
+  --color-violet-ink:   var(--cat-violet-ink);
+  --color-violet-mark:  var(--cat-violet-mark);
+
+  /* Заливки под белым текстом: метка в тёмной теме намеренно светлее и
+     белый текст на ней даёт 2.9–3.7:1. Одно значение на обе темы. */
+  --color-brand-fill:   var(--brand-fill);
+  --color-brand-fill-hover: var(--brand-fill-hover);
+  --color-error-fill-hover: var(--error-fill-hover);
+  --color-error-fill:   var(--error-fill);
+  --color-success-fill: var(--success-fill);
+  --color-warning-fill: var(--warning-fill);
+  --color-info-fill:    var(--info-fill);
+
+  /* ══ ШКАЛА КЕГЛЯ ══
+     То же место, где до этого чинился цвет, и та же болезнь. Утилиты Tailwind —
+     вторая система стилей проекта, и P4 до неё не дошёл: перевёл на шкалу
+     admin-spa.css и оставил разметку как была. Замерено по живым экранам —
+     12 / 14 / 18 / 36px там, где контракт знает 12.5 / 13.5 / 16.5 / 27.
+     На Overview заголовок был 36px против 27px на детали брони: две разные
+     типографики в соседних вкладках одной админки.
+
+     Здесь работали ТРИ шкалы сразу: контрактная в CSS, TailAdmin-овская
+     (--text-theme-*, --text-title-*) и дефолтная Tailwind (text-sm, text-lg).
+     Поэтому мало добавить свою — надо убрать чужие, иначе `text-sm` остаётся
+     рабочим вторым источником правды. `--text-*: initial` стирает namespace
+     целиком, дальше объявлены ровно семь ступеней контракта и две числовые,
+     под теми же именами, что и токены в admin-spa.css: одно имя на ступень.
+
+     Значения тянутся через var(), а не дублируются: шкала живёт в одном месте
+     (admin-spa.css), и правка там доходит сюда сама. Сторож №7 в
+     tests/js/design/type-scale-utilities.test.ts не пускает в разметку ничего
+     мимо этих девяти. */
+  --text-*: initial;
+
+  --text-display:  var(--t-display);   /* 27   — заголовок страницы */
+  --text-display--line-height: 1.2;
+  --text-title:    var(--t-title);     /* 16.5 — заголовок карточки */
+  --text-title--line-height: 1.35;
+  --text-lead:     var(--t-lead);      /* 15   */
+  --text-lead--line-height: 1.45;
+  --text-body:     var(--t-body);      /* 13 — текст */
+  --text-body--line-height: 1.45;
+  --text-meta:     var(--t-meta);      /* 12.5 — подпись, бейдж */
+  --text-meta--line-height: 1.45;
+  --text-label:    var(--t-label);     /* 11   — капитель шапки таблицы */
+  --text-label--line-height: 1.3;
+  --text-micro:    var(--t-micro);     /* 10.5 */
+  --text-micro--line-height: 1.3;
+  --text-num-hero: var(--t-num-hero);  /* 30   — крупное число */
+  --text-num-hero--line-height: 1.05;
+  --text-num:      var(--t-num);       /* 15.5 */
+  --text-num--line-height: 1.2;
+
+  /* Трекинги парные к ступеням — крупный кегль просит отрицательный, капитель
+     положительный. Без них утилита ставит кегль, но не набор. */
+  --tracking-display: var(--tr-display);
+  --tracking-title:   var(--tr-title);
+  --tracking-num:     var(--tr-num);
+  --tracking-label:   var(--tr-label);
+
+  /* Radii */
+  --radius-lg:     2px;
+  --radius-2xl:    8px;
+  --radius-card:   8px;    /* 8px — card/panel */
+  --radius-control: 2px; /* 2px  — button, input */
+  --radius-popover: 4px;/* 4px — dropdown, popover */
+
+  /* Shadows — TailAdmin Pro theme tokens */
+  --shadow-theme-xs: 0px 1px 2px 0px rgba(20,26,18,0.05);
+  --shadow-theme-sm: 0px 1px 3px 0 rgba(20,26,18,0.10), 0px 1px 2px 0 rgba(20,26,18,0.06);
+  --shadow-theme-md: 0px 4px 8px -2px rgba(20,26,18,0.10), 0px 2px 4px -2px rgba(20,26,18,0.06);
+  --shadow-theme-lg: 0px 12px 16px -4px rgba(20,26,18,0.08), 0px 4px 6px -2px rgba(20,26,18,0.03);
+
+  /* Shadow aliases */
+  --shadow-soft: var(--shadow-theme-sm);
+  --shadow-card: var(--shadow-theme-md);
+}
+
+/*
+ * Scoped minimal reset — applied ONLY within .minpin-app, so WordPress admin
+ * chrome (admin-bar, sidebar) keeps its own defaults. Declared inside
+ * `@layer base` so Tailwind utilities (applied in the utilities layer)
+ * always win the cascade — without this, the heading reset would override
+ * `text-title-sm font-bold` on h1-h6.
+ */
+@layer base {
+  .minpin-app {
+    font-family: var(--font-system);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    /* Роль, а не ступень шкалы: --color-gray-800 не меняется между темами,
+       и весь текст без собственного цвета оставался тёмно-серым на тёмном. */
+    color: var(--text);
+  }
+  .minpin-app *,
+  .minpin-app *::before,
+  .minpin-app *::after { box-sizing: border-box; }
+  .minpin-app h1,
+  .minpin-app h2,
+  .minpin-app h3,
+  .minpin-app h4,
+  .minpin-app h5,
+  .minpin-app h6 { font-size: inherit; font-weight: inherit; margin: 0; }
+  .minpin-app p { margin: 0; }
+  .minpin-app a { color: inherit; text-decoration: none; }
+  .minpin-app img,
+  .minpin-app svg { display: block; max-width: 100%; }
+  .minpin-app table { border-collapse: collapse; }
+  /*
+   * Button reset — unset UA defaults (3D outset border, gray bg, tiny padding)
+   * so Tailwind utility classes can cleanly express button styles. Existing
+   * shell buttons (`.app-hd__hamburger`, `.app-sb__close-btn`) override with
+   * their own class rules in admin-spa.css, so they keep their look.
+   */
+  .minpin-app button {
+    background: transparent;
+    border: 0;
+    padding: 0;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    border-radius: 0;
+    line-height: inherit;
+  }
+  .minpin-app button:focus { outline: none; }
+  .minpin-app input,
+  .minpin-app textarea,
+  .minpin-app select { font: inherit; color: inherit; }
+}
+
+/*
+ * Сброс, который до этого не работал.
+ *
+ * Выше в @layer base стоит `.minpin-app p { margin: 0 }`, и он НЕ применялся:
+ * WordPress объявляет `p { margin: 1em 0 }` в common.css без слоя, а правило
+ * без слоя бьёт любой слой независимо от специфичности. Получалось косо —
+ * утилита `mt-1` (тоже без слоя) отступ сверху задавала, а снизу оставался
+ * чужой 1em. Замерено на Overview: 14 абзацев с margin-bottom 14px и два
+ * списка с 13px сверху и снизу, причём внутри флекс-контейнеров с gap эти
+ * поля складывались с ним.
+ *
+ * :where() обнуляет вклад в специфичность, поэтому правило весит 0,0,1 — ровно
+ * как у WordPress, — и выигрывает по порядку подключения (наш файл идёт
+ * последним, проверено в браузере). Утилита с её 0,1,0 при этом по-прежнему
+ * выигрывает у нас, как и должна: сброс задаёт ноль, разметка — отступ.
+ */
+:where(.minpin-app) :is(p, ul, ol, dl, dd, figure, blockquote, h1, h2, h3, h4, h5, h6) {
+  margin: 0;
+}

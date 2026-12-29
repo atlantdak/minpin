@@ -1,0 +1,179 @@
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--baf-rem) * 0.5);
+  min-height: var(--baf-control);
+  padding: calc(var(--baf-rem) * 0.625) calc(var(--baf-rem) * 1.25);
+  border: 1px solid transparent;
+  border-radius: var(--baf-button-radius, var(--baf-radius));
+  font-family: inherit;
+  font-size: calc(var(--baf-rem) * 0.9375);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: normal;
+  text-transform: none;
+  text-decoration: none;
+  margin: 0;
+  box-sizing: border-box;
+  cursor: pointer;
+  transition: background-color var(--baf-transition), border-color var(--baf-transition);
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--baf-border-focus);
+  outline-offset: 2px;
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btnPrimary {
+  background: var(--baf-button-bg, var(--baf-primary));
+  border-color: var(--baf-button-border, transparent);
+  color: var(--baf-button-text, var(--baf-on-primary));
+}
+
+.btnPrimary:hover:not(:disabled) {
+  background: var(--baf-button-hover, var(--baf-primary-hover));
+}
+
+.btnSecondary {
+  background: var(--baf-bg);
+  color: var(--baf-text);
+  border-color: var(--baf-border);
+}
+
+.btnSecondary:hover:not(:disabled) {
+  background: var(--baf-bg-muted);
+}
+
+.input {
+  display: block;
+  width: 100%;
+  min-height: var(--baf-control);
+  padding: calc(var(--baf-rem) * 0.5) calc(var(--baf-rem) * 0.75);
+  border: 1px solid var(--baf-border);
+  border-radius: var(--baf-radius);
+  margin: 0;
+  font-family: inherit;
+  font-size: calc(var(--baf-rem) * 0.9375);
+  line-height: 1.4;
+  background: var(--baf-bg);
+  color: var(--baf-text);
+  transition: border-color var(--baf-transition);
+  box-sizing: border-box;
+}
+
+select.input {
+  appearance: none;
+  padding-inline-end: calc(var(--baf-rem) * 2.5);
+  background: var(--baf-bg) var(--baf-arrow) no-repeat right calc(var(--baf-rem) * 0.875) center;
+}
+
+[dir='rtl'] select.input {
+  background-position: left calc(var(--baf-rem) * 0.875) center;
+}
+
+/* iOS zooms into a field with smaller text. */
+@media (max-width: 640px) {
+  .input { font-size: 16px; }
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--baf-border-focus);
+  box-shadow: 0 0 0 2px var(--baf-primary-light);
+}
+
+.inputError {
+  border-color: var(--baf-error);
+}
+
+.inputError:focus {
+  box-shadow: 0 0 0 2px var(--baf-error-light);
+}
+
+/* The native list of countries lies over the short code, so a phone shows its own picker. */
+.phone { display: flex; gap: calc(var(--baf-rem) * 0.5); }
+.phone .input { flex: 1; min-width: 0; }
+.phoneCode {
+  position: relative; flex: none; display: inline-flex; align-items: center; min-height: var(--baf-control); box-sizing: border-box;
+  padding: calc(var(--baf-rem) * 0.5) calc(var(--baf-rem) * 2.25) calc(var(--baf-rem) * 0.5) calc(var(--baf-rem) * 0.75); border: 1px solid var(--baf-border); border-radius: var(--baf-radius);
+  font-size: calc(var(--baf-rem) * 0.875); white-space: nowrap;
+  background: var(--baf-bg) var(--baf-arrow) no-repeat right calc(var(--baf-rem) * 0.75) center;
+}
+.phoneCode select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: calc(var(--baf-rem) * 1); }
+.phoneCode:focus-within { border-color: var(--baf-border-focus); box-shadow: 0 0 0 2px var(--baf-primary-light); }
+
+.stepper { display: flex; align-items: center; gap: calc(var(--baf-rem) * 0.25); margin-bottom: calc(var(--baf-rem) * 1); }
+.stepperLabel { flex: 1; min-width: 0; font-size: calc(var(--baf-rem) * 0.875); font-weight: 500; overflow-wrap: anywhere; }
+.stepperValue { min-width: calc(var(--baf-rem) * 2.5); text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+.stepperButton {
+  width: var(--baf-control); height: var(--baf-control); padding: 0; border: 1px solid var(--baf-border); border-radius: var(--baf-radius);
+  background: var(--baf-bg); color: var(--baf-text); font-size: calc(var(--baf-rem) * 1.25); line-height: 1; cursor: pointer; touch-action: manipulation;
+}
+.stepperButton:hover { background: var(--baf-bg-muted); }
+.stepperButton:focus-visible { outline: 2px solid var(--baf-border-focus); outline-offset: 2px; }
+.stepperButton[aria-disabled='true'] { opacity: 0.4; cursor: default; }
+
+.fieldGroup {
+  margin-bottom: calc(var(--baf-rem) * 1);
+}
+
+.label {
+  display: block;
+  margin-bottom: calc(var(--baf-rem) * 0.375);
+  font-size: calc(var(--baf-rem) * 0.875);
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--baf-text);
+}
+
+.errorText {
+  margin-top: calc(var(--baf-rem) * 0.25);
+  font-size: calc(var(--baf-rem) * 0.75);
+  color: var(--baf-error);
+}
+
+.spinner {
+  display: inline-block;
+  width: calc(var(--baf-rem) * 1.25);
+  height: calc(var(--baf-rem) * 1.25);
+  border: 2px solid var(--baf-border);
+  border-top-color: var(--baf-primary);
+  border-radius: 50%;
+  animation: bafSpin 0.6s linear infinite;
+}
+
+@keyframes bafSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.spinnerCenter {
+  display: flex;
+  justify-content: center;
+  padding: calc(var(--baf-rem) * 2);
+}
+
+/* The input says it is required; the empty text after "/" keeps the star silent. */
+.required::after {
+  content: ' *';
+  content: ' *' / '';
+  color: var(--baf-error);
+}
+
+.link {
+  display: inline-flex; align-items: center; min-height: var(--baf-control); margin: 0; padding: 0; border: 0; background: none;
+  color: var(--baf-primary-text); font: inherit; font-size: calc(var(--baf-rem) * 0.875); font-weight: 600; letter-spacing: normal; text-transform: none; text-decoration: underline; cursor: pointer;
+}
+.link:hover { background: none; color: var(--baf-text); }
+.link:focus-visible { outline: 2px solid var(--baf-border-focus); outline-offset: 2px; }
+
+/* Lines: a field is a line to write on. */
+:global(.minpin-appointment-form[data-look='line']) .input,
+:global(.minpin-appointment-form[data-look='line']) .phoneCode { padding-inline-start: 0; border-width: 0 0 1px; border-color: var(--baf-text-muted); border-radius: 0; background-color: transparent; }

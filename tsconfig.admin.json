@@ -1,0 +1,20 @@
+{
+  "compilerOptions": {
+    "types": ["@testing-library/jest-dom"],
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./src/Frontend/AdminApp/*"],
+      "@core/*": ["./src/Frontend/AdminApp/core/*"],
+      "@web/*": ["./src/Frontend/AdminApp/web/*"]
+    }
+  },
+  "include": ["src/Frontend/AdminApp/**/*"]
+}

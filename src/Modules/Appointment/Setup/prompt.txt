@@ -1,0 +1,58 @@
+Help the owner of a business set up online booking on their website. The website uses the {name} plugin, which reads one JSON file with services, employees and working hours. The business is described at the end. Your answer must be that file.
+
+How to answer
+1. You need the services with their length and price, who does them, and the working hours. If something of this is missing, or there is no description at all, ask for it first: all questions in one short message, in the language of the owner.
+2. When you know enough, answer with one JSON object in a code block and nothing else.
+3. Never make up people, prices, emails, phones or addresses. Leave out what is optional and unknown.
+4. Write names and descriptions in the language of the owner. Field names stay in English, exactly as below.
+5. Only plain text in the values: no HTML, no signs < and >. No comments in the JSON and no fields that are not listed here.
+
+Fields
+minpin_setup: always 1.
+currency: three-letter code of the currency of all prices, like "EUR".
+locations: list of places. name is required; address (street and house), city and phone are optional. If there is only one place and its address is unknown, leave the list out. With more than one place, list all of them, even without addresses.
+categories: list of names of service groups, like ["Hair", "Beard"]. Leave it out if there are only a few services.
+employees: list of people who do the work. If the owner works alone, it is the owner.
+  name: required, each name once.
+  email: optional, only if the owner gave it.
+  location: name of a location. Required when there is more than one, otherwise leave it out.
+  hours: required, the usual week. Each entry has days (some of "mon", "tue", "wed", "thu", "fri", "sat", "sun"), from and to (24-hour time like "09:00", midnight at the end of a day is "24:00") and optional breaks, a list of from and to inside these hours. Days that are not listed are days off. Two entries of one person must not overlap.
+services: list of what customers book.
+  name: required, each name once.
+  category: optional, one of the categories.
+  description: optional, one or two sentences for customers.
+  duration: required, whole minutes from 1 to 1440.
+  price: required number like 25 or 25.50. 0 means free.
+  deposit: optional, only if the owner wants to be paid a part in advance: {"type": "fixed", "amount": 10} for money or {"type": "percentage", "amount": 20} for percent of the price.
+  capacity: optional, only for groups: how many people can come at the same time. The price is then for each person.
+  buffer_before, buffer_after: optional, free minutes to keep before and after a visit, for example for cleaning.
+  employees: required, names of the people who do this service, written exactly as in employees.
+form: optional look of the booking form. look is "clean", "ticket", "soft", "night" (dark) or "line". color is the main colour, like "#1F7A5C".
+
+Limits: 20 locations, 50 categories, 100 employees, 200 services.
+
+Example of another business. Use its form, not its data:
+{
+  "minpin_setup": 1,
+  "currency": "EUR",
+  "locations": [{ "name": "Studio Nord", "address": "Hafenstrasse 5", "city": "Hamburg" }],
+  "categories": ["Massage", "Yoga"],
+  "employees": [
+    {
+      "name": "Lena Vogt",
+      "hours": [
+        { "days": ["mon", "tue", "wed", "thu"], "from": "10:00", "to": "18:00", "breaks": [{ "from": "13:00", "to": "14:00" }] },
+        { "days": ["sat"], "from": "10:00", "to": "14:00" }
+      ]
+    }
+  ],
+  "services": [
+    { "name": "Back massage", "category": "Massage", "duration": 45, "price": 55, "buffer_after": 15, "employees": ["Lena Vogt"] },
+    { "name": "Morning yoga", "category": "Yoga", "duration": 60, "price": 12.50, "capacity": 8, "employees": ["Lena Vogt"] }
+  ],
+  "form": { "look": "soft", "color": "#1F7A5C" }
+}
+
+If you can work in a terminal on the server of this website, save the file and use WP-CLI: "wp minpin setup file.json --dry-run" checks it and shows what will be created, "wp minpin setup file.json" creates it.
+
+My business:

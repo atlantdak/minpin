@@ -1,0 +1,48 @@
+.heading { margin: calc(var(--baf-rem) * 1.25) 0 calc(var(--baf-rem) * 0.5); font-size: calc(var(--baf-rem) * 0.9375); font-weight: 600; color: var(--baf-text); overflow-wrap: anywhere; }
+.paragraph { margin: 0 0 calc(var(--baf-rem) * 1); font-size: calc(var(--baf-rem) * 0.875); line-height: 1.5; color: var(--baf-text); white-space: pre-line; overflow-wrap: anywhere; }
+.help { margin: calc(var(--baf-rem) * 0.25) 0 0; font-size: calc(var(--baf-rem) * 0.8125); line-height: 1.5; color: var(--baf-text-muted); overflow-wrap: anywhere; }
+.star { color: var(--baf-error); }
+
+.group { min-width: 0; margin: 0 0 calc(var(--baf-rem) * 1); padding: 0; border: 0; }
+.group legend { padding: 0; overflow-wrap: anywhere; }
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--baf-rem) * 0.625);
+  min-height: var(--baf-control);
+  font-size: calc(var(--baf-rem) * 0.875);
+  line-height: 1.5;
+  color: var(--baf-text);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.option span { min-width: 0; }
+
+.option input {
+  flex: none;
+  width: calc(var(--baf-rem) * 1.25);
+  height: calc(var(--baf-rem) * 1.25);
+  margin: 0;
+  accent-color: var(--baf-primary);
+  cursor: pointer;
+}
+
+.option input[data-wrong] { outline: 2px solid var(--baf-error); outline-offset: 2px; }
+.option input:focus-visible { outline: 2px solid var(--baf-border-focus); outline-offset: 2px; }
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.date { display: flex; flex-wrap: wrap; gap: calc(var(--baf-rem) * 0.5); }
+.day { flex: 1 1 calc(var(--baf-rem) * 3.5); min-width: 0; max-width: calc(var(--baf-rem) * 5); }
+.month { flex: 3 1 calc(var(--baf-rem) * 8); min-width: 0; max-width: calc(var(--baf-rem) * 14); }
+.year { flex: 1 1 calc(var(--baf-rem) * 4.5); min-width: 0; max-width: calc(var(--baf-rem) * 6); }
+.partLabel { display: block; margin-bottom: calc(var(--baf-rem) * 0.25); font-size: calc(var(--baf-rem) * 0.75); color: var(--baf-text-muted); }

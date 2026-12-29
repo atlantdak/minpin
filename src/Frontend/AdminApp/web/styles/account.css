@@ -1,0 +1,94 @@
+/* The app at its own address (StandalonePage.php): the page itself, which wp-admin styles elsewhere,
+   and the sign-in screens (templates/app/account.php). */
+body.minpin-standalone {
+  margin: 0;
+  background: var(--page-bg);
+  color: var(--text);
+  font: 400 13px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* The Media Library is always light; these two come from the styles of wp-admin elsewhere. */
+body.minpin-standalone .media-modal { color: #3c434a; color-scheme: light; }
+body.minpin-standalone .screen-reader-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.minpin-app.account {
+  min-height: 100dvh;
+  align-items: center;
+  justify-content: center;
+  padding: var(--s-6) var(--s-4);
+  color: var(--text);
+}
+.minpin-app .account__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+  width: 100%;
+  max-width: 400px;
+  padding: var(--s-6);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm), var(--edge, 0 0 #0000);
+}
+.minpin-app .account__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-width: 0;
+  font-size: var(--t-title);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.minpin-app .account__title { font-size: 22px; font-weight: 600; line-height: 1.25; }
+.minpin-app .account__intro { margin: 0; font-size: var(--t-body); line-height: 1.5; color: var(--text-subtle); overflow-wrap: anywhere; }
+.minpin-app .account__notice {
+  margin: 0;
+  padding: var(--s-3);
+  border-radius: var(--radius-control);
+  font-size: var(--t-body);
+  line-height: 1.45;
+}
+.minpin-app .account__notice--error { background: var(--error-tint); color: var(--error-ink); }
+.minpin-app .account__notice--success { background: var(--success-tint); color: var(--success-ink); }
+.minpin-app .account__form { display: flex; flex-direction: column; gap: var(--s-4); margin: 0; }
+.minpin-app .account__form .field__input { height: var(--tap, 44px); }
+.minpin-app .account__form .field__input[readonly] { background: var(--surface-muted); color: var(--text-subtle); }
+.minpin-app .account__form .field__input[type="password"],
+.minpin-app .account__form .field__input-wrap:has(.account__reveal) .field__input { padding-right: 48px; }
+.minpin-app .account__reveal {
+  position: absolute;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--text-muted);
+}
+.minpin-app .account__reveal[hidden] { display: none; }
+.minpin-app .account__reveal:hover { color: var(--text); }
+.minpin-app .account__reveal:focus-visible { outline: 2px solid var(--brand-mark); outline-offset: -2px; }
+.minpin-app .account__reveal[aria-pressed="false"] .account__reveal-off { display: none; }
+.minpin-app .account__remember { display: flex; align-items: center; gap: var(--s-2); font-size: var(--t-body); min-height: 24px; }
+.minpin-app .account__submit { width: 100%; }
+.minpin-app .account__links { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-4); margin: 0; font-size: var(--t-body); }
+.minpin-app .account__links a { padding: 4px 0; font-weight: 600; }
+.minpin-app .account__links a:hover { text-decoration: underline; }
+.minpin-app .account__links a:focus-visible { outline: 2px solid var(--brand-mark); outline-offset: 2px; }
+@media (pointer: coarse), (max-width: 700px) {
+  .minpin-app .account__form .field__input { font-size: var(--t-input); }
+  .minpin-app .account__links a { padding: 10px 0; }
+}

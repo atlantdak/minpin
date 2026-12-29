@@ -1,0 +1,288 @@
+/* ============================================================
+   EMAIL DESIGN — конструктор дизайна писем (3.2, порт .ebld/.eb-* из
+   docs/design/2026-11-26-customer-emails-prototype/index.html)
+   ------------------------------------------------------------
+   Только токены админки: цвета самого письма приходят из настроек и
+   ставятся инлайном. --eb-tap — сторона области нажатия: на телефоне и
+   под пальцем 44px. Контейнер `pane` — ширина страницы без сайдбара.
+   ============================================================ */
+.minpin-app .ebld {
+  --eb-tap: 36px;
+  display: grid;
+  grid-template-columns: 340px minmax(0, 1fr);
+  gap: var(--s-5);
+  align-items: start;
+}
+.minpin-app .ebld__panel {
+  min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-sm);
+}
+.minpin-app .ebld__tabs { padding: var(--s-3); border-bottom: 1px solid var(--line-soft); }
+.minpin-app .ebld__canvas { position: sticky; top: 0; min-width: 0; }
+.minpin-app .ebld__canvas .form-section { margin-bottom: 0; }
+.minpin-app .ebld__switch { display: none; }
+
+/* Переключатели (Segmented): значки и вариант во всю ширину. */
+.minpin-app .em-seg__opt span { justify-content: center; gap: 6px; }
+.minpin-app .em-seg--block { display: flex; width: 100%; }
+.minpin-app .em-seg--block .em-seg__opt { flex: 1 1 0; min-width: 0; }
+.minpin-app .em-seg--block .em-seg__opt span { width: 100%; padding-inline: var(--s-2); text-align: center; line-height: 1.25; }
+
+/* ── Шапка превью ── */
+.minpin-app .settings-page .form-section__hd.ebar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--s-3); }
+.minpin-app .ebar__email { display: flex; flex: 1 1 220px; align-items: center; gap: var(--s-2); min-width: 0; max-width: 380px; }
+.minpin-app .ebar__label { flex: none; color: var(--text-muted); font-size: var(--t-meta); }
+.minpin-app .ebar__email .bk-select { flex: 1; min-width: 0; }
+.minpin-app .ebar__views { display: flex; gap: var(--s-2); }
+.minpin-app .ebar__note { margin: var(--s-3) var(--s-5); }
+.minpin-app .em-preview__ft { margin: 0; padding: var(--s-3) var(--s-5); border-top: 1px solid var(--line-soft); color: var(--text-muted); font-size: var(--t-meta); }
+
+/* ── Разделы панели ── */
+.minpin-app .eb-sec { padding: var(--s-4); }
+.minpin-app .eb-sec + .eb-sec { border-top: 1px solid var(--line-soft); }
+.minpin-app .eb-sec__t { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-2); margin: 0 0 var(--s-3); color: var(--text); font-size: var(--t-body); font-weight: 600; }
+.minpin-app .eb-sec__t small { color: var(--text-muted); font-size: var(--t-meta); font-weight: 400; }
+.minpin-app .eb-fields { display: grid; gap: var(--s-4); }
+.minpin-app .eb-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr)); gap: var(--s-3); }
+.minpin-app .eb-hint { margin: var(--s-3) 0 0; color: var(--text-muted); font-size: var(--t-meta); line-height: 1.5; }
+
+/* ── Список блоков ── */
+.minpin-app .eb-list { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.minpin-app .eb-list:focus-visible { outline: 2px solid var(--brand-mark); outline-offset: 4px; border-radius: var(--r-lg); }
+.minpin-app .eb-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--eb-tap) 32px minmax(0, 1fr) var(--eb-tap);
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 56px;
+  margin: 0;
+  border-radius: var(--r-lg);
+  transition: background .12s;
+}
+.minpin-app .eb-item:hover { background: var(--surface-muted); }
+/* Название — ссылка на всю строку; ручка и «глаз» — над ней. */
+.minpin-app .eb-item__link { color: var(--text); font-weight: 500; text-decoration: none; }
+.minpin-app .eb-item__link:hover { color: var(--text); }
+.minpin-app .eb-item__link::after { content: ""; position: absolute; inset: 0; border-radius: var(--r-lg); }
+.minpin-app .eb-item__link:focus,
+.minpin-app .eb-item__link:focus-visible { outline: none; box-shadow: none; }
+.minpin-app .eb-item__link:focus-visible::after { outline: 2px solid var(--brand-mark); outline-offset: -2px; }
+.minpin-app .eb-btn {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--eb-tap);
+  height: var(--eb-tap);
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-lg);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.minpin-app .eb-btn:hover:not(:disabled) { background: var(--surface-sunken); color: var(--text); }
+.minpin-app .eb-btn:focus-visible { outline: 2px solid var(--brand-mark); outline-offset: -1px; }
+.minpin-app .eb-btn:disabled { cursor: not-allowed; opacity: .4; }
+.minpin-app .eb-btn--grip { cursor: grab; touch-action: none; }
+.minpin-app .eb-btn--grip:active { cursor: grabbing; }
+.minpin-app .eb-item__lock { display: grid; place-items: center; width: var(--eb-tap); height: var(--eb-tap); color: var(--text-muted); }
+.minpin-app .eb-ic {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-lg);
+  background: var(--brand-tint);
+  color: var(--brand-ink);
+}
+.minpin-app .eb-item__txt { display: grid; min-width: 0; }
+.minpin-app .eb-item__name { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.minpin-app .eb-item__sub { overflow: hidden; color: var(--text-muted); font-size: var(--t-meta); text-overflow: ellipsis; white-space: nowrap; }
+.minpin-app .eb-item__err { display: inline-flex; color: var(--error-ink); }
+.minpin-app .eb-item.is-hidden .eb-ic { background: var(--surface-sunken); color: var(--text-muted); }
+.minpin-app .eb-item.is-hidden .eb-item__link { color: var(--text-muted); }
+.minpin-app .eb-item.is-drag { background: var(--brand-tint); }
+.minpin-app .eb-item--child { grid-template-columns: 32px minmax(0, 1fr) var(--eb-tap); margin-left: calc(var(--eb-tap) + var(--s-2)); padding-left: var(--s-2); }
+.minpin-app .eb-item--child::before {
+  content: "";
+  position: absolute;
+  top: -8px;
+  left: calc(-1 * var(--s-4));
+  width: var(--s-4);
+  height: 36px;
+  border: solid var(--line-strong);
+  border-width: 0 0 1.5px 1.5px;
+  border-bottom-left-radius: 8px;
+  pointer-events: none;
+}
+/* Куда встанет блок, если его отпустить. */
+.minpin-app .eb-drop-line { position: relative; z-index: 2; height: 0; margin: 0; }
+.minpin-app .eb-drop-line::before { content: ""; position: absolute; top: -2px; right: var(--s-2); left: var(--s-2); height: 3px; border-radius: 2px; background: var(--brand-mark); }
+
+/* ── Готовые стили ── */
+.minpin-app .eb-presets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); }
+.minpin-app .eb-preset {
+  display: grid;
+  align-content: start;
+  gap: var(--s-2);
+  min-width: 0;
+  padding: var(--s-2) var(--s-2) var(--s-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-xl);
+  background: var(--surface-control);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .12s, box-shadow .12s;
+}
+.minpin-app .eb-preset:hover { border-color: var(--brand-mark); }
+.minpin-app .eb-preset:focus-visible { outline: 2px solid var(--brand-mark); outline-offset: 2px; }
+.minpin-app .eb-preset.is-on { border-color: var(--brand-mark); background: var(--brand-tint); box-shadow: 0 0 0 1px var(--brand-mark); }
+.minpin-app .eb-preset__pic { display: block; height: 76px; padding: 8px 12px 0; overflow: hidden; border-radius: var(--r-lg); box-shadow: inset 0 0 0 1px var(--line); }
+.minpin-app .eb-preset__pic span { display: block; }
+.minpin-app .eb-preset__card { height: 100%; overflow: hidden; box-shadow: var(--shadow-sm); }
+.minpin-app .eb-preset__hd { height: 18px; padding: 6px 8px 0; }
+.minpin-app .eb-preset__hd span { width: 46%; height: 5px; border-radius: 2px; opacity: .9; }
+.minpin-app .eb-preset__ln { height: 4px; margin: 6px 8px 0; border-radius: 2px; opacity: .35; }
+.minpin-app .eb-preset__bd { margin: 7px 8px 0; }
+.minpin-app .eb-preset__btn { width: 34px; height: 9px; }
+.minpin-app .eb-preset__name { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 0 4px; font-weight: 600; }
+.minpin-app .eb-preset__name svg { flex: none; color: var(--brand-ink); }
+.minpin-app .eb-preset__name small { color: var(--text-subtle); font-size: var(--t-meta); font-weight: 400; }
+.minpin-app .eb-preset__for { padding: 0 4px; color: var(--text-muted); font-size: var(--t-meta); line-height: 1.4; }
+.minpin-app .eb-preset.is-on .eb-preset__for { color: var(--text-subtle); }
+
+/* ── Настройки одного блока ── */
+.minpin-app .eb-ins-hd { display: flex; align-items: center; gap: var(--s-1); padding: var(--s-2); border-bottom: 1px solid var(--line-soft); }
+.minpin-app .eb-back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  height: var(--eb-tap);
+  margin-right: auto;
+  padding: 0 var(--s-3) 0 var(--s-1);
+  border-radius: var(--r-lg);
+  color: var(--text-subtle);
+  font-size: var(--t-body);
+  font-weight: 500;
+  text-decoration: none;
+}
+.minpin-app .eb-back:hover { background: var(--surface-muted); color: var(--text); }
+.minpin-app .eb-back:focus-visible { outline: 2px solid var(--brand-mark); outline-offset: 1px; }
+.minpin-app .eb-ins-title { display: flex; align-items: center; gap: var(--s-2); min-height: 44px; padding: var(--s-3) var(--s-4) 0; }
+.minpin-app .eb-ins-title h3 { flex: 1; min-width: 0; margin: 0; color: var(--text); font-size: var(--t-title); font-weight: 600; letter-spacing: -.2px; }
+/* Получает фокус сам, когда блок открылся: рамка тут ни к чему. */
+.minpin-app .eb-ins-title h3:focus,
+.minpin-app .eb-ins-title h3:focus-visible { outline: none; box-shadow: none; }
+.minpin-app .eb-ins-desc { margin: 0; padding: var(--s-1) var(--s-4) 0; color: var(--text-muted); font-size: var(--t-meta); line-height: 1.5; }
+.minpin-app .eb-ins-hidden { margin: var(--s-3) var(--s-4) 0; }
+.minpin-app .eb-ins-ft {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-2);
+  padding: var(--s-2) var(--s-4);
+  border-top: 1px solid var(--line-soft);
+  color: var(--text-muted);
+  font-size: var(--t-meta);
+}
+.minpin-app .eb-link { padding: 0 6px; border: 0; background: none; font-family: inherit; cursor: pointer; }
+.minpin-app .eb-link:disabled { background: none; color: var(--text-faint); cursor: not-allowed; }
+
+/* Число: ползунок и поле. */
+.minpin-app .eb-range { display: grid; grid-template-columns: minmax(0, 1fr) 84px; align-items: center; gap: var(--s-3); }
+.minpin-app .eb-range input[type="range"] { width: 100%; height: var(--eb-tap); margin: 0; accent-color: var(--brand-mark); cursor: pointer; }
+.minpin-app .eb-range input[type="range"]:focus-visible { outline: 2px solid var(--brand-mark); outline-offset: 2px; border-radius: var(--r-md); }
+.minpin-app .eb-range .set-affix .bk-input { padding-right: 34px; text-align: right; }
+
+/* Логотип. */
+.minpin-app .eb-logo { display: grid; grid-template-columns: 104px minmax(0, 1fr); align-items: center; gap: var(--s-3); padding: var(--s-3); border: 1px solid var(--line); border-radius: var(--r-xl); background: var(--surface-muted); }
+.minpin-app .eb-logo__pic { display: grid; place-items: center; height: 72px; padding: var(--s-2); overflow: hidden; border: 1px solid var(--line); border-radius: var(--r-lg); }
+.minpin-app .eb-logo__pic img { display: block; max-width: 100%; max-height: 54px; }
+.minpin-app .eb-logo__txt { display: grid; gap: 2px; min-width: 0; }
+.minpin-app .eb-logo__name { overflow: hidden; color: var(--text); font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.minpin-app .eb-logo__meta { color: var(--text-muted); font-size: var(--t-meta); line-height: 1.45; }
+.minpin-app .eb-logo__act { display: flex; flex-wrap: wrap; gap: 0 var(--s-1); margin-left: -6px; }
+.minpin-app .eb-logo--empty { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: var(--s-2); padding: var(--s-5) var(--s-4); border: 1px dashed var(--line-strong); text-align: center; }
+.minpin-app .eb-logo--empty > svg { color: var(--text-muted); }
+
+/* Галочки строк карточки брони. */
+.minpin-app .eb-checks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--s-3); }
+.minpin-app .eb-fields .set-tgl { min-height: var(--eb-tap); }
+.minpin-app .eb-check { display: flex; align-items: center; gap: var(--s-2); min-height: var(--eb-tap); color: var(--text-subtle); cursor: pointer; }
+.minpin-app .eb-toks { display: flex; align-items: center; flex-wrap: wrap; gap: 0 var(--s-1); color: var(--text-muted); font-size: var(--t-meta); }
+.minpin-app .eb-toks .em-tok { padding: 0 6px; border: 0; color: var(--brand-ink); cursor: pointer; }
+
+/* ── Карточка дизайна на списке писем ── */
+.minpin-app .em-dsum { display: grid; grid-template-columns: 236px minmax(0, 1fr); align-items: start; gap: var(--s-6); padding: var(--s-5); }
+.minpin-app .em-thumb { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: var(--r-xl); background: var(--surface-muted); pointer-events: none; }
+.minpin-app .em-thumb .em-frame { height: 212px; }
+.minpin-app .em-dsum__txt { display: grid; justify-items: start; gap: var(--s-4); min-width: 0; }
+.minpin-app .em-dsum__txt > p { margin: 0; color: var(--text-subtle); font-size: var(--t-body); line-height: 1.5; }
+.minpin-app .em-facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--s-2) var(--s-5); width: 100%; margin: 0; font-size: var(--t-body); }
+.minpin-app .em-facts dt { color: var(--text-muted); }
+.minpin-app .em-facts dd { display: flex; align-items: center; flex-wrap: wrap; gap: 2px var(--s-2); min-width: 0; margin: 0; color: var(--text); overflow-wrap: anywhere; }
+.minpin-app .em-sw { flex: none; width: 16px; height: 16px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--line-strong); }
+.minpin-app .em-dsum__open {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  min-height: 44px;
+  padding: 0 var(--s-4);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--line-strong);
+  color: var(--text-subtle);
+  font-size: var(--t-body);
+  font-weight: 500;
+  text-decoration: none;
+}
+.minpin-app .em-dsum__open:hover { background: var(--surface-muted); color: var(--text); }
+.minpin-app .em-dsum__open:focus-visible { outline: 2px solid var(--brand-mark); outline-offset: 2px; }
+
+@media (pointer: coarse) {
+  .minpin-app .ebld { --eb-tap: 44px; }
+}
+@container pane (max-width: 1000px) {
+  .minpin-app .ebld { grid-template-columns: 300px minmax(0, 1fr); gap: var(--s-4); }
+}
+/* Телефон: настройки и превью по очереди, переключатель — под большим
+   пальцем, над панелью сохранения. */
+@container pane (max-width: 760px) {
+  .minpin-app .ebld { --eb-tap: 44px; grid-template-columns: minmax(0, 1fr); }
+  .minpin-app .ebld[data-view="edit"] .ebld__canvas,
+  .minpin-app .ebld[data-view="preview"] .ebld__panel { display: none; }
+  .minpin-app .ebld__canvas { position: static; }
+  .minpin-app .ebld__switch {
+    position: sticky;
+    bottom: calc(-1 * var(--s-1));
+    z-index: 4;
+    display: block;
+    padding: var(--s-1);
+    border: 1px solid var(--line);
+    border-radius: var(--r-xl);
+    background: var(--surface);
+    box-shadow: var(--shadow-lift);
+  }
+  .minpin-app .ebld .em-seg__opt span,
+  .minpin-app .ebld .set-linkb { min-height: 44px; }
+  .minpin-app .ebld .em-seg:not(.em-seg--block) .em-seg__opt span { min-width: 44px; }
+  .minpin-app .ebld .clr input[type="color"] { width: 44px; height: 44px; }
+  .minpin-app .ebar__email { flex: 1 1 100%; max-width: none; }
+  .minpin-app .ebar__views { flex: 1; justify-content: space-between; }
+  .minpin-app .ebar__note { margin: var(--s-3) var(--s-4); }
+  .minpin-app .em-preview__ft { padding: var(--s-3) var(--s-4); }
+  .minpin-app .em-dsum { grid-template-columns: minmax(0, 1fr); gap: var(--s-4); padding: var(--s-4); }
+  .minpin-app .em-dsum__open { width: 100%; }
+}

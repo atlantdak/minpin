@@ -1,0 +1,135 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Setup file for online booking, version 1",
+  "description": "What a business needs to take bookings: places, services, employees with their hours, and the look of the form.",
+  "type": "object",
+  "required": ["minpin_setup"],
+  "additionalProperties": false,
+  "properties": {
+    "minpin_setup": {
+      "description": "Version of the format.",
+      "type": "integer",
+      "enum": [1]
+    },
+    "currency": {
+      "description": "Currency of all prices, a three-letter code like EUR.",
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+    },
+    "locations": {
+      "description": "Places where the business works. Without it one place is made with the name of the site.",
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "required": ["name"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string", "minLength": 1, "maxLength": 200 },
+          "address": { "description": "Street and house.", "type": "string", "maxLength": 500 },
+          "city": { "type": "string", "maxLength": 100 },
+          "phone": { "type": "string", "maxLength": 50 }
+        }
+      }
+    },
+    "categories": {
+      "description": "Names of groups of services.",
+      "type": "array",
+      "maxItems": 50,
+      "items": { "type": "string", "minLength": 1, "maxLength": 200 }
+    },
+    "employees": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "required": ["name", "hours"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string", "minLength": 1, "maxLength": 200 },
+          "email": { "description": "Messages about bookings go here.", "type": "string", "maxLength": 255 },
+          "location": { "description": "Name of the location. Required when the file has more than one.", "type": "string", "minLength": 1, "maxLength": 200 },
+          "hours": {
+            "description": "Working hours of a usual week, in the time zone of the site. Days that are not listed are days off.",
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 28,
+            "items": {
+              "type": "object",
+              "required": ["days", "from", "to"],
+              "additionalProperties": false,
+              "properties": {
+                "days": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 7,
+                  "items": { "type": "string", "enum": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] }
+                },
+                "from": { "description": "24-hour time, like 09:00.", "type": "string", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$" },
+                "to": { "description": "24-hour time, like 18:00. Midnight is 24:00.", "type": "string", "pattern": "^(([01][0-9]|2[0-3]):[0-5][0-9]|24:00)$" },
+                "breaks": {
+                  "type": "array",
+                  "maxItems": 10,
+                  "items": {
+                    "type": "object",
+                    "required": ["from", "to"],
+                    "additionalProperties": false,
+                    "properties": {
+                      "from": { "type": "string", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$" },
+                      "to": { "type": "string", "pattern": "^(([01][0-9]|2[0-3]):[0-5][0-9]|24:00)$" }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "services": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "type": "object",
+        "required": ["name", "duration", "price", "employees"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string", "minLength": 1, "maxLength": 200 },
+          "category": { "description": "Name of a category.", "type": "string", "minLength": 1, "maxLength": 200 },
+          "description": { "type": "string", "maxLength": 2000 },
+          "duration": { "description": "Minutes.", "type": "integer", "minimum": 1, "maximum": 1440 },
+          "price": { "description": "0 for a free service.", "type": "number", "minimum": 0, "maximum": 99999999.99 },
+          "deposit": {
+            "description": "Part of the price paid online when booking.",
+            "type": "object",
+            "required": ["type", "amount"],
+            "additionalProperties": false,
+            "properties": {
+              "type": { "type": "string", "enum": ["fixed", "percentage"] },
+              "amount": { "description": "Money for fixed, 1 to 100 for percentage.", "type": "number", "minimum": 0.01, "maximum": 99999999.99 }
+            }
+          },
+          "capacity": { "description": "How many people can come at the same time. More than 1 makes a group service with a price for each person.", "type": "integer", "minimum": 1, "maximum": 1000 },
+          "buffer_before": { "description": "Free minutes kept before the visit.", "type": "integer", "minimum": 0, "maximum": 1440 },
+          "buffer_after": { "description": "Free minutes kept after the visit.", "type": "integer", "minimum": 0, "maximum": 1440 },
+          "employees": {
+            "description": "Names of the employees who do it.",
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "items": { "type": "string", "minLength": 1, "maxLength": 200 }
+          }
+        }
+      }
+    },
+    "form": {
+      "description": "Look of the booking form.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "look": { "type": "string", "enum": ["clean", "ticket", "soft", "night", "line"] },
+        "color": { "description": "Main colour, like #1F7A5C.", "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" }
+      }
+    }
+  }
+}

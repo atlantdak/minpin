@@ -1,0 +1,68 @@
+{
+    "name": "minpin",
+    "version": "1.0.0",
+    "description": "Online booking for salons, clinics, studios and other service businesses: a booking form, a team calendar, payments, reminders and analytics.",
+    "private": true,
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/atlantdak/minpin.git"
+    },
+    "keywords": [],
+    "author": "Dmytro Kishkin",
+    "license": "GPL-2.0-or-later",
+    "bugs": {
+        "url": "https://github.com/atlantdak/minpin/issues"
+    },
+    "homepage": "https://minpin.kishkin.dev/",
+    "scripts": {
+        "dev:form": "vite build --watch -c vite.config.form.mjs",
+        "build:form": "vite build -c vite.config.form.mjs",
+        "dev:admin": "vite build --watch -c vite.config.admin.mjs",
+        "build:admin": "vite build -c vite.config.admin.mjs",
+        "build": "npm run build:form && npm run build:admin",
+        "test:js": "vitest run",
+        "test:js:watch": "vitest",
+        "i18n": "node tools/i18n.mjs",
+        "check:addons": "tools/check-addons.sh",
+        "check:looks": "node tools/form-looks.mjs",
+        "typecheck": "tsc -p tsconfig.admin.json --noEmit",
+        "lint": "eslint src/Frontend/AdminApp --ext .ts,.tsx"
+    },
+    "devDependencies": {
+        "@babel/core": "^7.21.0",
+        "@preact/preset-vite": "^2.10.4",
+        "@tailwindcss/vite": "^4.2.2",
+        "@testing-library/jest-dom": "^6.9.1",
+        "@testing-library/preact": "^3.2.4",
+        "@testing-library/react": "^16.3.2",
+        "@types/node": "^25.9.13",
+        "@types/react": "^18.3.28",
+        "@types/react-dom": "^18.3.7",
+        "@typescript-eslint/eslint-plugin": "^8.58.1",
+        "@typescript-eslint/parser": "^8.58.1",
+        "@vitejs/plugin-react": "^6.0.1",
+        "@wordpress/components": "^32.4.0",
+        "@wordpress/element": "^5.35.0",
+        "@wordpress/i18n": "^4.28.0",
+        "eslint": "^10.2.0",
+        "eslint-plugin-react-hooks": "^7.1.1",
+        "jsdom": "^29.0.0",
+        "playwright-core": "^1.66.1",
+        "react": "^18.2.0",
+        "react-dom": "^18.2.0",
+        "tailwindcss": "^4.2.2",
+        "typescript": "^5.9.3",
+        "vite": "^8.0.1",
+        "vitest": "^4.1.0"
+    },
+    "dependencies": {
+        "@hookform/resolvers": "^3.10.0",
+        "@preact/signals": "^2.8.2",
+        "@tanstack/react-query": "^5.91.3",
+        "chart.js": "^4.4.0",
+        "preact": "^10.29.0",
+        "react-chartjs-2": "^5.2.0",
+        "react-hook-form": "^7.71.2",
+        "zod": "^3.25.76"
+    }
+}

@@ -1,0 +1,116 @@
+/* MinPin Admin SPA — minimal custom styles */
+
+/* Status badges in list tables */
+.minpin-status-active {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 500;
+  background: #d4edda;
+  color: #155724;
+}
+
+.minpin-status-inactive {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 500;
+  background: #e2e3e5;
+  color: #495057;
+}
+
+/* Key-value field rows (EmployeeForm) */
+.minpin-kv-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.minpin-kv-row input {
+  flex: 1;
+}
+
+/* Page header with action button */
+.minpin-page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+/* Search + action bar above tables */
+.minpin-list-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+/* Form action buttons row */
+.minpin-form-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+/* Error text for API errors in list views */
+.minpin-error {
+  color: #d63638;
+  font-weight: 500;
+}
+
+/* Muted text (total count, empty state) */
+.minpin-muted {
+  color: #757575;
+}
+
+/* Spacing between form fields — WP components have no margin by default */
+.minpin-form-fields > * + * {
+  margin-top: 16px;
+}
+
+/* Key-value section */
+.minpin-kv-section {
+  margin-top: 16px;
+}
+
+.minpin-kv-section h3 {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+/* Schedule weekly grid */
+.minpin-schedule-grid {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+}
+
+.minpin-day-column {
+  flex: 1;
+  min-width: 140px;
+}
+
+.minpin-day-header {
+  font-weight: 600;
+  font-size: 13px;
+  text-align: center;
+  padding: 8px;
+  background: #f0f0f1;
+  border: 1px solid #ddd;
+  border-bottom: none;
+}
+
+.minpin-time-block {
+  border: 1px solid #ddd;
+  padding: 8px;
+  margin-top: 4px;
+  border-radius: 3px;
+  background: #fff;
+}
