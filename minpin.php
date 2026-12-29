@@ -1,6 +1,6 @@
 <?php
 /*
- * Plugin Name: MinPin – Appointment & Time Slot Booking
+ * Plugin Name: MinPin – Appointment Booking & Scheduling
  * Description: Online booking for salons, clinics, studios and other service businesses: a booking form, a team calendar, payments, reminders and analytics.
  * Version: 1.0.0
  * Requires at least: 6.5

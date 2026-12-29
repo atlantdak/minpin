@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace MinPin\Core\Payments\Stripe;
 
 /**
- * The three Stripe calls we make. Objects come back as decoded arrays.
+ * The four Stripe calls we make. Objects come back as decoded arrays.
  *
  * Every method throws GatewayRejectedException when Stripe answered that nothing was done, and
  * any other exception when the outcome is unknown.
@@ -23,6 +23,9 @@ interface StripeApi
      * @return array<string, mixed>
      */
     public function createRefund(array $params, string $idempotencyKey): array;
+
+    /** @return array<string, mixed> */
+    public function cancelPaymentIntent(string $paymentIntentId): array;
 
     /** @return list<array<string, mixed>> the refunds of a payment intent, newest first */
     public function listRefunds(string $paymentIntentId): array;

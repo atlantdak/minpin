@@ -5025,6 +5025,9 @@ a.breadcrumb__back:hover { color: var(--brand-ink); }
 .minpin-app .addons-bundle > div { flex: 1 1 280px; min-width: 0; }
 .minpin-app .addons-bundle h3 { margin: 0 0 var(--s-1); color: var(--text); font-size: 15px; font-weight: 600; }
 .minpin-app .addons-bundle p { margin: 0; color: var(--text-subtle); line-height: 1.5; }
+.minpin-app .addons__ask { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--s-3); }
+.minpin-app .addons__ask > p:first-child { flex: 1 1 280px; margin: 0; color: var(--text-subtle); line-height: 1.5; }
+.minpin-app .addons__ask > :nth-child(3) { flex: 1 0 100%; justify-content: flex-end; }
 .minpin-app .addons__activate { margin-left: auto; }
 
 /* «Move from another plugin» */

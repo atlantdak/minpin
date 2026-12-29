@@ -293,6 +293,10 @@ class PaymentsController extends WP_REST_Controller
             );
         }
 
+        if (!OfflinePayments::has((string) $gateway)) {
+            return self::madeByGateway();
+        }
+
         $payment = new Payment();
         $payment->setModuleType((string) $moduleType);
         $payment->setModuleBookingId((int) $bookingId);
@@ -303,9 +307,6 @@ class PaymentsController extends WP_REST_Controller
         }
         if ($request->get_param('description') !== null) {
             $payment->setDescription((string) $request->get_param('description'));
-        }
-        if ($request->get_param('metadata') !== null) {
-            $payment->setMetadata((string) $request->get_param('metadata'));
         }
 
         $outcome = $this->tx->runUnlessError(function () use ($payment, $amount, $currency): ?WP_Error {
@@ -451,10 +452,13 @@ class PaymentsController extends WP_REST_Controller
             if ($payment === null) {
                 return $this->paymentNotFound();
             }
+            if ($newStatus !== null && $payment->getStatus() === PaymentStatus::Authorized) {
+                return $this->isHeld();
+            }
+            if (!OfflinePayments::has($payment->getGateway()) && ($transactionId !== null || $newStatus === PaymentStatus::Completed->value)) {
+                return self::madeByGateway();
+            }
             if ($newStatus !== null) {
-                if ($payment->getStatus() === PaymentStatus::Authorized) {
-                    return $this->isHeld();
-                }
                 try {
                     $target = PaymentStatus::from((string) $newStatus);
                     $payment->transitionTo($target);
@@ -485,6 +489,15 @@ class PaymentsController extends WP_REST_Controller
 
         $context = (string) ($request->get_param('context') ?: 'view');
         return new WP_REST_Response($this->serializer->toArray($payment, $context), 200);
+    }
+
+    /**
+     * Refunds go to the payment service by its id of the payment. One written by hand could name a
+     * payment of another shop on the same account, and MinPin would refund that.
+     */
+    private static function madeByGateway(): WP_Error
+    {
+        return ErrorFactory::custom('minpin_payment_made_by_gateway', 'Only the payment service itself reports its payments.', 400);
     }
 
     // -----------------------------------------------------------------------
@@ -697,7 +710,6 @@ class PaymentsController extends WP_REST_Controller
             'module_type' => ['type' => 'string',  'default' => 'appointment'],
             'customer_id' => ['type' => 'integer'],
             'description' => ['type' => 'string'],
-            'metadata'    => ['type' => 'string'],
             'context'     => ['type' => 'string',  'enum' => ['view', 'edit', 'embed'], 'default' => 'edit'],
         ];
     }

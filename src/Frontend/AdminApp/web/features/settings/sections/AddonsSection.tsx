@@ -1,10 +1,11 @@
 // "Add-ons": separate plugins of MinPin, what each is for and its state. Installed
 // ones are switched on and off right here. Licenses, prices and links to the shop
-// come from the server only for administrators, and only once add-ons are sold.
+// come from the server only for administrators, and only once add-ons are sold;
+// prices and new versions are asked from the website of the product by a click.
 import * as React from 'react';
 import { __, sprintf } from '@wordpress/i18n';
 import { brand } from '@core/brand';
-import { switchAddon, useAddons } from '@core/queries/useAddons';
+import { switchAddon, useAddons, useAskShop } from '@core/queries/useAddons';
 import type { AddonItem, License } from '@core/schemas/addons.schema';
 import { ErrorState } from '@web/components/feedback/ErrorState';
 import { FormSkeleton } from '@web/components/feedback/FormSkeleton';
@@ -94,7 +95,7 @@ function problemOf(addon: AddonItem): string | null {
     : sprintf(__('Version %1$s needs %2$s %3$s or newer. Update %2$s first.', 'minpin'), addon.latest, name, addon.latest_requires);
 }
 
-function AddonCard({ addon, currency }: { addon: AddonItem; currency: string }) {
+function AddonCard({ addon, currency, isShopKnown }: { addon: AddonItem; currency: string; isShopKnown: boolean }) {
   const locale = useOptionalBootPayload()?.env.localeBcp47 ?? 'en-US';
   const client = useRestClient();
   const [isBusy, setBusy] = React.useState(false);
@@ -103,7 +104,7 @@ function AddonCard({ addon, currency }: { addon: AddonItem; currency: string }) 
   const isInstalled = addon.status !== 'planned';
   // An installed one is offered again only when its license is missing or has ended.
   const isForSale = addon.buy_url !== null && (isInstalled ? license !== null && license.state !== 'active' : true);
-  const status = !isInstalled && isForSale ? { label: __('Not installed', 'minpin'), tone: 'neutral' as const } : STATUS[addon.status];
+  const status = !isInstalled && (isForSale || !isShopKnown) ? { label: __('Not installed', 'minpin'), tone: 'neutral' as const } : STATUS[addon.status];
   const problem = problemOf(addon);
   const isOff = addon.status === 'inactive';
   const Icon = ICONS[addon.id] ?? IconPuzzle;
@@ -193,6 +194,36 @@ function AddonCard({ addon, currency }: { addon: AddonItem; currency: string }) 
   );
 }
 
+function AskShop({ isSilent }: { isSilent: boolean }) {
+  const ask = useAskShop(useRestClient());
+  const [isBusy, setBusy] = React.useState(false);
+  const [error, setError] = React.useState<string | null>(null);
+
+  const go = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      await ask();
+    } catch (e) {
+      setError((e instanceof Error && e.message) || __('Something went wrong. Please try again.', 'minpin'));
+    } finally {
+      setBusy(false);
+    }
+  };
+  const problem = error ?? (isSilent && !isBusy ? __('The website did not answer. Try again later.', 'minpin') : null);
+
+  return (
+    <div className="field--full addons__ask">
+      <p>
+        {/* translators: %s: address of a website. */}
+        {sprintf(__('Prices and new versions are on %s. Your site asks for them only when you press the button, and sends nothing about your bookings or customers.', 'minpin'), 'minpin.kishkin.dev')}
+      </p>
+      <Button variant="outline" loading={isBusy} onClick={() => void go()}>{__('Show prices and new versions', 'minpin')}</Button>
+      {problem ? <FieldError id="addons-ask-error" message={problem} /> : null}
+    </div>
+  );
+}
+
 export function AddonsSection() {
   const { data, isError, error, refetch } = useAddons(useRestClient());
 
@@ -207,8 +238,8 @@ export function AddonsSection() {
   }
   if (!data) return <FormSkeleton />;
 
-  const { items, bundle_url: bundleUrl, bundle_price: bundlePrice, account_url: accountUrl, currency } = data;
-  const nothingYet = items.every((addon) => addon.status === 'planned' && !addon.buy_url);
+  const { items, bundle_url: bundleUrl, bundle_price: bundlePrice, account_url: accountUrl, currency, shop } = data;
+  const nothingYet = shop === 'answered' && items.every((addon) => addon.status === 'planned' && !addon.buy_url);
   const hasBundle = items.some(({ license }) => license?.state === 'active' && license.bundle);
 
   return (
@@ -228,6 +259,7 @@ export function AddonsSection() {
         title={sprintf(/* translators: %s: name of the product. */ __('%s add-ons', 'minpin'), brand().name)}
         headerExtra={accountUrl ? <ShopLink href={accountUrl}>{__('Your purchases and keys', 'minpin')}</ShopLink> : undefined}
       >
+        {shop === 'not_asked' || shop === 'silent' ? <AskShop isSilent={shop === 'silent'} /> : null}
         {nothingYet ? (
           <p className="field--full set-note set-note--info">
             <IconInfo size={16} />
@@ -235,7 +267,7 @@ export function AddonsSection() {
           </p>
         ) : null}
         <ul className="field--full addons">
-          {items.map((addon) => <AddonCard key={addon.id} addon={addon} currency={currency} />)}
+          {items.map((addon) => <AddonCard key={addon.id} addon={addon} currency={currency} isShopKnown={shop === 'answered'} />)}
         </ul>
       </FormSection>
     </>

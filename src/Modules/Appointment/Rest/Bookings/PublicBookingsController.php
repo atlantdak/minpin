@@ -19,6 +19,7 @@ use MinPin\Modules\Appointment\Repositories\ServiceEmployeeRepository;
 use MinPin\Modules\Appointment\Repositories\ServiceRepository;
 use MinPin\Modules\Appointment\SettingsAdapter;
 use MinPin\WordPress\BotCheck\BotChecks;
+use MinPin\WordPress\Emails\SingleAddress;
 use MinPin\WordPress\Rest\ErrorFactory;
 use WP_Error;
 use WP_REST_Controller;
@@ -98,7 +99,8 @@ class PublicBookingsController extends WP_REST_Controller
 
     /** The name goes into emails and SMS to the address typed next to it: no links, nothing that breaks a line. */
     private const NOT_A_NAME = '~[\p{Cc}\p{Zl}\p{Zp}]|://|\bwww\.|[\p{L}\p{N}-]\.\p{L}{2,}/'
-        . '|[\p{L}\p{N}-]{2,}\.(?:com|net|org|info|biz|xyz|top|site|online|shop|club|link|click|live|app|io|ru|ua|cn|uk|eu)\b~iu';
+        . '|[\p{L}\p{N}-]{2,}\.(?:com|net|org|info|biz|xyz|top|site|online|shop|club|link|click|live|app|io|ru|ua|cn|uk|eu'
+        . '|me|pro|co|to|cc|tv|vip|win|bet|casino|store|dev|page|ly|gg|ws|su|icu|buzz|fun|space|website|tech|blog|life|world|today)\b~iu';
 
     /** Entity statuses an anonymous caller may book against. */
     private const PUBLISHED = 'published';
@@ -608,13 +610,27 @@ class PublicBookingsController extends WP_REST_Controller
             );
         }
 
+        $lastName = ContactFields::isAsked('last_name') ? $customer['last_name'] ?? '' : '';
+        if (is_string($lastName) && (mb_strlen(trim($lastName)) > self::MAX_NAME_LENGTH || preg_match(self::NOT_A_NAME, trim($lastName)) !== 0)) {
+            return ErrorFactory::custom(
+                'rest_invalid_param',
+                sprintf(
+                    /* translators: %d: number of characters. */
+                    __('Please enter a name without links, at most %d characters long.', 'minpin'),
+                    self::MAX_NAME_LENGTH,
+                ),
+                400,
+                ['params' => ['customer.last_name']],
+            );
+        }
+
         $phone = $customer['phone'] ?? null;
         if (is_scalar($phone) && mb_strlen(trim((string) $phone)) > self::MAX_PHONE_LENGTH) {
             return ErrorFactory::custom('rest_invalid_param', __('Invalid phone number', 'minpin'), 400, ['params' => ['customer.phone']]);
         }
 
         $email = $customer['email'] ?? null;
-        if (!is_string($email) || filter_var(trim($email), FILTER_VALIDATE_EMAIL) === false) {
+        if (!is_string($email) || !SingleAddress::isValid(trim($email))) {
             return ErrorFactory::custom(
                 'rest_invalid_param',
                 'customer.email is required and must be a valid email address.',

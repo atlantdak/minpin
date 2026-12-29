@@ -42,6 +42,12 @@ final class StripeSdkApi implements StripeApi
             ->create($params, ['idempotency_key' => $idempotencyKey])->toArray());
     }
 
+    public function cancelPaymentIntent(string $paymentIntentId): array
+    {
+        return $this->call(static fn (StripeClient $stripe): array => $stripe->paymentIntents
+            ->cancel($paymentIntentId, ['cancellation_reason' => 'abandoned'])->toArray());
+    }
+
     public function listRefunds(string $paymentIntentId): array
     {
         return $this->call(static fn (StripeClient $stripe): array => array_values(

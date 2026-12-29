@@ -1,4 +1,4 @@
-# MinPin – Appointment & Time Slot Booking
+# MinPin – Appointment Booking & Scheduling
 
 [MinPin](https://minpin.kishkin.dev/) is a free appointment booking plugin for WordPress. Clients choose a service, a person
 and a free time from their phone, and your team sees every visit in one calendar. Made for salons, barbershops, clinics,

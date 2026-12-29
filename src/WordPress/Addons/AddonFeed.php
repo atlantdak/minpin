@@ -6,8 +6,9 @@ namespace MinPin\WordPress\Addons;
 
 /**
  * What the shop says about the add-ons now: versions, prices, new names. A file on the website of the
- * product (docs/addons/shop.md), read when somebody opens Settings → Add-ons and kept for half a day.
- * Without an address nothing is asked, without an answer the screen works from what the plugin knows.
+ * product (docs/addons/shop.md), asked only when an administrator presses the button in Settings → Add-ons
+ * (rule 7 of the WordPress.org directory: no request without consent) and kept for half a day.
+ * Without an answer the screen works from what the plugin knows.
  *
  * @phpstan-type Entry array{version: ?string, requires: ?string, price: ?float, url: ?string, name: ?string, description: ?string, hidden: bool}
  */
@@ -25,20 +26,40 @@ final class AddonFeed
     {
     }
 
-    /** @return array{addons: array<string, Entry>, bundle_price: ?float, bundle_url: ?string, account_url: ?string, currency: string} */
+    /** @return array{addons: array<string, Entry>, bundle_price: ?float, bundle_url: ?string, account_url: ?string, currency: string} what was asked before; asks nobody */
     public function read(): array
     {
-        if (!str_starts_with($this->url, 'https://')) {
-            return self::NOTHING;
-        }
-        $kept = get_transient(self::KEPT);
-        if (is_array($kept) && ($kept['from'] ?? '') === $this->url . ' ' . \MinPin\VERSION && is_array($kept['feed'] ?? null)) {
-            return $kept['feed'];
-        }
-        $feed = $this->ask();
-        set_transient(self::KEPT, ['from' => $this->url . ' ' . \MinPin\VERSION, 'feed' => $feed ?? self::NOTHING], $feed === null ? HOUR_IN_SECONDS : 12 * HOUR_IN_SECONDS);
+        return $this->kept() ?? self::NOTHING;
+    }
 
-        return $feed ?? self::NOTHING;
+    public function isKept(): bool
+    {
+        return $this->kept() !== null;
+    }
+
+    /** Only on the wish of a person. False: no usable answer, and what was known stays. */
+    public function refresh(): bool
+    {
+        $feed = str_starts_with($this->url, 'https://') ? $this->ask() : null;
+        if ($feed === null) {
+            return false;
+        }
+        set_transient(self::KEPT, ['from' => $this->from(), 'feed' => $feed], 12 * HOUR_IN_SECONDS);
+
+        return true;
+    }
+
+    /** @return array{addons: array<string, Entry>, bundle_price: ?float, bundle_url: ?string, account_url: ?string, currency: string}|null */
+    private function kept(): ?array
+    {
+        $kept = get_transient(self::KEPT);
+
+        return is_array($kept) && ($kept['from'] ?? '') === $this->from() && is_array($kept['feed'] ?? null) ? $kept['feed'] : null;
+    }
+
+    private function from(): string
+    {
+        return $this->url . ' ' . \MinPin\VERSION;
     }
 
     /** @return array{addons: array<string, Entry>, bundle_price: ?float, bundle_url: ?string, account_url: ?string, currency: string}|null null: no usable answer */

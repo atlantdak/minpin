@@ -139,8 +139,13 @@ final class DirectLinks
         return '[' . $name . ']';
     }
 
+    /**
+     * The text becomes the content of a page, where WordPress runs shortcodes, and the reason in it may be
+     * the customer's own words. Hexadecimal, and no
+     * entities of the customer: WordPress turns &#91; back into a bracket.
+     */
     private static function text(string $text): string
     {
-        return '<p>' . esc_html($text) . '</p>';
+        return '<p>' . strtr(esc_html(str_replace('&', '&amp;', $text)), ['[' => '&#x5B;', ']' => '&#x5D;']) . '</p>';
     }
 }

@@ -196,6 +196,20 @@ class Payment extends AbstractEntity
         }
     }
 
+    /** Declined cards of this one attempt. */
+    public function declines(): int
+    {
+        return (int) $this->getGatewayNote('declines');
+    }
+
+    public function countDecline(string $gatewayPaymentId): void
+    {
+        if (($this->gatewayPaymentId ?? '') === '' && $gatewayPaymentId !== '') {
+            $this->setGatewayPaymentId($gatewayPaymentId);
+        }
+        $this->addGatewayNotes(['declines' => (string) ($this->declines() + 1)]);
+    }
+
     public function getPaidAt(): ?string
     {
         return $this->paidAt;

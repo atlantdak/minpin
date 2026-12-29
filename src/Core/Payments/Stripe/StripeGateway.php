@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace MinPin\Core\Payments\Stripe;
 
+use MinPin\Core\Contracts\CancelsAttempt;
 use MinPin\Core\Contracts\PaymentGatewayDescriptor;
 use MinPin\Core\Contracts\PaymentGatewayInterface;
 use MinPin\Core\Contracts\ReportsGatewayMode;
@@ -24,7 +25,7 @@ use Stripe\WebhookSignature;
  * Our payment id and the booking uid travel in the metadata of the intent: the webhook finds the
  * payment by them even when the intent id was never stored.
  */
-final class StripeGateway implements PaymentGatewayInterface, PaymentGatewayDescriptor, ReportsGatewayMode
+final class StripeGateway implements PaymentGatewayInterface, PaymentGatewayDescriptor, ReportsGatewayMode, CancelsAttempt
 {
     public const ID = 'stripe';
 
@@ -130,6 +131,16 @@ final class StripeGateway implements PaymentGatewayInterface, PaymentGatewayDesc
             'publishable_key' => $config->publishableKey,
             'test_mode'       => $config->testMode,
         ]);
+    }
+
+    public function cancelAttempt(Payment $payment): void
+    {
+        $config   = $this->callableConfig();
+        $intentId = (string) $payment->getGatewayPaymentId();
+        if ($intentId === '' || $payment->getGatewayMode() !== $this->getMode()) {
+            throw new GatewayRejectedException('The payment has no Stripe id in this mode.');
+        }
+        $this->api($config)->cancelPaymentIntent($intentId);
     }
 
     public function handleWebhook(string $rawBody, string $signatureHeader): ?PaymentEvent

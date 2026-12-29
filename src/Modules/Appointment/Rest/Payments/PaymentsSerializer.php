@@ -106,7 +106,7 @@ final class PaymentsSerializer extends AbstractResourceSerializer
             // Staff may correct such a payment.
             'recorded_by_hand'       => $entity->getStatus() === PaymentStatus::Completed && OfflinePayments::isOffline($entity),
             // The official receipt, when the gateway has noted its address (Payment::addGatewayNotes()).
-            'receipt_url'            => $entity->getGatewayNote('receipt_url') ?: null,
+            'receipt_url'            => self::receiptUrl($entity),
             // Money held on the card, only while it is held.
             'held_until_gmt'         => $isHeld ? $this->formatGmt($entity->getHeldUntilGmt()) : null,
             'can_settle_hold'        => $this->canSettleHold($entity),
@@ -122,6 +122,13 @@ final class PaymentsSerializer extends AbstractResourceSerializer
         ];
 
         return $this->stripByContext($data, $context);
+    }
+
+    private static function receiptUrl(Payment $payment): ?string
+    {
+        $url = (string) $payment->getGatewayNote('receipt_url');
+
+        return str_starts_with($url, 'https://') ? $url : null;
     }
 
     /** Whether staff can take or release the money of this payment from here. */

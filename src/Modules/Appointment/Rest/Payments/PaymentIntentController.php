@@ -550,9 +550,11 @@ class PaymentIntentController extends WP_REST_Controller
     {
         $ages = [];
         foreach ($payments as $payment) {
-            $age = $payment->getStatus() === PaymentStatus::Failed ? BookingPayability::ageSeconds($payment) : null;
+            // One attempt may have had several cards.
+            $declines = max($payment->declines(), $payment->getStatus() === PaymentStatus::Failed ? 1 : 0);
+            $age      = $declines > 0 ? BookingPayability::ageSeconds($payment) : null;
             if ($age !== null && $age < self::DECLINES_WINDOW) {
-                $ages[] = $age;
+                array_push($ages, ...array_fill(0, min($declines, self::BOOKING_DECLINES), $age));
             }
         }
         sort($ages);

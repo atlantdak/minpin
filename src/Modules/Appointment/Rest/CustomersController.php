@@ -145,8 +145,14 @@ class CustomersController extends AbstractWcStyleController
             return null;
         }
         $requested = $payload['wp_user_id'] === null ? null : (int) $payload['wp_user_id'];
-        if ($requested === $current || $this->capChecker->can(self::LINK_ACCOUNT_CAP)) {
+        if ($requested === $current) {
             return null;
+        }
+        if ($this->capChecker->can(self::LINK_ACCOUNT_CAP)) {
+            // An id nobody has yet would open the bookings to whoever registers next.
+            return $requested === null || get_userdata($requested) !== false
+                ? null
+                : ErrorFactory::custom('rest_invalid_param', 'There is no user with this id.', 400, ['params' => ['wp_user_id']]);
         }
 
         return ErrorFactory::insufficientCapability(self::LINK_ACCOUNT_CAP);

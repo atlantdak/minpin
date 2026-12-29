@@ -30,6 +30,17 @@ final class AddonShop
     {
     }
 
+    /** Asks the website, on the wish of a person only. */
+    public function refresh(): bool
+    {
+        return $this->feed->refresh();
+    }
+
+    public function isKnown(): bool
+    {
+        return $this->feed->isKept();
+    }
+
     public function link(string $name): ?string
     {
         $feed = $this->feed->read();

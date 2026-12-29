@@ -43,6 +43,8 @@ export const AddonListSchema = z.object({
   bundle_price: z.number().nullable(),
   account_url: z.string().nullable(),
   currency: z.string(),
+  /** Prices and new versions come from the website only after a click; null: the viewer is no administrator. */
+  shop: z.enum(['not_asked', 'answered', 'silent']).nullable(),
 });
 
 /** Names of the add-ons the key was for. */

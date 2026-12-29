@@ -94,7 +94,9 @@ final class EmailSender
             return $this->others($email->definition);
         }
         if ($email->definition->audience !== 'admin') {
-            return trim($email->definition->audience === 'employee' ? $email->employeeAddress : $email->booking->getCustomerEmail());
+            $address = trim($email->definition->audience === 'employee' ? $email->employeeAddress : $email->booking->getCustomerEmail());
+
+            return SingleAddress::isValid($address) ? $address : '';
         }
 
         return implode(', ', array_filter([

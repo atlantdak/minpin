@@ -17,7 +17,8 @@ use WP_REST_Response;
 use WP_REST_Server;
 
 /**
- * GET  /minpin/v1/addons — the add-ons and the state of each. For those who manage plugins.
+ * GET  /minpin/v1/addons — the add-ons and the state of each. For those who manage plugins. With ?ask_shop=1
+ *      an administrator lets the site ask the website of the product for prices and new versions.
  * POST /minpin/v1/addons/license {key} — a license key. For administrators of the site; nobody else sees licenses.
  *
  * POST /minpin/v1/addons/{id} {active} — switches an installed add-on on or off, like the Plugins screen of WordPress.
@@ -40,6 +41,7 @@ final class AddonsController extends WP_REST_Controller
                 'methods'             => WP_REST_Server::READABLE,
                 'callback'            => [$this, 'get_list'],
                 'permission_callback' => [$this, 'permission_callback'],
+                'args'                => ['ask_shop' => ['type' => 'boolean', 'default' => false]],
             ],
         ]);
         register_rest_route($this->namespace, '/' . $this->rest_base . '/license', [
@@ -108,10 +110,11 @@ final class AddonsController extends WP_REST_Controller
             : $isAllowed;
     }
 
-    public function get_list(): WP_REST_Response
+    public function get_list(WP_REST_Request $request): WP_REST_Response
     {
         $this->loadPluginFunctions();
-        $shop = $this->capChecker->can(self::LICENSE_CAP) ? $this->shop : null;
+        $shop     = $this->capChecker->can(self::LICENSE_CAP) ? $this->shop : null;
+        $isSilent = $shop !== null && (bool) $request->get_param('ask_shop') && !$shop->refresh();
 
         return new WP_REST_Response([
             'items'        => AddonList::build(AddonRegistry::all(), get_plugins(), is_plugin_active(...), $shop),
@@ -119,6 +122,12 @@ final class AddonsController extends WP_REST_Controller
             'bundle_price' => $shop?->price('bundle'),
             'account_url'  => $shop?->link('account'),
             'currency'     => $shop?->currency() ?? 'USD',
+            'shop'         => match (true) {
+                $shop === null    => null,
+                $isSilent         => 'silent',
+                $shop->isKnown()  => 'answered',
+                default           => 'not_asked',
+            },
         ], 200);
     }
 

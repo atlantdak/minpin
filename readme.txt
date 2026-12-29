@@ -1,4 +1,4 @@
-=== MinPin – Appointment & Time Slot Booking ===
+=== MinPin – Appointment Booking & Scheduling ===
 Contributors: atlantdak
 Tags: appointment, booking, calendar, scheduling, salon
 Requires at least: 6.5
@@ -136,11 +136,11 @@ It stays in the database. To erase it, first turn on "Erase all MinPin data when
 
 == External services ==
 
-MinPin connects to other services only after an administrator turns them on and enters the keys. The one exception is the list of add-ons.
+MinPin connects to other services only after an administrator turns them on and enters the keys. The list of add-ons is asked for only when an administrator presses a button.
 
 = List of add-ons on the website of MinPin =
 
-When an administrator opens Settings > Add-ons, your site reads a public file with the names, versions and prices of the add-ons from minpin.kishkin.dev and keeps it for half a day. Nothing about your site, bookings or customers is in the request, only the version of MinPin; like any request, it comes from the IP address of your server.
+When an administrator presses "Show prices and new versions" in Settings > Add-ons, your site reads a public file with the names, versions and prices of the add-ons from minpin.kishkin.dev and keeps it for half a day. Nothing about your site, bookings or customers is in the request, only the version of MinPin; like any request, it comes from the IP address of your server.
 Terms: https://minpin.kishkin.dev/terms/ Refunds: https://minpin.kishkin.dev/refund-policy/ Privacy: https://minpin.kishkin.dev/privacy-policy/
 
 = Stripe =

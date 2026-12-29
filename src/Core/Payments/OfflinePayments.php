@@ -19,9 +19,14 @@ final class OfflinePayments
     /** With the ids of payments made through the API. */
     private const ALL = [...self::RECORDED, self::ON_SITE, 'pay_at_office', 'manual'];
 
+    public static function has(string $gateway): bool
+    {
+        return in_array($gateway, self::ALL, true);
+    }
+
     public static function isOffline(Payment $payment): bool
     {
-        return in_array($payment->getGateway(), self::ALL, true) && ($payment->getGatewayPaymentId() ?? '') === '';
+        return self::has($payment->getGateway()) && ($payment->getGatewayPaymentId() ?? '') === '';
     }
 
     /** The customer chose to pay later; no money has come yet. */

@@ -19,6 +19,14 @@ export function useRefreshAddons(): () => Promise<void> {
   return useCallback(() => qc.invalidateQueries({ queryKey: [KEY] }), [qc]);
 }
 
+/** The click lets the site ask the website of the product; nothing is asked without it. */
+export function useAskShop(client: RestClient): () => Promise<void> {
+  const qc = useQueryClient();
+  return useCallback(async () => {
+    qc.setQueryData([KEY], AddonListSchema.parse(await client.get<unknown>('/addons?ask_shop=1')));
+  }, [client, qc]);
+}
+
 /** Like the Plugins screen of WordPress. The add-on itself starts, or is gone, with the next page. */
 export async function switchAddon(client: RestClient, id: string, active: boolean): Promise<void> {
   await client.post<unknown>(`/addons/${id}`, { active });

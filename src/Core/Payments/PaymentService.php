@@ -6,6 +6,7 @@ namespace MinPin\Core\Payments;
 
 use MinPin\Core\ActivityLog\ActivityLogger;
 use MinPin\Core\ActivityLog\ActivityNote;
+use MinPin\Core\Contracts\CancelsAttempt;
 use MinPin\Core\Contracts\DataStoreInterface;
 use MinPin\Core\Contracts\EventDispatcherInterface;
 use MinPin\Core\Enums\PaymentStatus;
@@ -20,6 +21,9 @@ use MinPin\Modules\Appointment\Repositories\BookingRepository;
 
 class PaymentService
 {
+    /** Declined cards of one attempt. A customer needs a few, a tester of stolen cards hundreds. */
+    private const MAX_DECLINES = 5;
+
     /**
      * @param PaymentRepository        $paymentRepository
      * @param GatewayRegistry          $gatewayRegistry
@@ -146,7 +150,8 @@ class PaymentService
      *                            A hold may be captured in part: the payment becomes that sum
      *   payment_authorized     → authorized: the money is held on the card and is not income
      *   payment_processing     → pending → processing
-     *   payment_attempt_failed → recorded only: the customer may retry the same intent
+     *   payment_attempt_failed → counted: the customer may retry the same intent. After MAX_DECLINES
+     *                            the payment is failed, and the attempt is closed at the gateway
      *   payment_failed         → pending/processing → failed
      *   payment_voided         → pending/processing → cancelled
      *   refund_completed | refund_pending | refund_failed → the refund row, then the booking
@@ -196,6 +201,27 @@ class PaymentService
         // Dispatch domain events AFTER commit (outside the transaction).
         foreach ($domainEvents as [$name, $payload]) {
             $this->eventDispatcher->dispatch($name, $payload);
+        }
+        if ($event->getKind() === 'payment_attempt_failed' && $payment !== null) {
+            $this->closeAfterDeclines((int) $payment->getId());
+        }
+    }
+
+    /** Each further decline tries again, so a lost answer of the gateway does not leave the attempt open. */
+    private function closeAfterDeclines(int $paymentId): void
+    {
+        $payment = $this->paymentRepository->findById($paymentId);
+        if (!$payment instanceof Payment || $payment->getStatus() !== PaymentStatus::Failed || $payment->declines() < self::MAX_DECLINES) {
+            return;
+        }
+        $gateway = $this->gatewayRegistry->get($payment->getGateway());
+        if (!$gateway instanceof CancelsAttempt) {
+            return;
+        }
+        try {
+            $gateway->cancelAttempt($payment);
+        } catch (\RuntimeException) {
+            // Closed already, or the gateway is out of reach. The event itself is recorded: no error for the webhook.
         }
     }
 
@@ -303,6 +329,12 @@ class PaymentService
         };
 
         $details = $event->getDetails();
+        if ($event->getKind() === 'payment_attempt_failed') {
+            $payment->countDecline($details?->gatewayPaymentId ?? '');
+            if ($payment->declines() >= self::MAX_DECLINES) {
+                $target = PaymentStatus::Failed;
+            }
+        }
         if ($target === PaymentStatus::Completed) {
             if ($from !== PaymentStatus::Completed && $payment->wasHeld() && $details?->amount !== null) {
                 $payment->setAmount($details->amount); // the rest of the hold went back to the customer
