@@ -62,13 +62,15 @@ class CalendarService
         $incomplete = count($rows) > $this->maxVisits;
         $rows       = array_slice($rows, 0, $this->maxVisits);
         $staff      = $scope->matchesNoBookings() ? [] : $this->staff($scope, $from, $employeeId);
+        $hours      = $this->hoursOf($scope, $staff, self::dates($from, $to), $locationId);
 
         return [
             'from'            => $from,
             'to'              => $to,
             'visits'          => $this->visits($rows),
-            'employees'       => $scope->matchesNoBookings() ? [] : $this->people($scope, $rows, $staff, $from, $to, $locationId),
+            'employees'       => $scope->matchesNoBookings() ? [] : $this->people($rows, $hours, count(self::dates($from, $to)) <= self::DAYS_WITH_HOURS, $locationId),
             'dates'           => $scope->matchesNoBookings() ? [] : $this->specialDates($scope, $staff, $from, $to, $locationId),
+            'nobody_works'    => self::nobodyWorks($hours),
             'services'        => $this->named($this->labels->serviceLabels(self::ids($rows, 'service_id'))),
             'locations'       => $this->named($this->labels->locationLabels(self::ids($rows, 'location_id'))),
             // From this day on some visits are missing.
@@ -194,31 +196,21 @@ class CalendarService
      * or has a visit there.
      *
      * @param list<array<string, mixed>> $rows
-     * @param list<int> $withHours
+     * @param array<int, list<array<string, mixed>>> $hours
      * @return list<array{id: int, name: string, days: list<array<string, mixed>>|null}>
      */
-    private function people(BookingScope $scope, array $rows, array $withHours, string $from, string $to, ?int $locationId): array
+    private function people(array $rows, array $hours, bool $withHours, ?int $locationId): array
     {
         $visited = self::ids($rows, 'employee_id');
-        $ids   = array_values(array_unique([...$withHours, ...$visited]));
+        $ids   = array_values(array_unique([...array_keys($hours), ...$visited]));
         $names = $this->labels->employeeLabels($ids);
-        $dates = self::dates($from, $to);
-        $hours = count($dates) > self::DAYS_WITH_HOURS ? null : $this->schedules->getWorkingHoursForDates($withHours, $dates);
 
         $people = [];
         foreach ($ids as $id) {
             if (!isset($names[$id])) {
                 continue;
             }
-            $days = null;
-            if ($hours !== null && in_array($id, $withHours, true)) {
-                // null = every location: everyone's hours for an unrestricted viewer, one's own always.
-                $places = $scope->isUnrestricted() || $id === $scope->linkedEmployeeId() ? null : $scope->locationIds();
-                if ($locationId !== null) {
-                    $places = $places === null || in_array($locationId, $places, true) ? [$locationId] : [];
-                }
-                $days = array_map(static fn (string $date): array => self::dayHours($date, $hours[$id][$date] ?? [], $places), $dates);
-            }
+            $days = $withHours ? $hours[$id] ?? null : null;
             $worksHere = $days === null ? $locationId === null : array_filter($days, static fn (array $d): bool => $d['work'] !== []) !== [];
             if ($locationId !== null && !$worksHere && !in_array($id, $visited, true)) {
                 continue;
@@ -227,6 +219,47 @@ class CalendarService
         }
 
         return $people;
+    }
+
+    /**
+     * The hours of the staff the viewer may see, day by day. One query, however long the range.
+     *
+     * @param list<int> $staff
+     * @param list<string> $dates
+     * @return array<int, list<array{date: string, day_off: bool, work: list<array{start: int, end: int}>, breaks: list<array{start: int, end: int, type: string}>}>>
+     */
+    private function hoursOf(BookingScope $scope, array $staff, array $dates, ?int $locationId): array
+    {
+        $entries = $this->schedules->getWorkingHoursForDates($staff, $dates);
+        $hours   = [];
+        foreach ($staff as $id) {
+            // null = every location: everyone's hours for an unrestricted viewer, one's own always.
+            $places = $scope->isUnrestricted() || $id === $scope->linkedEmployeeId() ? null : $scope->locationIds();
+            if ($locationId !== null) {
+                $places = $places === null || in_array($locationId, $places, true) ? [$locationId] : [];
+            }
+            $hours[$id] = array_map(static fn (string $date): array => self::dayHours($date, $entries[$id][$date] ?? [], $places), $dates);
+        }
+
+        return $hours;
+    }
+
+    /**
+     * The days on which none of the staff works: the month shades them like the week does.
+     *
+     * @param array<int, list<array{date: string, work: list<array{start: int, end: int}>}>> $hours
+     * @return list<string>
+     */
+    private static function nobodyWorks(array $hours): array
+    {
+        $days = [];
+        foreach ($hours as $person) {
+            foreach ($person as $day) {
+                $days[$day['date']] = ($days[$day['date']] ?? false) || $day['work'] !== [];
+            }
+        }
+
+        return array_keys(array_filter($days, static fn (bool $works): bool => !$works));
     }
 
     /**

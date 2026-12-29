@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace MinPin\Modules\Appointment\Rest\Settings\Handlers;
 
 use MinPin\Core\Addons\AddonHook;
+use MinPin\Core\Log;
 use MinPin\Modules\Appointment\Payments\Methods\PaymentMethods;
 use MinPin\Modules\Appointment\Rest\Settings\AbstractFieldGroupHandler;
 use MinPin\Modules\Appointment\Rest\Settings\Fields\EncryptedKeyStorage;
@@ -100,7 +101,7 @@ final class PaymentsSettingsHandler extends AbstractFieldGroupHandler
             $keys = array_column($section->fields, 'key');
             $own  = array_filter($keys, static fn (string $key): bool => str_starts_with($key, $id . '_'));
             if ($section->id !== $id || $own !== $keys || array_intersect($keys, $taken) !== []) {
-                error_log("MinPin: the settings of the payment method {$id} are not shown: the section id must be the gateway id, and every key must start with it and be new.");
+                Log::error("MinPin: the settings of the payment method {$id} are not shown: the section id must be the gateway id, and every key must start with it and be new.");
                 continue;
             }
             $sections[$id] = $section;

@@ -19,54 +19,54 @@ $minpin_texts = array(
 	'past'     => array( __( 'Past and cancelled bookings', 'minpin' ), __( 'You have no past bookings.', 'minpin' ) ),
 );
 ?>
-<?php foreach ( $minpin_texts as $section_name => list( $section_title, $section_empty ) ) : ?>
-	<?php $section = $sections[ $section_name ]; ?>
-	<section aria-labelledby="minpin-bookings-<?php echo esc_attr( $section_name ); ?>">
-		<h2 class="minpin-customer__title" id="minpin-bookings-<?php echo esc_attr( $section_name ); ?>"><?php echo esc_html( $section_title ); ?></h2>
+<?php foreach ( $minpin_texts as $minpin_section_name => list( $minpin_section_title, $minpin_section_empty ) ) : ?>
+	<?php $minpin_section = $sections[ $minpin_section_name ]; ?>
+	<section aria-labelledby="minpin-bookings-<?php echo esc_attr( $minpin_section_name ); ?>">
+		<h2 class="minpin-customer__title" id="minpin-bookings-<?php echo esc_attr( $minpin_section_name ); ?>"><?php echo esc_html( $minpin_section_title ); ?></h2>
 
-		<?php if ( ! $section['items'] ) : ?>
-			<p><?php echo esc_html( $section_empty ); ?></p>
+		<?php if ( ! $minpin_section['items'] ) : ?>
+			<p><?php echo esc_html( $minpin_section_empty ); ?></p>
 		<?php endif; ?>
 
-		<?php foreach ( $section['items'] as $item ) : ?>
+		<?php foreach ( $minpin_section['items'] as $minpin_item ) : ?>
 			<article class="minpin-customer__item">
 				<h3 class="minpin-customer__title">
 					<?php
 					/* translators: %d: booking number */
-					echo esc_html( sprintf( __( 'Booking #%d', 'minpin' ), $item['id'] ) );
+					echo esc_html( sprintf( __( 'Booking #%d', 'minpin' ), $minpin_item['id'] ) );
 					?>
 				</h3>
-				<p><?php echo esc_html( $item['status'] ); ?>, <?php echo $item['total']; // phpcs:ignore WordPress.Security.EscapeOutput -- HTML of a price ?></p>
+				<p><?php echo esc_html( $minpin_item['status'] ); ?>, <?php echo wp_kses_post( $minpin_item['total'] ); ?></p>
 				<ul class="minpin-customer__visits">
-					<?php foreach ( $item['visits'] as $visit ) : ?>
+					<?php foreach ( $minpin_item['visits'] as $minpin_visit ) : ?>
 						<li><?php require __DIR__ . '/visit.php'; ?></li>
 					<?php endforeach; ?>
 				</ul>
 				<ul class="minpin-customer__links">
 					<?php /* translators: %d: booking number */ ?>
-					<li><a href="<?php echo esc_url( $item['url'] ); ?>" aria-label="<?php echo esc_attr( sprintf( __( 'View booking #%d', 'minpin' ), $item['id'] ) ); ?>"><?php esc_html_e( 'View', 'minpin' ); ?></a></li>
-					<?php if ( '' !== $item['cancel_url'] ) : ?>
+					<li><a href="<?php echo esc_url( $minpin_item['url'] ); ?>" aria-label="<?php echo esc_attr( sprintf( __( 'View booking #%d', 'minpin' ), $minpin_item['id'] ) ); ?>"><?php esc_html_e( 'View', 'minpin' ); ?></a></li>
+					<?php if ( '' !== $minpin_item['cancel_url'] ) : ?>
 						<?php /* translators: %d: booking number */ ?>
-						<li><a href="<?php echo esc_url( $item['cancel_url'] ); ?>" aria-label="<?php echo esc_attr( sprintf( __( 'Cancel booking #%d', 'minpin' ), $item['id'] ) ); ?>"><?php echo esc_html_x( 'Cancel', 'to cancel a booking', 'minpin' ); ?></a></li>
+						<li><a href="<?php echo esc_url( $minpin_item['cancel_url'] ); ?>" aria-label="<?php echo esc_attr( sprintf( __( 'Cancel booking #%d', 'minpin' ), $minpin_item['id'] ) ); ?>"><?php echo esc_html_x( 'Cancel', 'to cancel a booking', 'minpin' ); ?></a></li>
 					<?php endif; ?>
 				</ul>
 			</article>
 		<?php endforeach; ?>
 
-		<?php if ( $section['pages'] > 1 ) : ?>
-			<nav aria-label="<?php echo esc_attr( $section_title ); ?>">
+		<?php if ( $minpin_section['pages'] > 1 ) : ?>
+			<nav aria-label="<?php echo esc_attr( $minpin_section_title ); ?>">
 				<ul class="minpin-customer__links">
-					<?php if ( '' !== $section['prev_url'] ) : ?>
-						<li><a href="<?php echo esc_url( $section['prev_url'] ); ?>"><?php esc_html_e( 'Previous', 'minpin' ); ?></a></li>
+					<?php if ( '' !== $minpin_section['prev_url'] ) : ?>
+						<li><a href="<?php echo esc_url( $minpin_section['prev_url'] ); ?>"><?php esc_html_e( 'Previous', 'minpin' ); ?></a></li>
 					<?php endif; ?>
 					<li>
 						<?php
 						/* translators: 1: page number, 2: number of pages */
-						echo esc_html( sprintf( __( 'Page %1$d of %2$d', 'minpin' ), $section['page'], $section['pages'] ) );
+						echo esc_html( sprintf( __( 'Page %1$d of %2$d', 'minpin' ), $minpin_section['page'], $minpin_section['pages'] ) );
 						?>
 					</li>
-					<?php if ( '' !== $section['next_url'] ) : ?>
-						<li><a href="<?php echo esc_url( $section['next_url'] ); ?>"><?php esc_html_e( 'Next', 'minpin' ); ?></a></li>
+					<?php if ( '' !== $minpin_section['next_url'] ) : ?>
+						<li><a href="<?php echo esc_url( $minpin_section['next_url'] ); ?>"><?php esc_html_e( 'Next', 'minpin' ); ?></a></li>
 					<?php endif; ?>
 				</ul>
 			</nav>

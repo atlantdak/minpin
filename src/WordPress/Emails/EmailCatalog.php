@@ -122,7 +122,7 @@ final class EmailCatalog
             ], ['booking_payments', 'booking_edit_link']),
             $this->admin('admin_cancelled_booking', __('Booking cancelled by the customer', 'minpin'), self::ALL_MODES, [
                 'all' => __('When a customer cancels with the link in their email.', 'minpin'),
-            ], ['booking_payments', 'booking_edit_link'], 'online_cancel'),
+            ], ['cancellation_reason', 'booking_payments', 'booking_edit_link'], 'online_cancel'),
             ...array_map($this->custom(...), (new CustomNotifications())->all()),
         ];
     }

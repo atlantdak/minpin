@@ -43,15 +43,15 @@ $minpinNoDataLeft = true;
 if ( is_multisite() ) {
 	// Every site, not only after a network activation: roles live in each site's options.
 	// Each site decides about its own data.
-	$blogIds = get_sites(
+	$minpinSiteIds = get_sites(
 		array(
 			'fields' => 'ids',
 			'number' => 0,
 		)
 	);
 
-	foreach ( $blogIds as $blogId ) {
-		switch_to_blog( $blogId );
+	foreach ( $minpinSiteIds as $minpinSiteId ) {
+		switch_to_blog( $minpinSiteId );
 
 		minpin_uninstall_site_roles();
 		$minpinNoDataLeft = minpin_uninstall_site_data() && $minpinNoDataLeft;

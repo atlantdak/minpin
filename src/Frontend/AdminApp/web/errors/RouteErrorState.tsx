@@ -16,8 +16,6 @@ export function RouteErrorState({ resolution }: Props) {
           <Mascot pose="think" />
           <h2>{__('Access denied', 'minpin')}</h2>
           <p>{__('You don\'t have permission to view this section.', 'minpin')}</p>
-          <p>{__('Required capability:', 'minpin')} <code>{resolution.requiredCapability}</code></p>
-          <p>{__('Module:', 'minpin')} <code>{resolution.attemptedModule}</code></p>
         </div>
       );
     case 'unknown-module':

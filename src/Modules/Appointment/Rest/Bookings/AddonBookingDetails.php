@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace MinPin\Modules\Appointment\Rest\Bookings;
 
 use MinPin\Core\Addons\AddonHook;
+use MinPin\Core\Log;
 
 /**
  * What add-ons know about a booking, for its card and the CSV file. Described in
@@ -92,7 +93,7 @@ final class AddonBookingDetails
                 if (is_array($columns) && array_filter($columns, 'is_string') === $columns && is_callable($entry['values'] ?? null)) {
                     $this->addons[] = ['columns' => $columns, 'values' => $entry['values']];
                 } else {
-                    error_log('MinPin: ' . self::FILTER . " has a wrong entry \"{$name}\"");
+                    Log::error('MinPin: ' . self::FILTER . " has a wrong entry \"{$name}\"");
                 }
             }
         }

@@ -15,7 +15,10 @@ studios, tutors and anyone else who works by appointment.
 - One-button move from Amelia, Bookly, LatePoint and MotoPress Appointment.
 - No limit on bookings, services, employees or locations.
 
-The form, the emails and the panel are in English, German, Spanish, French, Italian, Greek, Ukrainian and Russian.
+The form, the emails and the panel are written in English and translated into German, Spanish, French, Italian, Greek,
+Ukrainian and Russian. Once MinPin is in the WordPress.org directory, WordPress installs the translations by itself. Until
+then take `minpin-languages-1.0.0.zip` from [Releases](https://github.com/atlantdak/minpin/releases) and unpack it into
+`wp-content/languages/plugins`.
 
 ## Getting started
 

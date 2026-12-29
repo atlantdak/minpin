@@ -2,12 +2,14 @@
 
 declare(strict_types=1);
 
+// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Our own tables, which WordPress has no functions for; joined to the text are only names of tables and conditions from the code.
 // phpcs:disable WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Values go through prepare(); what is joined to the text is names of tables and columns from the code.
 // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Messages for the log and for JSON answers, not HTML.
 
 namespace MinPin\Core\Schema;
 
 use MinPin\Core\Contracts\TableSchemaInterface;
+use MinPin\Core\Log;
 
 class SchemaManager
 {
@@ -102,7 +104,7 @@ class SchemaManager
         try {
             $this->applyChecked($schema, $currentVersion);
         } catch (\Throwable $e) {
-            error_log(sprintf(
+            Log::error(sprintf(
                 'MinPin schema upgrade failed for %s: %s',
                 $schema->getTableName(),
                 $e->getMessage()

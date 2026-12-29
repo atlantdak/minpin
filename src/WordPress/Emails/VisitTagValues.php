@@ -70,6 +70,14 @@ final class VisitTagValues
         ];
     }
 
+    /** The address of the visit's location, escaped; '' when there is none. */
+    public function addressOf(Reservation $r): string
+    {
+        $location = $this->find($this->findLocation, $r->getLocationId() ?? 0);
+
+        return $location instanceof Location ? esc_html((string) $location->getAddress()) : '';
+    }
+
     private function category(?Service $service): string
     {
         $id = (int) $service?->getCategoryId();

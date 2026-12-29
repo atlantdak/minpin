@@ -54,7 +54,7 @@ export function MetricTiles({ data, currency }: { data: Analytics | undefined; c
               <span>{tile.label}</span>
               {tile.means && <InfoTip name={tile.label}>{tile.means}</InfoTip>}
             </div>
-            {now ? <div className="an-tile__num">{format(value, tile.kind)}</div> : <span className="sk-block an-tile__sk" aria-hidden="true" />}
+            {now ? <div className="an-tile__num" style={{ '--len': format(value, tile.kind).length } as React.CSSProperties}>{format(value, tile.kind)}</div> : <span className="sk-block an-tile__sk" aria-hidden="true" />}
             {change && (
               <div className="an-tile__note">
                 {change.text && <b className={TONES[change.tone]}>{change.text}</b>}

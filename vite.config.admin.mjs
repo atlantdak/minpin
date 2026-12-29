@@ -10,6 +10,18 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 // This is needed because Rolldown externalizes ESM imports but not CJS require() calls.
 const requireShimBanner = `var require=function(m){var g={"react":React,"react-dom":ReactDOM,"react-dom/client":ReactDOM};if(g[m])return g[m];throw new Error("Cannot require "+m)};`;
 
+/**
+ * translate.wordpress.org collects texts from the built script and knows a call only by its name. The copies of
+ * __() in core/ lose theirs, so here core/ takes the functions of WordPress straight.
+ */
+const wordpressTexts = {
+  name: 'minpin-wordpress-texts',
+  enforce: 'pre',
+  transform(code, id) {
+    return /\/AdminApp\/core\/.+\.tsx?$/.test(id) ? code.replace(/(import \{[^}]*\} from )'@core\/i18n'/, "$1'@wordpress/i18n'") : null;
+  },
+};
+
 export default defineConfig({
   // Relative base so the built CSS emits url(./admin-spa.woff2) (resolved against
   // the stylesheet's own directory) instead of a root-absolute url(/admin-spa.woff2)
@@ -19,7 +31,7 @@ export default defineConfig({
   define: {
     'process.env.NODE_ENV': JSON.stringify('production'),
   },
-  plugins: [react({ jsxRuntime: 'classic' }), tailwindcss()],
+  plugins: [wordpressTexts, react({ jsxRuntime: 'classic' }), tailwindcss()],
   resolve: {
     alias: {
       'react/jsx-runtime': resolve(__dirname, 'src/Frontend/AdminApp/jsx-runtime.ts'),
@@ -30,7 +42,10 @@ export default defineConfig({
     outDir: 'assets/js/admin-spa',
     emptyOutDir: true,
     cssCodeSplit: false,
-    sourcemap: true,
+    // Maps are for `npm run dev:admin`: the archive has the sources, and a link to a missing map is a 404.
+    sourcemap: process.argv.includes('--watch'),
+    // The libraries inside the script and their licenses.
+    license: { fileName: 'licenses.md' },
     rollupOptions: {
       input: resolve(__dirname, 'src/Frontend/AdminApp/index.tsx'),
       external: [

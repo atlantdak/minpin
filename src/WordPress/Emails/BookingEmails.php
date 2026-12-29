@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace MinPin\WordPress\Emails;
 
+use MinPin\Core\Log;
 use MinPin\Modules\Appointment\CustomerPages\BookingCanceller;
 use MinPin\Core\Contracts\EventDispatcherInterface;
 use MinPin\Modules\Appointment\Entities\Booking;
@@ -85,6 +86,28 @@ final class BookingEmails
         };
     }
 
+    /** Whether a customer who has just booked gets an email about it: the form promises one only then. */
+    public static function reachCustomer(Booking $booking): bool
+    {
+        $key        = $booking->isPending() && $booking->getPaymentDueGmt() !== null ? 'customer_approved_payment' : self::confirmationOf($booking);
+        $definition = $key !== null ? (new EmailCatalog())->get($key) : null;
+
+        return $definition !== null && EmailSender::isOn($definition) && !apply_filters('minpin_prevent_emails', false);
+    }
+
+    /** Every visit has ended. */
+    private static function isOver(Booking $booking): bool
+    {
+        $visits = $booking->getReservations();
+        foreach ($visits as $visit) {
+            if ($visit->getEnd()->getUtc() > new \DateTimeImmutable('now')) {
+                return false;
+            }
+        }
+
+        return $visits !== [];
+    }
+
     private static function isRequest(Booking $booking): bool
     {
         return in_array($booking->getStatus(), [BookingStatus::Pending, BookingStatus::OnHold], true)
@@ -97,14 +120,16 @@ final class BookingEmails
         if ($keys === [] || apply_filters('minpin_prevent_emails', false)) {
             return;
         }
+        $over = self::isOver($booking);
         foreach ($keys as $key) {
             try {
                 $definition = $this->catalog->get($key);
-                if ($definition !== null) {
+                // "See you soon" about a visit that staff wrote down afterwards would only puzzle the customer.
+                if ($definition !== null && !($over && $definition->audience === 'customer')) {
                     ($this->send)(Email::aboutBooking($definition, $booking));
                 }
             } catch (\Throwable $e) {
-                error_log('MinPin: the email ' . $key . ' of booking ' . $booking->getId() . ' failed: ' . $e->getMessage());
+                Log::error('MinPin: the email ' . $key . ' of booking ' . $booking->getId() . ' failed: ' . $e->getMessage());
             }
         }
     }

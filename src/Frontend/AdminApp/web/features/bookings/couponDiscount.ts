@@ -9,9 +9,9 @@ interface PricedVisit {
 
 /** The discount as money, never more than the visits it is for. */
 export function couponDiscountOf(coupon: CouponValidationResult, visits: readonly PricedVisit[]): string {
-  const { applies_to: services } = coupon;
+  const { applies_to: services, covers } = coupon;
   const base = visits
-    .filter((visit) => services === undefined || services.length === 0 || services.includes(visit.service_id))
+    .filter((visit, i) => (covers?.length === visits.length ? covers[i] : services === undefined || services.length === 0 || services.includes(visit.service_id)))
     .reduce((sum, visit) => sum + moneyToCents(visit.price), 0);
   const off = coupon.percent_off
     ? Math.round((base * Number(coupon.percent_off)) / 100)

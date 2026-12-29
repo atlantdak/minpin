@@ -1,5 +1,5 @@
 import { __, sprintf } from '../../core/i18n.js';
-import { useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { errorMessage } from '../../core/errors.js';
 import { formatPrice } from '../../core/price-calculator.js';
 import { Input } from '../ui/Input.jsx';
@@ -10,20 +10,33 @@ import styles from '../../styles/field-groups.module.css';
  * @param {object} props
  * @param {boolean} [props.checking] the coupon is being checked for a changed visit
  * @param {(code: string) => Promise<void>} props.onApply rejects when the code is refused
+ * @param {{current: null | (() => Promise<boolean>|null)}} [props.pending] applies a typed code before the
+ *   form goes on; null when there is none. A refused code stops the customer once, with the reason shown.
  */
-export function Coupon({ coupon, checking, onApply, onRemove, disabled, settings = {} }) {
+export function Coupon({ coupon, checking, onApply, onRemove, disabled, settings = {}, pending }) {
   const [code, setCode] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const refused = useRef('');
+  useEffect(() => {
+    if (!pending) return undefined;
+    pending.current = () => (coupon || disabled || !code.trim() || code.trim() === refused.current
+      ? null
+      : (loading ? Promise.resolve(false) : handleApply()));
+    return () => { pending.current = null; };
+  });
 
   async function handleApply() {
-    if (!code.trim()) return;
+    if (!code.trim()) return true;
     setLoading(true);
     setError(null);
     try {
       await onApply(code.trim());
+      return true;
     } catch (err) {
+      refused.current = code.trim();
       setError(errorMessage(err));
+      return false;
     } finally {
       setLoading(false);
     }

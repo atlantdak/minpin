@@ -7,9 +7,9 @@ namespace MinPin\Modules\Appointment\Support;
 use MinPin\Core\ActivityLog\ActivityNote;
 use MinPin\Core\ActivityLog\AuditFields;
 use MinPin\Core\Contracts\DataStoreInterface;
-use MinPin\Core\Payments\PaymentAggregationService;
 use MinPin\Modules\Appointment\Entities\Booking;
 use MinPin\Modules\Appointment\Entities\Reservation;
+use MinPin\Modules\Appointment\Reports\RevenueByDay;
 use MinPin\Modules\Appointment\Repositories\BookingRepository;
 use MinPin\Modules\Appointment\Repositories\ReservationRepository;
 use MinPin\Modules\Appointment\Scope\BookingScope;
@@ -27,17 +27,20 @@ class OverviewReportService
     /** Rows of the activity widget; AuditLogCleanup never deletes the newest ones. */
     public const ACTIVITIES = 6;
 
-    /** Same statuses as the "Today's schedule" view in features/bookings/filters/bookingPresets.ts. */
     /** Bookings that wait for the staff: a request, and one to be paid without the site. */
     public const TO_CONFIRM = ['pending', 'on-hold'];
 
-    private const SCHEDULED_STATUSES = ['confirmed', 'pending', 'on-hold'];
+    /**
+     * Visits of a day, the ones already over included: the number does not melt as the day goes on.
+     * Same as ON_THE_DAY of OverviewBoardService and ON_THE_DAY_STATUSES in bookingPresets.ts.
+     */
+    private const ON_THE_DAY = ['confirmed', 'pending', 'on-hold', 'completed', 'no-show'];
 
     public function __construct(
         private readonly DataStoreInterface $dataStore,
         private readonly BookingRepository $bookings,
         private readonly ReservationRepository $reservations,
-        private readonly PaymentAggregationService $payments,
+        private readonly RevenueByDay $revenue,
         private readonly MoneyFormatter $money,
         private readonly EntityLabelResolver $labels,
         private readonly \DateTimeZone $siteTimezone,
@@ -102,7 +105,7 @@ class OverviewReportService
     }
 
     /**
-     * Net paid per site day, for the bookings made in the last $days days. The caller checks
+     * Net revenue per site day of the last $days days, by RevenueRule. The caller checks
      * minpin_read_payments (ReportsController).
      *
      * @return list<array{date: string, revenue: float}>
@@ -145,7 +148,7 @@ class OverviewReportService
 
         $count = 0;
         foreach ($this->bookings->findByIds(array_keys($ids)) as $booking) {
-            if ($booking instanceof Booking && in_array($booking->getStatus()->value, self::SCHEDULED_STATUSES, true)) {
+            if ($booking instanceof Booking && in_array($booking->getStatus()->value, self::ON_THE_DAY, true)) {
                 $count++;
             }
         }
@@ -158,47 +161,11 @@ class OverviewReportService
      */
     private function buildRevenue(\DateTimeImmutable $siteNow, int $dayCount): array
     {
-        $startLocal = $siteNow->modify('-' . ($dayCount - 1) . ' days')->setTime(0, 0, 0);
-        $endLocal   = $siteNow->setTime(23, 59, 59);
-        $startGmt   = $startLocal->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d H:i:s');
-        $endGmt     = $endLocal->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d H:i:s');
-
-        $bookings = $this->bookings->findAll([
-            'date_created_gmt__gte' => $startGmt,
-            'date_created_gmt__lte' => $endGmt,
-        ]);
-
-        $days = [];
-        for ($i = 0; $i < $dayCount; $i++) {
-            $days[$startLocal->modify("+{$i} days")->format('Y-m-d')] = 0.0;
-        }
-
-        $ids = $this->bookingIds($bookings);
-        $aggregates = $ids === [] ? [] : $this->payments->aggregateMany($ids);
-
-        foreach ($bookings as $booking) {
-            if (!$booking instanceof Booking || $booking->getId() === null) {
-                continue;
-            }
-            $created = $this->gmtToSite($booking->getDateCreatedGmt());
-            if ($created === null) {
-                continue;
-            }
-
-            $date = $created->format('Y-m-d');
-            if (!array_key_exists($date, $days)) {
-                continue;
-            }
-
-            $days[$date] += (float) ($aggregates[$booking->getId()]->netPaid ?? '0');
-        }
-
         $points = [];
         $total  = 0.0;
-        foreach ($days as $date => $revenue) {
-            $value = (float) $revenue;
-            $points[] = ['date' => $date, 'revenue' => $value];
-            $total += $value;
+        foreach ($this->revenue->until($siteNow, $dayCount) as $date => $revenue) {
+            $points[] = ['date' => $date, 'revenue' => $revenue];
+            $total   += $revenue;
         }
 
         return [$points, $total];

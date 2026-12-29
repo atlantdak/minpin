@@ -22,8 +22,9 @@ function cn(...parts: Array<string | false | null | undefined>): string {
 }
 
 // The look of the buttons of WordPress 7: corners of 2px, 13px medium text, an outline in the accent color.
+// `bk-button` carries the grey look of a button that is off (admin-spa.css); a loading one keeps its colour.
 const BASE =
-  'inline-flex items-center justify-center gap-2 rounded-control font-medium text-body transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-mark';
+  'bk-button inline-flex items-center justify-center gap-2 rounded-control font-medium text-body transition-colors disabled:cursor-not-allowed focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-mark';
 
 // Заливка (-fill), а не метка (-mark): метка в тёмной теме намеренно светлее,
 // и белый текст на ней даёт 2.8–3.8:1. Заливки посчитаны на 4.85:1 к белому и
@@ -98,6 +99,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         className={cn(
           BASE,
           VARIANTS[variant],
+          (variant === 'ghost' || iconOnly) && 'bk-button--bare',
           iconOnly ? sizeSpec.iconBox : cn(sizeSpec.box, sizeSpec.pad),
           className,
         )}

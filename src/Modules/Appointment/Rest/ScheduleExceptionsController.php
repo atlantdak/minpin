@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace MinPin\Modules\Appointment\Rest;
 
 use MinPin\Core\DateTime\SiteClock;
+use MinPin\Core\Log;
 use MinPin\Modules\Appointment\Employees\ScheduleLockReadiness;
 use MinPin\Modules\Appointment\Entities\ScheduleEntry;
 use MinPin\Modules\Appointment\Enums\ScheduleType;
@@ -227,7 +228,7 @@ final class ScheduleExceptionsController extends WP_REST_Controller
                 },
             );
         } catch (\Throwable $e) {
-            error_log('MinPin schedule exception save failed: ' . $e->getMessage());
+            Log::error('MinPin schedule exception save failed: ' . $e->getMessage());
             return ScheduleAccess::notSaved();
         }
 

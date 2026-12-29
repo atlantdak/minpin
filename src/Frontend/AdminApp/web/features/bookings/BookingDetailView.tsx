@@ -212,6 +212,7 @@ export function BookingDetailView({
           <FsmActionBar
             status={bk.status}
             bookingId={bk.id}
+            ahead={(bk.reservations?.length ?? 0) > 0 && bk.reservations!.every((r) => Date.parse(r.start_gmt) > Date.now())}
             onTransition={(_target: BookingStatus) => void refetch()}
             capabilities={capabilities}
             onRefetch={() => refetch()}

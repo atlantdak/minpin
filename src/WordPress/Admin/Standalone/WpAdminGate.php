@@ -28,6 +28,7 @@ final class WpAdminGate
         }
 
         nocache_headers();
+        // phpcs:ignore WordPress.Security.NonceVerification -- Reads which screen this is, changes nothing.
         wp_safe_redirect(WordPressAccess::insteadOfAdmin($user, wp_unslash($_GET)));
         exit;
     }

@@ -6,6 +6,8 @@ declare(strict_types=1);
 
 namespace MinPin\Core\Payments;
 
+use MinPin\Core\ActivityLog\ActivityLogger;
+use MinPin\Core\ActivityLog\ActivityNote;
 use MinPin\Core\Contracts\DataStoreInterface;
 use MinPin\Core\Contracts\EventDispatcherInterface;
 use MinPin\Core\Contracts\PaymentGatewayInterface;
@@ -42,6 +44,7 @@ class RefundIssuanceService
         private readonly ?EventDispatcherInterface $eventDispatcher = null,
         private readonly ?PaymentAggregationService $aggregationService = null,
         private readonly ?BookingRepository    $bookingRepository = null,
+        private readonly ?ActivityLogger       $activityLogger = null,
     ) {}
 
     /**
@@ -53,6 +56,7 @@ class RefundIssuanceService
      * @param ?string            $gatewayRefundId   Pre-supplied gateway ID for offline reconciliation.
      * @param ?PaymentGatewayInterface $gateway     Gateway instance; null → offline manual refund only.
      * @param ?int               $createdBy         WP user_id of the issuer (null = system/webhook).
+     * @param bool               $keepBooking       The visit stays even when everything paid goes back.
      *
      * @return Refund  The persisted refund (status = pending or completed).
      *
@@ -69,6 +73,7 @@ class RefundIssuanceService
         ?string $gatewayRefundId = null,
         ?PaymentGatewayInterface $gateway = null,
         ?int $createdBy = null,
+        bool $keepBooking = false,
     ): Refund {
         if (preg_match('/^\d{1,10}(\.\d{1,2})?$/', $amount) !== 1 || bccomp($amount, '0', 2) <= 0) {
             throw RefundInvalidAmountException::nonPositive($amount);
@@ -81,7 +86,7 @@ class RefundIssuanceService
 
         /** @var Refund $refund */
         $refund = $this->dataStore->transaction(function () use (
-            &$payment, &$announce, $amount, $reason, $gatewayRefundId, $isManual, $createdBy
+            &$payment, &$announce, $amount, $reason, $gatewayRefundId, $isManual, $createdBy, $keepBooking
         ): Refund {
             $payment = $this->lock($payment);
             if ($payment->getStatus()->value !== 'completed') {
@@ -101,6 +106,8 @@ class RefundIssuanceService
                 if (bccomp($unresolved->getAmount()->getAmount(), $amount, 2) !== 0) {
                     throw new RefundInProgressException($unresolved->getAmount()->getAmount());
                 }
+                $unresolved->setKeepsBooking($keepBooking);
+                $this->refundRepository->save($unresolved);
                 return $unresolved;
             }
 
@@ -128,9 +135,10 @@ class RefundIssuanceService
             } else {
                 $refund->setStatus('pending');
             }
+            $refund->setKeepsBooking($keepBooking);
             $this->refundRepository->save($refund);
             if ($refund->isCompleted()) {
-                $this->tryAutoRefundBooking($payment->getModuleBookingId());
+                $this->writeDown($payment, $refund, $this->tryAutoRefundBooking($payment->getModuleBookingId()));
             }
             $announce = $isManual;
 
@@ -207,7 +215,9 @@ class RefundIssuanceService
             if ($row->isCompleted()) {
                 $row->setDateCompletedGmt(gmdate('Y-m-d H:i:s'));
             }
+            $keep = $row->keepsBooking();
             $row->setMetadata((string) json_encode(self::VIA_GATEWAY + $result->raw));
+            $row->setKeepsBooking($keep);
         });
     }
 
@@ -233,11 +243,26 @@ class RefundIssuanceService
             $change($row);
             $this->refundRepository->save($row);
             if ($row->isCompleted()) {
-                $this->tryAutoRefundBooking($payment->getModuleBookingId());
+                $this->writeDown($payment, $row, $this->tryAutoRefundBooking($payment->getModuleBookingId()));
             }
 
             return $row;
         });
+    }
+
+    /** The history of the booking tells of the refund and of what it did to the booking. */
+    private function writeDown(Payment $payment, Refund $refund, string $note): void
+    {
+        $this->activityLogger?->log(
+            'booking',
+            $payment->getModuleBookingId(),
+            'payment_refunded',
+            new ActivityNote($note, [
+                'amount'  => $refund->getAmount()->format(),
+                'payment' => (int) $payment->getId(),
+            ]),
+            moduleType: 'appointment',
+        );
     }
 
     /** Locks the booking and its payments; returns this payment as it is now. */
@@ -275,21 +300,28 @@ class RefundIssuanceService
     /**
      * Moves the booking to 'refunded' when everything paid went back. Called INSIDE the
      * transaction: a failed write rolls it back, and a repeat or the webhook finishes the refund.
+     *
+     * @return string the code of the ActivityNote that tells what happened
      */
-    private function tryAutoRefundBooking(int $bookingId): void
+    private function tryAutoRefundBooking(int $bookingId): string
     {
         if ($this->aggregationService === null || $this->bookingRepository === null || $bookingId <= 0) {
-            return;
+            return 'refund_issued';
         }
         if ($this->aggregationService->aggregate($bookingId)->status !== 'refunded') {
-            return;
+            return 'refund_issued';
         }
 
         $booking = $this->bookingRepository->lockById($bookingId);
         if ($booking === null || !$booking->getStatus()->canTransitionTo(BookingStatus::Refunded)) {
-            return;
+            return 'refund_issued';
+        }
+        if ($this->refundRepository->lastKeepsBooking($bookingId)) {
+            return 'refund_kept_booking';
         }
         $booking->transitionTo(BookingStatus::Refunded);
         $this->bookingRepository->save($booking);
+
+        return 'refund_closed_booking';
     }
 }

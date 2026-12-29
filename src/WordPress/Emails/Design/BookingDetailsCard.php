@@ -82,7 +82,7 @@ final class BookingDetailsCard
                 $this->format->date($start) . '<br>' . $this->format->period($start, $end),
             ],
             'employee' => [__('With', 'minpin'), $names['{employee_name}']],
-            'location' => [__('Where', 'minpin'), $names['{location_name}']],
+            'location' => [__('Where', 'minpin'), implode('<br>', array_filter([$names['{location_name}'], $this->values->addressOf($reservation)], 'strlen'))],
             'price'    => [__('Price', 'minpin'), $this->format->price($price, $currency)],
             // Without it the prices of a booking with a coupon do not add up to its total.
             'discount' => [__('Discount', 'minpin'), $discount > 0 ? '−' . $this->format->price($discount, $currency) : ''],
@@ -90,7 +90,11 @@ final class BookingDetailsCard
         ];
         $shown = $look->design->list('design_details_rows');
         if (!$withPrice) {
-            $shown = [...array_diff($shown, ['price']), 'people'];
+            $shown = array_diff($shown, ['price']);
+        }
+        // One line about several people: without it the price looks wrong and the customer in doubt.
+        if ($shown !== []) {
+            $shown = [...array_values(array_diff($shown, ['people'])), 'people'];
         }
         $after = array_search('price', $shown, true);
         if ($after !== false) {

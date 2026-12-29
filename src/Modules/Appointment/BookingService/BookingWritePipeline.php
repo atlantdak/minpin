@@ -17,6 +17,7 @@ use MinPin\Core\Database\AfterCommitException;
 use MinPin\Core\Database\TransactionRunner;
 use MinPin\Core\Identity\CustomerMatchService;
 use MinPin\Core\Identity\MatchResult;
+use MinPin\Core\Log;
 use MinPin\Core\Payments\PaymentAggregationService;
 use MinPin\Core\Security\ClientIpResolver;
 use MinPin\Core\Security\IdempotencyClaim;
@@ -529,7 +530,7 @@ final class BookingWritePipeline implements BookingWritePipelineInterface
                 $this->claimLease,
             );
         } catch (\Throwable $e) {
-            error_log('MinPin idempotency release error: ' . $e->getMessage());
+            Log::error('MinPin idempotency release error: ' . $e->getMessage());
         }
     }
 
@@ -763,7 +764,7 @@ final class BookingWritePipeline implements BookingWritePipelineInterface
             try {
                 ($this->beforeLocks)($employeeIds, self::startsOf($payload, $existing));
             } catch (\Throwable $e) {
-                error_log('MinPin: the busy time from outside was not read: ' . get_class($e));
+                Log::error('MinPin: the busy time from outside was not read: ' . get_class($e));
             }
         }
 
@@ -792,7 +793,7 @@ final class BookingWritePipeline implements BookingWritePipelineInterface
                 // COMMIT succeeded and an after-commit callback failed: the write exists, so it
                 // answers like a committed write (2xx, finalize) and the claim keeps protecting it.
                 // Leave the loop: retrying would execute a committed write a second time.
-                error_log('MinPin booking after-commit callback failed: ' . $e->getPrevious()?->getMessage());
+                Log::error('MinPin booking after-commit callback failed: ' . $e->getPrevious()?->getMessage());
                 $outcome = $e->result;
                 break;
             } catch (\Throwable $e) {
@@ -1147,7 +1148,7 @@ final class BookingWritePipeline implements BookingWritePipelineInterface
             $this->dispatchEvents($booking, $payload, $outcome->isNew, $outcome->statusBefore, $outcome->before);
         } catch (\Throwable $e) {
             // Log but do not convert to 500 — mutation succeeded.
-            error_log('MinPin post-commit event dispatch error: ' . $e->getMessage());
+            Log::error('MinPin post-commit event dispatch error: ' . $e->getMessage());
         }
 
         return $response;
@@ -1740,7 +1741,7 @@ final class BookingWritePipeline implements BookingWritePipelineInterface
                 );
             } catch (\Throwable $e) {
                 // Log failure but continue returning the 2xx response.
-                error_log('MinPin idempotency store error (post-commit): ' . $e->getMessage());
+                Log::error('MinPin idempotency store error (post-commit): ' . $e->getMessage());
                 $idempotencyStoreFailed = true;
             }
         }
@@ -2147,7 +2148,7 @@ final class BookingWritePipeline implements BookingWritePipelineInterface
      *    unless breaksAllowed(). When every refused reservation falls into a break, the answer is
      *    minpin_reservation_in_break (each error names the break; can_override tells whether a
      *    confirmation would help); any other mix is minpin_reservation_unavailable, each error with
-     *    its reason (slot_conflict | schedule_break).
+     *    its reason (slot_conflict | outside_hours | schedule_break).
      * 5. Staff writes: an employee who does not do the service is minpin_employee_not_for_service
      *    (reason employee_not_for_service). A visitor's slot check already refuses such a pair.
      *
@@ -2512,7 +2513,7 @@ final class BookingWritePipeline implements BookingWritePipelineInterface
             'service_id'  => $candidate['service_id'],
             'employee_id' => $candidate['employee_id'],
             'start_gmt'   => $startGmt,
-            'reason'      => 'slot_conflict',
+            'reason'      => $check->isOutsideHours ? 'outside_hours' : 'slot_conflict',
         ];
 
         if ($check->blockedByBreak() && $check->break !== null) {

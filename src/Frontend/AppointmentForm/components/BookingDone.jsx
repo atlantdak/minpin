@@ -39,26 +39,32 @@ function AddToCalendar({ visits, uid }) {
  * @param {{
  *   booking: object|null,
  *   visits: Array<import('../core/calendar-links.js').Visit & {date: string, time: string, details: string[]}>,
- *   email: string, settings: object, onAgain: () => void,
+ *   email: string, asksAccount?: boolean, settings: object, onAgain: () => void,
  * }} props
  */
-export function BookingDone({ booking, visits, email, settings, onAgain }) {
+export function BookingDone({ booking, visits, email, asksAccount = false, settings, onAgain }) {
   // The button that was pressed is gone: the keyboard and the screen reader go on from here.
   const top = useRef(null);
   useEffect(() => { top.current?.focus(); }, []);
 
   const waits = booking?.status === 'pending' || booking?.status === 'on-hold';
   const total = booking?.totals?.total;
+  // The owner may have switched the email off.
+  const writes = booking?.sends_email !== false;
+  const sent = () => sprintf(/* translators: %s: email address. */ __('A confirmation has been sent to %s', 'minpin'), email || __('your email', 'minpin'));
+  const awaiting = () => (writes ? __('Your booking is awaiting confirmation. We’ll email you once it’s approved.', 'minpin') : __('Your booking is awaiting confirmation.', 'minpin'));
+  const news = waits ? awaiting() : writes && sent();
   return (
     <>
       <div ref={top} tabIndex={-1} class={appStyles.success}>
         <span class={appStyles.successIcon}><Icon name="check" size={26} /></span>
         <div class={appStyles.successTitle}>{waits ? __('Booking Received!', 'minpin') : __('Booking Confirmed!', 'minpin')}</div>
-        <p class={appStyles.successMeta}>
-          {waits
-            ? __('Your booking is awaiting confirmation. We’ll email you once it’s approved.', 'minpin')
-            : sprintf(/* translators: %s: email address. */ __('A confirmation has been sent to %s', 'minpin'), email || __('your email', 'minpin'))}
-        </p>
+        {news && <p class={appStyles.successMeta}>{news}</p>}
+        {asksAccount && (
+          <p class={appStyles.successMeta}>
+            {__('If a new account can be created for this address, we’ll email you a link to choose a password. If you already have one, just sign in.', 'minpin')}
+          </p>
+        )}
       </div>
       {visits.length > 0 && (
         <ul class={styles.visits}>

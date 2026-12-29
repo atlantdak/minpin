@@ -7,6 +7,7 @@ namespace MinPin\Modules\Appointment\Rest\Payments;
 use MinPin\Core\Contracts\AnswersWebhook;
 use MinPin\Core\Contracts\ReadsWebhookHeaders;
 use MinPin\Core\Contracts\PaymentGatewayInterface;
+use MinPin\Core\Log;
 use MinPin\Core\Payments\GatewayRegistry;
 use MinPin\Core\Payments\PaymentService;
 use MinPin\Core\Payments\WebhookThrottledException;
@@ -146,7 +147,7 @@ class WebhookController extends WP_REST_Controller
         try {
             $this->paymentService->recordEvent($event);
         } catch (\Throwable $e) {
-            error_log(sprintf(
+            Log::error(sprintf(
                 '[MinPin] WebhookController: recordEvent failed for gateway "%s": %s',
                 $gatewayId,
                 $e->getMessage(),
@@ -177,7 +178,7 @@ class WebhookController extends WP_REST_Controller
             return;
         }
 
-        error_log(sprintf(
+        Log::error(sprintf(
             '[MinPin] WebhookController: gateway "%s" rejected webhook: %s Further rejections are not logged for an hour.',
             $gatewayId,
             $reason,

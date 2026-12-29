@@ -10,6 +10,7 @@ import { useBuildHref, useSetRoute } from '@web/router/RouterProvider';
 import { useAddressState } from '@web/router/useAddressState';
 import { StatusTabs, STATUS_PARAM, statusFilterOf, type StatusFilter } from '@web/features/catalog/StatusTabs';
 import { useAppNotices } from '@web/providers/NoticesProvider';
+import { DeleteToTrashDialog } from '@web/features/catalog/DeleteToTrashDialog';
 import { ConfirmDialog } from '@web/components/feedback/ConfirmDialog';
 import type { EmployeeEntity } from '@core/schemas/employees.schema';
 import { IconUsers, IconPlus } from '@web/components/ui/Icons';
@@ -59,7 +60,7 @@ export function EmployeesList() {
     updateEmployee.mutate(
       { id: row.id, data: { status: 'draft' } },
       {
-        onSuccess: () => addNotice('success', sprintf(__('"%s" restored', 'minpin'), row.name)),
+        onSuccess: () => addNotice('success', sprintf(__('"%s" restored as inactive. Open it and turn it on when you are ready.', 'minpin'), row.name)),
         onError: (err) => addNotice('error', err.message),
       },
     );
@@ -155,7 +156,7 @@ export function EmployeesList() {
         search={search ? { onClear: () => setSearch('') } : undefined}
         emptyIcon={IconUsers}
         emptyTitle={status !== 'all' ? __('No employees match', 'minpin') : __('No employees yet', 'minpin')}
-        emptyDescription={status !== 'all' ? __('Choose another status.', 'minpin') : scoped ? undefined : __('Add your first employee to start managing their schedule.', 'minpin')}
+        emptyDescription={status !== 'all' ? __('Choose another status.', 'minpin') : scoped ? __('Your account is not linked to an employee. Ask an administrator to link it.', 'minpin') : __('Add your first employee to start managing their schedule.', 'minpin')}
         emptyAction={status !== 'all' ? undefined : scoped ? undefined : { label: __('Add employee', 'minpin'), onClick: () => setRoute({ module: 'employees', view: 'new', params: {} }) }}
         rowActions={(row) =>
           scoped
@@ -174,16 +175,16 @@ export function EmployeesList() {
         }
         rowActionsLabel={(row) => row.name}
       />
-      <ConfirmDialog
-        isOpen={!!deleteTarget}
-        title={__('Delete employee', 'minpin')}
-        message={sprintf(__('"%s" moves to Trashed. Customers can no longer choose them, and you can restore them later.', 'minpin'), deleteTarget?.name ?? '')}
-        warning={null}
-        confirmLabel={deleteEmployee.isPending ? __('Deleting…', 'minpin') : __('Delete', 'minpin')}
-        destructive
-        onConfirm={handleDelete}
-        onCancel={() => setDeleteTarget(null)}
-      />
+      {deleteTarget && (
+        <DeleteToTrashDialog
+          of={{ employee_id: deleteTarget.id }}
+          title={__('Delete employee', 'minpin')}
+          message={sprintf(__('"%s" moves to Trashed. Customers can no longer choose them, and you can restore them later.', 'minpin'), deleteTarget.name)}
+          isDeleting={deleteEmployee.isPending}
+          onConfirm={handleDelete}
+          onCancel={() => setDeleteTarget(null)}
+        />
+      )}
     </Page>
   );
 }

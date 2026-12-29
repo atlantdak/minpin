@@ -47,10 +47,11 @@ export function useEmployees(
   client: RestClient,
   params: Record<string, string | number | boolean | undefined> = {},
   /** The rows on the screen stay until the new page or search is answered. */
-  { keepRows = false }: { keepRows?: boolean } = {},
+  { keepRows = false, enabled = true }: { keepRows?: boolean; enabled?: boolean } = {},
 ) {
   return useQuery<EmployeesPage>({
     ...employeesQuery(client, params),
+    enabled,
     placeholderData: keepRows ? (rows) => rows : undefined,
   });
 }

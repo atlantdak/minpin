@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { __ } from '@wordpress/i18n';
 import { SectionCard } from '@web/components/layout/SectionCard';
 import { useAppNotices } from '@web/providers/NoticesProvider';
+import { useUnsavedChanges } from '@web/providers/DirtyNavigationContext';
 import { useRestClient } from '@web/providers/RestClientProvider';
 import { useUpdateCustomer } from '@core/queries/useCustomers';
 
@@ -10,6 +11,7 @@ export function CustomerNotes({ customerId, notes, canEdit }: { customerId: numb
   const { addNotice } = useAppNotices();
   const [text, setText] = useState(notes);
   useEffect(() => setText(notes), [notes]);
+  useUnsavedChanges(canEdit && text !== notes);
 
   return (
     <SectionCard title={__('Notes', 'minpin')}>
@@ -26,7 +28,7 @@ export function CustomerNotes({ customerId, notes, canEdit }: { customerId: numb
           <span className="field__help" id="minpin-customer-notes-help">{__('Only your team sees these', 'minpin')}</span>
           {text !== notes && (
             <div className="cat-notes__actions">
-              <button type="button" className="btn btn--ghost" onClick={() => setText(notes)}>{__('Cancel', 'minpin')}</button>
+              <button type="button" className="btn btn--outline" onClick={() => setText(notes)}>{__('Cancel', 'minpin')}</button>
               <button
                 type="button"
                 className="btn btn--primary"

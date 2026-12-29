@@ -6,6 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Page } from '@web/components/layout/Page';
 import { FormSection } from '@web/components/patterns/FormSection';
 import { StickyActionBar } from '@web/components/patterns/StickyActionBar';
+import { SaveState } from '@web/components/patterns/SaveState';
 import { ColorPicker } from '@web/components/ui/ColorPicker';
 import { Avatar } from '@web/components/ui/Avatar';
 import { FormColumns, GroupField, InputField, ToggleField } from '@web/features/catalog/fields';
@@ -13,6 +14,7 @@ import { PictureField } from '@web/features/catalog/PictureField';
 import { WorkingHoursCard } from '@web/features/schedules/WorkingHoursCard';
 import { useSetRoute } from '@web/router/RouterProvider';
 import { useAppNotices } from '@web/providers/NoticesProvider';
+import { useUnsavedChanges } from '@web/providers/DirtyNavigationContext';
 import {
   useEmployee,
   useCreateEmployee,
@@ -243,6 +245,8 @@ export function EmployeeForm({ id: idStr }: Props) {
     }
   });
 
+  useUnsavedChanges(form.formState.isDirty && !createEmployee.isPending);
+
   const isSaving = createEmployee.isPending || updateEmployee.isPending;
   const title = isEdit ? existing?.name ?? __('Employee', 'minpin') : __('New employee', 'minpin');
 
@@ -346,7 +350,7 @@ export function EmployeeForm({ id: idStr }: Props) {
         <PageFooter>
           <StickyActionBar
             dirty={form.formState.isDirty}
-            info={form.formState.isDirty ? <strong>{__('Unsaved changes', 'minpin')}</strong> : __('All changes saved', 'minpin')}
+            info={<SaveState dirty={form.formState.isDirty} isNew={!isEdit} />}
             actions={[
               {
                 id: 'cancel',

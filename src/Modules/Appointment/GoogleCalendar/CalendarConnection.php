@@ -58,6 +58,7 @@ final class CalendarConnection
         $this->accounts->remove((int) $account['id']);
         // Google takes back every right the person gave to the app, so not while something else needs them.
         $isTaken = $access !== null
+            // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- The constant starts with minpin_.
             && !apply_filters(GoogleClient::IN_USE_FILTER, false, $access['client'], $access['person'])
             && $this->signIn->revoke($access['refresh']);
         if (!$isTaken) {

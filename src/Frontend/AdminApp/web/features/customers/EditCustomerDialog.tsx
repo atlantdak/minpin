@@ -55,7 +55,7 @@ export function EditCustomerDialog({ customer, onClose, canEditContacts }: Props
       title={__('Edit customer', 'minpin')}
       footer={(
         <>
-          <button type="button" className="btn btn--ghost" onClick={onClose}>{__('Cancel', 'minpin')}</button>
+          <button type="button" className="btn btn--outline" onClick={onClose}>{__('Cancel', 'minpin')}</button>
           <button type="submit" form="minpin-edit-customer" className="btn btn--primary" disabled={update.isPending}>
             {update.isPending ? __('Saving…', 'minpin') : __('Save customer', 'minpin')}
           </button>

@@ -80,19 +80,21 @@
   text-decoration: none;
 }
 .minpin-app .ov-kpi--link:is(:hover, :active) { background: var(--surface-muted); }
-.minpin-app .ov-kpi__label { grid-area: label; color: var(--text-subtle); font-size: var(--t-body); overflow-wrap: anywhere; }
+.minpin-app .ov-kpi__label { grid-area: label; color: var(--text-subtle); font-size: var(--t-body); overflow-wrap: anywhere; hyphens: auto; }
 .minpin-app .ov-kpi__go { grid-area: go; display: inline-flex; align-self: start; justify-self: end; color: var(--text-subtle); }
 .minpin-app .ov-kpi__num {
   grid-area: num;
   color: var(--text);
   font-size: var(--t-num-hero);
-  font-size: min(var(--t-num-hero), 19cqi);
+  /* As large as the whole number fits in one line: a digit takes about 0.6 of its height. */
+  font-size: clamp(14px, min(19cqi, 165cqi / var(--len, 1)), var(--t-num-hero));
   font-weight: 500;
   letter-spacing: var(--tr-num);
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
+.minpin-app .ov-kpi__num:not(:has(+ .ov-spark)) { grid-column: 1 / -1; }
 .minpin-app .ov-kpi__note { grid-area: note; font-size: var(--t-meta); font-weight: 500; line-height: 1.4; }
 .minpin-app .ov-spark { grid-area: spark; color: var(--brand-mark); }
 /* The first number takes the row when the rest come in pairs. */
@@ -120,7 +122,7 @@
 /* ── Today's schedule ─────────────────────────────────────── */
 .minpin-app .ov-schedule__tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
 .minpin-app .ov-schedule__label { color: var(--text-subtle); font-size: var(--t-body); }
-.minpin-app .ov-schedule__tools .bk-select { width: 180px; max-width: 100%; }
+.minpin-app .ov-schedule__tools .bk-select { width: 200px; max-width: 100%; }
 .minpin-app .ov-schedule__foot { padding-top: var(--s-4); }
 .minpin-app .ov-person { display: flex; align-items: center; gap: var(--s-2); min-width: 0; text-align: start; }
 .minpin-app .ov-person__text { display: grid; gap: 2px; min-width: 0; line-height: 1.35; }
@@ -137,7 +139,7 @@
 .minpin-app .ov-line__tick { position: absolute; inset-block: 0; border-inline-start: 1px solid var(--line-soft); }
 .minpin-app .ov-line__off { position: absolute; inset-block: 0; background: var(--surface-muted); border-inline: 1px solid var(--line-soft); }
 .minpin-app .ov-line__rest { position: absolute; inset: 0; display: grid; place-items: center; color: var(--text-muted); font-size: var(--t-meta); }
-.minpin-app .ov-line__now { position: absolute; inset-block: 0; z-index: 2; width: 0; border-inline-start: 2px solid var(--error-mark); pointer-events: none; }
+.minpin-app .ov-line__now { position: absolute; inset-block: 0; z-index: 0; width: 0; border-inline-start: 2px solid var(--error-mark); pointer-events: none; }
 .minpin-app .ov-visit {
   position: absolute;
   z-index: 1;
@@ -335,7 +337,8 @@
 .minpin-app .bcard--check .bcard__mid { grid-area: 1 / 2; }
 .minpin-app .bcard__right { grid-area: 1 / -2; }
 .minpin-app .bcard__actions { grid-area: 1 / 1 / auto / -1; align-self: end; justify-self: end; position: relative; z-index: 1; display: flex; align-items: center; gap: var(--s-1); margin-bottom: calc(var(--s-2) * -1); }
-.minpin-app .bcard--confirm .bcard__meta { min-height: 32px; }
+.minpin-app .bcard--confirm .bcard__meta { min-height: var(--ctl-md); }
+.minpin-app .bcard--confirm .bcard__actions { margin-bottom: 0; }
 .minpin-app .bcard__menu { display: grid; place-items: center; width: var(--tap); height: var(--tap); margin-inline-end: -10px; padding: 0; border: 0; border-radius: var(--radius-control); background: none; color: var(--text-subtle); cursor: pointer; }
 .minpin-app .bcard__menu:hover { background: var(--surface-control); color: var(--text); }
 .minpin-app .bcard__menu:focus-visible { outline: 2px solid var(--brand-mark); outline-offset: -2px; }
@@ -354,10 +357,10 @@
 }
 @media (max-width: 700px) {
   .minpin-app .bk-tabs { padding: var(--s-3); }
-  /* Each tab is as wide as its words need, the count goes under them. In a language with longer
-     words the tabs take a second row. */
-  .minpin-app .bk-tabs .seg { display: flex; flex-wrap: wrap; }
+  /* Each tab is as wide as its words need, the count goes under them. */
+  .minpin-app .bk-tabs .seg:not([data-rows]) { display: flex; }
   .minpin-app .bk-tabs .seg__item { flex: 1 1 auto; flex-direction: column; min-height: 48px; padding: 2px; line-height: 1.25; white-space: nowrap; }
+  .minpin-app .bk-tabs .seg[data-rows] .seg__item { white-space: normal; }
   .minpin-app .bk-day__title { padding: var(--s-4) var(--s-4) var(--s-2); }
 }
 
@@ -423,6 +426,8 @@
 .minpin-app .nb-step__title:focus { outline: none; }
 .minpin-app .nb-step__hint { margin: 2px 0 0; color: var(--text-subtle); font-size: var(--t-body); overflow-wrap: anywhere; }
 .minpin-app .nb-step__bd { margin-top: var(--s-4); }
+.minpin-app .nb-step[data-needs] { border-color: var(--error-mark); box-shadow: 0 0 0 1px var(--error-mark); }
+.minpin-app .nb-step__needs { margin: 0 0 var(--s-3); padding: var(--s-2) var(--s-3); border-inline-start: 4px solid var(--error-mark); background: var(--error-tint); color: var(--error-ink); font-size: var(--t-body); font-weight: 600; }
 .minpin-app .nb-step__bd[hidden], .minpin-app .nb-exact[hidden] { display: none; }
 .minpin-app .nb-time { display: grid; gap: var(--s-3); min-width: 0; }
 .minpin-app .nb-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(170px, 100%), 1fr)); gap: var(--s-2); }
@@ -505,6 +510,9 @@
 .minpin-app .nb-rail .booking-summary .minpin-booking-summary { width: 100%; padding: var(--s-2) 0 0; }
 .minpin-app .nb-rail td { vertical-align: top; overflow-wrap: anywhere; }
 .minpin-app .nb-rail td.nb-missing { color: var(--text-muted); }
+/* The row keeps its height; the place to press is taller than the words. */
+.minpin-app .nb-missing .nb-link { min-height: 0; margin: -8px 0; padding: 8px 0; font-weight: 600; }
+.minpin-app .nb-missing .nb-link:hover { text-decoration: underline; }
 .minpin-app .nb-rail .sticky-bar { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); margin: var(--s-4) 0 0; padding: 0; border: 0; background: none; box-shadow: none; }
 .minpin-app .nb-rail .sticky-bar__actions { grid-row: 1; margin: 0; }
 .minpin-app .nb-rail .sticky-bar__actions > :last-child { flex: 1; }
@@ -563,6 +571,9 @@
 @media (max-width: 700px) {
   .minpin-app .minpin-profile-link { display: inline-flex; align-items: center; min-height: var(--tap); }
   .minpin-app .pagination .pg-btn { min-width: var(--tap); height: var(--tap); }
+  /* The arrows and the page size stay in sight however many pages there are. */
+  .minpin-app .pagination__controls { flex-wrap: wrap; }
+  .minpin-app .pagination__pages { display: contents; }
 }
 @media (max-width: 700px) { .minpin-app .page-hd__names > .page-hd__meta { white-space: normal; } }
 
@@ -616,4 +627,4 @@
 
 /* The reason in the dialogs that cancel bookings. */
 .minpin-app .cancel-reason { display: grid; gap: var(--s-3); margin-top: var(--s-4); white-space: normal; }
-.minpin-app .minpin-booking-origin { display: flex; align-items: center; color: var(--text-subtle); overflow-wrap: anywhere; }
+.minpin-app .minpin-booking-origin { align-content: center; color: var(--text-subtle); overflow-wrap: break-word; hyphens: auto; }

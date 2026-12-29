@@ -1,7 +1,7 @@
 // src/Frontend/AdminApp/features/bookings/bookingWriteErrors.ts
 //
 // The reservation errors BookingWritePipeline really sends (spec F44, D18; M2a Tasks 6 and 10):
-//   400 minpin_reservation_unavailable  data.errors[] = {reservation_index, reservation_id?, reason: 'slot_conflict' | 'schedule_break', break?}
+//   400 minpin_reservation_unavailable  data.errors[] = {reservation_index, reservation_id?, reason: 'slot_conflict' | 'outside_hours' | 'schedule_break', break?}
 //   400 minpin_reservation_in_break     data.errors[] = {reservation_index, reservation_id?, reason: 'schedule_break', break: {type, start, end}},
 //                                      data.can_override = the current user holds minpin_book_during_breaks
 //   400 minpin_employee_not_for_service data.errors[], at least one with reason 'employee_not_for_service'
@@ -17,7 +17,9 @@ export interface BreakInfo {
   end: string;
 }
 
-export type ReservationRefusal = 'slot_conflict' | 'schedule_break' | 'employee_not_for_service';
+export type ReservationRefusal = 'slot_conflict' | 'outside_hours' | 'schedule_break' | 'employee_not_for_service';
+
+const KNOWN_REFUSALS: readonly unknown[] = ['outside_hours', 'schedule_break', 'employee_not_for_service'];
 
 export type BookingWriteError =
   | {
@@ -82,7 +84,7 @@ export function parseBookingWriteError(error: unknown): BookingWriteError {
   for (const entry of Array.isArray(data.errors) ? data.errors : []) {
     if (!isRecord(entry) || typeof entry.reservation_index !== 'number') continue;
     const index = entry.reservation_index;
-    byIndex[index] = entry.reason === 'schedule_break' || entry.reason === 'employee_not_for_service' ? entry.reason : 'slot_conflict';
+    byIndex[index] = KNOWN_REFUSALS.includes(entry.reason) ? (entry.reason as ReservationRefusal) : 'slot_conflict';
     const brk = readBreak(entry.break);
     if (brk) breaks[index] = brk;
     if (typeof entry.reservation_id === 'number') ids[index] = entry.reservation_id;

@@ -13,6 +13,7 @@ final class PlaceholderCatalog
         'cancelation_details',
         'booking_payments',
         'payment_instructions',
+        'cancellation_reason',
         'booking_edit_link',
         'site_link',
     ];
@@ -45,6 +46,7 @@ final class PlaceholderCatalog
                 'cancelation_details'  => __('Cancel link (text)', 'minpin'),
                 'booking_payments'     => __('Payment details', 'minpin'),
                 'payment_instructions' => __('How to pay on site or by bank transfer', 'minpin'),
+                'cancellation_reason'  => __('Why the customer cancelled', 'minpin'),
                 'booking_edit_link'    => __('Link to the booking in the admin', 'minpin'),
             ],
             'site' => [

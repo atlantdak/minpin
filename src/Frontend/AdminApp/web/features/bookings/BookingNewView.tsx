@@ -57,8 +57,9 @@ import { shownPhone } from '@web/features/customers/shownPhone';
  * that says what is still needed. On a phone one step is open at a time and the bar below the page
  * carries the total and the buttons. When the booking is made the page becomes BookingBooked.
  *
- * Validation: useCreateBookingValidation aggregates issues; canSubmit gates create button.
- * ⌘+Enter: global keydown listener triggers submit when canSubmit.
+ * Validation: useCreateBookingValidation aggregates issues. The Create button always works: with
+ * something missing it opens the first such step and says there what it needs.
+ * ⌘+Enter: global keydown listener does the same as the button.
  * Dirty guard: useDirtyForm + registerGuard prevent accidental navigation.
  * Customer: a search over the customer list, or a new customer saved at once. A viewer without that
  * list (scoped, or no minpin_manage_customers) types the name and contacts, sent with the booking.
@@ -110,6 +111,9 @@ interface NewBookingProps {
   /** Where Cancel and the trail lead. */
   back?: AppRoutePatch;
 }
+
+/** Names a visit in the ids of the issues. */
+const visitKey = (visit: ReservationDraft, index: number) => String((visit as { id?: string | number }).id ?? `draft-${index}`);
 
 const TO_LIST: AppRoutePatch = { view: 'list' };
 
@@ -172,6 +176,10 @@ function NewBookingForm({ customerId, wish, back = TO_LIST, onBooked }: NewBooki
   const [couponCode, setCouponCode] = useState('');
   const [coupon, setCoupon] = useState<CouponValidationResult | undefined>();
   const couponDiscount = coupon && couponDiscountOf(coupon, reservations);
+  const couponVisits = useMemo(
+    () => reservations.map((r) => ({ service_id: r.service_id, date: r.date || null })).filter((v) => v.service_id > 0),
+    [reservations],
+  );
   const [notes, setNotes] = useState(NO_NOTES);
   const [status, setStatus] = useState<NewBookingStatus>(initialStatus);
   // The page may be older than the add-ons: a refusal brings the current questions.
@@ -230,7 +238,7 @@ function NewBookingForm({ customerId, wish, back = TO_LIST, onBooked }: NewBooki
     customer: selectedCustomer ? { id: selectedCustomer.id } : null,
     typedCustomer: typesCustomer ? typedCustomer : undefined,
     reservations: reservations.map((r, i) => ({
-      id: (r as { id?: string | number }).id ?? `draft-${i}`,
+      id: visitKey(r, i),
       service_id: r.service_id,
       date: r.date,
       start_time: r.start_time,
@@ -239,9 +247,22 @@ function NewBookingForm({ customerId, wish, back = TO_LIST, onBooked }: NewBooki
   };
   const { issues, canSubmit } = useCreateBookingValidation(validationForm);
 
+  // What Create, or a line of the summary, was pressed for while it is still missing.
+  const [asked, setAsked] = useState<{ id: string; press: number } | null>(null);
+  const askFor = useCallback((id: string) => {
+    setAsked((prev) => ({ id, press: (prev?.press ?? 0) + 1 }));
+    setOpenStep(id === 'customer' ? 3 : id.endsWith('.service') ? 1 : 2);
+  }, []);
+  const askedIssue = asked && issues.find((issue) => issue.id === asked.id);
+  const missing = askedIssue ? { text: stillNeeded([askedIssue]) ?? '', press: asked.press } : null;
+  const firstNeed = issues.find((issue) => issue.severity === 'error')?.id;
+
   // ── Submit ───────────────────────────────────────────────────────────────────
   const handleSubmit = useCallback(async (options: { confirmBreakOverlap?: boolean } = {}) => {
-    if (!canSubmit) return;
+    if (!canSubmit) {
+      if (firstNeed) askFor(firstNeed);
+      return;
+    }
 
     setRowErrors(new Map());
     setIdempotencyConflict(false);
@@ -267,6 +288,16 @@ function NewBookingForm({ customerId, wish, back = TO_LIST, onBooked }: NewBooki
     const firstServiceId = reservationDtos[0]?.service_id ?? 0;
 
     try {
+      // Typed but never applied: without this the booking could be saved at the full price in silence.
+      if (couponCode.trim() !== '' && !coupon) {
+        const checked = await validateCoupon(couponCode.trim(), couponVisits);
+        if (!checked.valid) {
+          setOpenStep(4);
+          addNotice({ status: 'error', content: checked.error_message ?? __('Invalid coupon code.', 'minpin') });
+          return;
+        }
+      }
+
       const id = await createBooking.mutateAsync({
         status,
         service_id: firstServiceId,
@@ -308,7 +339,7 @@ function NewBookingForm({ customerId, wish, back = TO_LIST, onBooked }: NewBooki
         addNotice({ status: 'error', content: result.message ?? __('An error occurred.', 'minpin') });
       }
     }
-  }, [canSubmit, status, reservations, siteTimeZone, selectedCustomer, couponCode, notes, typesCustomer, typedCustomer, questions, answers, createBooking, addNotice, onBooked]);
+  }, [canSubmit, firstNeed, askFor, status, reservations, siteTimeZone, selectedCustomer, couponCode, coupon, couponVisits, validateCoupon, notes, typesCustomer, typedCustomer, questions, answers, createBooking, addNotice, onBooked]);
 
   // ── ⌘+Enter ──────────────────────────────────────────────────────────────────
   useEffect(() => {
@@ -359,15 +390,20 @@ function NewBookingForm({ customerId, wish, back = TO_LIST, onBooked }: NewBooki
   const needed = stillNeeded(issues);
   const customerName = typesCustomer ? typedCustomerName(typedCustomer) : selectedCustomer?.name ?? '';
   const lines = [
-    ...reservations.flatMap((r) => [
-      { label: __('Service', 'minpin'), value: r.service_name || null, missing: __('Pick a service', 'minpin') },
+    ...reservations.flatMap((r, i) => [
+      { label: __('Service', 'minpin'), value: r.service_name || null, missing: __('Pick a service', 'minpin'), onMissing: () => askFor(`${visitKey(r, i)}.service`) },
       ...(r.employee_name || r.service_id > 0
         ? [{ label: __('Employee', 'minpin'), value: r.employee_name || null, missing: '—' }]
         : []),
       ...(r.capacity > 1 ? [{ label: __('People', 'minpin'), value: String(r.capacity), missing: '—' }] : []),
-      { label: __('When', 'minpin'), value: visitWhen(r, locale), missing: __('Pick a time', 'minpin') },
+      { label: __('When', 'minpin'), value: visitWhen(r, locale), missing: __('Pick a time', 'minpin'), onMissing: () => askFor(r.service_id > 0 ? `${visitKey(r, i)}.time` : `${visitKey(r, i)}.service`) },
     ]),
-    { label: __('Customer', 'minpin'), value: customerName || null, missing: typesCustomer ? __('Add a customer', 'minpin') : __('Pick a customer', 'minpin') },
+    {
+      label: __('Customer', 'minpin'),
+      value: customerName || null,
+      missing: typesCustomer ? __('Add a customer', 'minpin') : __('Pick a customer', 'minpin'),
+      onMissing: () => askFor('customer'),
+    },
   ];
   const priced = reservations.length > 0 && reservations.every((r) => r.price != null);
   const total = Math.max(0, reservations.reduce((sum, r) => sum + moneyToCents(r.price), 0) - moneyToCents(couponDiscount));
@@ -387,7 +423,7 @@ function NewBookingForm({ customerId, wish, back = TO_LIST, onBooked }: NewBooki
           id: 'create',
           label: createBooking.isPending ? __('Processing…', 'minpin') : __('Create booking', 'minpin'),
           variant: 'primary',
-          disabled: !canSubmit || createBooking.isPending,
+          disabled: createBooking.isPending,
           onClick: () => void handleSubmit(),
         },
       ]}
@@ -452,6 +488,11 @@ function NewBookingForm({ customerId, wish, back = TO_LIST, onBooked }: NewBooki
             rowErrors={rowErrors}
             openStep={openStep}
             onOpenStep={setOpenStep}
+            missing={missing && askedIssue && askedIssue.id !== 'customer' ? {
+              ...missing,
+              visit: Math.max(0, reservations.findIndex((r, i) => askedIssue.id.startsWith(`${visitKey(r, i)}.`))),
+              step: askedIssue.id.endsWith('.service') ? 1 : 2,
+            } : null}
             wish={wish}
           />
 
@@ -462,6 +503,7 @@ function NewBookingForm({ customerId, wish, back = TO_LIST, onBooked }: NewBooki
             done={typesCustomer ? typedCustomerNeed(typedCustomer) === null : selectedCustomer !== undefined}
             open={openStep === 3}
             onOpen={() => setOpenStep(3)}
+            needs={askedIssue?.id === 'customer' ? missing : null}
           >
             {typesCustomer ? (
               <TypedCustomerFields value={typedCustomer} onChange={setTypedCustomer} />
@@ -528,12 +570,8 @@ function NewBookingForm({ customerId, wish, back = TO_LIST, onBooked }: NewBooki
                 value={couponCode}
                 onChange={handleCouponChange}
                 onValidated={handleCouponValidated}
-                onApplyValidate={(code) => {
-                  const serviceIds = reservations
-                    .map((r) => r.service_id)
-                    .filter((id): id is number => typeof id === 'number' && id > 0);
-                  return validateCoupon(code, serviceIds.length > 0 ? serviceIds : undefined);
-                }}
+                checkedFor={JSON.stringify(couponVisits)}
+                onApplyValidate={(code) => validateCoupon(code, couponVisits)}
               />
               <div className="nb-status">
                 <span className="field__label" id="nb-status-label">{__('Status', 'minpin')}</span>

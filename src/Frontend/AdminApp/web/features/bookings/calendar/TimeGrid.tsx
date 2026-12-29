@@ -164,7 +164,7 @@ export function TimeGrid({ columns, label, names, today, minute, timeZone, timeF
               ref={(el) => { if (el) columnEls.current.set(column.key, el); else columnEls.current.delete(column.key); }}
             >
               {column.hours && offHours(column.hours.work, shown).map((off) => (
-                <span key={`off-${off.start}`} className="cal-col__off" style={place(off)} />
+                <span key={`off-${off.start}`} className="cal-col__off" style={place(off)}>{__('Not working', 'minpin')}</span>
               ))}
               {column.hours?.breaks.map((rest) => (
                 <span key={`rest-${rest.start}`} className="cal-col__rest" style={place(rest)}>

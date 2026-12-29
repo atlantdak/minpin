@@ -29,6 +29,11 @@ final class EmailCancelLink implements CancelLinkInterface
         return $this->policy->isOpenFor($booking->getReservations());
     }
 
+    public function until(array $visits): ?\DateTimeImmutable
+    {
+        return $this->policy->until($visits);
+    }
+
     public function url(Booking $booking): string
     {
         return DirectLink::url(DirectLink::CANCEL_PAGE, (int) $booking->getId(), $booking->getUid());

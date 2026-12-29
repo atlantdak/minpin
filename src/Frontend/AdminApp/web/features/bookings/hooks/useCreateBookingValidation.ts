@@ -7,7 +7,7 @@
  * Validation rules:
  *  - Missing customer → issue id 'customer'
  *  - Missing service per reservation → issue id '{reservationId}.service'
- *  - A service without a time → issue id '{reservationId}.time' (the time comes last on the screen, so
+ *  - No time → issue id '{reservationId}.time' (the time comes last on the screen, so
  *    a visit with a time has its employee and location settled)
  *  - A typed customer (no access to the customer list) needs a name and an email or a phone
  *  - canSubmit = issues.length === 0
@@ -62,7 +62,8 @@ export function useCreateBookingValidation(
         need: __('a service', 'minpin'),
         severity: 'error',
       });
-    } else if (!r.start_gmt && !(r.date && r.start_time && r.end_time)) {
+    }
+    if (!r.start_gmt && !(r.date && r.start_time && r.end_time)) {
       issues.push({
         id: `${resId}.time`,
         message: sprintf(__('Visit %d: a time is required.', 'minpin'), idx + 1),

@@ -42,7 +42,9 @@ final class StandaloneHost
             return;
         }
 
+        // phpcs:ignore WordPress.Security.NonceVerification -- Reads which screen this is, changes nothing.
         $query = wp_unslash($_GET);
+        // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- The name cache plugins read.
         defined('DONOTCACHEPAGE') || define('DONOTCACHEPAGE', true);
         nocache_headers();
         // As wp-login.php does: a password never goes over http when the site forbids it.
@@ -93,7 +95,8 @@ final class StandaloneHost
         if ($this->match === false) {
             // get_option() and the like ask for the locale themselves.
             $this->match = null;
-            $this->match = AppAddress::match((string) ($_SERVER['REQUEST_URI'] ?? ''), $_GET);
+            // phpcs:ignore WordPress.Security.NonceVerification -- Reads which screen this is, changes nothing.
+            $this->match = AppAddress::match(esc_url_raw(wp_unslash($_SERVER['REQUEST_URI'] ?? '')), $_GET);
         }
 
         return $this->match;

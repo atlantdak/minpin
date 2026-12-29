@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace MinPin\Modules\Appointment\FormLayout;
 
 use MinPin\Core\Addons\AddonHook;
+use MinPin\Core\Log;
 
 /**
  * The ready looks of the booking form: those of the plugin and those other plugins add with the
@@ -54,7 +55,7 @@ final class FormLooks
             $label = is_array($look) && is_string($look['label'] ?? null) ? trim(wp_strip_all_tags($look['label'])) : '';
             // The looks of the plugin cannot be replaced: sites rely on them.
             if ($label === '' || !self::isName((string) $name) || isset($looks[$name])) {
-                error_log("MinPin: minpin_form_looks has an entry that cannot be used: '{$name}'.");
+                Log::error("MinPin: minpin_form_looks has an entry that cannot be used: '{$name}'.");
                 continue;
             }
             $looks[(string) $name] = self::entry($label, $look);

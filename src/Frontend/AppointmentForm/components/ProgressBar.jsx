@@ -7,6 +7,8 @@ export function ProgressBar({ steps, currentStep, onStep }) {
   if (steps.length < 2) return null;
   return (
     <nav class={styles.progress} aria-label={__('Form progress', 'minpin')}>
+      {/* On a narrow form the names over the bars are hidden and this one is shown. */}
+      <span class={styles.now} data-title={steps[currentStep]?.title} aria-hidden="true" />
       <ol class={styles.steps}>
         {steps.map((step, i) => (
           <li key={step.id} class={`${styles.step} ${i <= currentStep ? styles.reached : ''}`} aria-current={i === currentStep ? 'step' : undefined}>

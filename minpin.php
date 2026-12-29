@@ -8,7 +8,6 @@
  * Author: Dmytro Kishkin
  * License: GPLv2 or later
  * Text Domain: minpin
- * Domain Path: /languages
  */
 
 if ( ! defined( 'ABSPATH' ) ) {

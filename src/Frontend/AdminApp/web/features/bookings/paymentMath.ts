@@ -83,6 +83,6 @@ export function summarizeBookingPayments(
     recordableCents: Math.max(0, totalCents - paidCents + refundedCents),
     overpaidCents: Math.max(0, paidCents - refundedCents - totalCents),
     showDue: !NO_DUE_STATUSES.has(booking.status),
-    paidInFull: dueCents === 0 && paidCents > 0,
+    paidInFull: dueCents === 0 && paidCents > refundedCents,
   };
 }

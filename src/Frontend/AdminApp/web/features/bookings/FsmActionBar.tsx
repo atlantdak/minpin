@@ -37,9 +37,20 @@ export interface BookingActionPlan {
   destructive: BookingStatus[];
 }
 
-/** Sorts the transitions the FSM allows from `status` into header slots. Pure; exported for tests. */
-export function planBookingActions(status: BookingStatus): BookingActionPlan {
-  const targets = BOOKING_TRANSITIONS[status] ?? [];
+/**
+ * Sorts the transitions the FSM allows from `status` into header slots. Pure; exported for tests.
+ *
+ * "Refunded" is not offered: it moved no money, so the booking said one thing and the payment
+ * another. A refund is made in the Payment card, and a full one sets the status itself.
+ *
+ * @param ahead the visit has not started: how it ended is not the next step yet, only a rare one
+ */
+export function planBookingActions(status: BookingStatus, ahead = false): BookingActionPlan {
+  const targets: BookingStatus[] = (BOOKING_TRANSITIONS[status] ?? []).filter((t) => t !== 'refunded');
+  if (status === 'completed') return { primary: null, secondary: 'confirmed', menu: [], destructive: [] };
+  if (ahead && status === 'confirmed') {
+    return { primary: null, secondary: null, menu: ['pending', 'completed'], destructive: ['cancelled', 'no-show'] };
+  }
   const primary: BookingStatus | null = targets.includes('confirmed')
     ? 'confirmed'
     : targets.includes('completed')
@@ -60,6 +71,10 @@ export function planBookingActions(status: BookingStatus): BookingActionPlan {
   };
 }
 
+function actionLabel(from: BookingStatus, target: BookingStatus): string {
+  return from === 'completed' && target === 'confirmed' ? __('Back to Confirmed', 'minpin') : BOOKING_TRANSITION_LABELS[target];
+}
+
 function menuLabel(target: BookingStatus): string {
   return target === 'cancelled' ? __('Cancel booking…', 'minpin') : BOOKING_TRANSITION_LABELS[target];
 }
@@ -67,6 +82,8 @@ function menuLabel(target: BookingStatus): string {
 interface Props {
   status: BookingStatus;
   bookingId: number;
+  /** No visit of the booking has started. */
+  ahead?: boolean;
   onTransition: (target: BookingStatus) => void;
   capabilities: BookingCapabilities;
   onRefetch?: () => void;
@@ -77,6 +94,7 @@ interface Props {
 export function FsmActionBar({
   status,
   bookingId,
+  ahead = false,
   onTransition,
   capabilities,
   onRefetch,
@@ -97,10 +115,12 @@ export function FsmActionBar({
 
   if (!capabilities.manage_bookings) return null;
 
-  const plan = planBookingActions(status);
+  const plan = planBookingActions(status, ahead);
+  /** "Completed" or "no-show" before the visit began is more often a slip than a wish. */
+  const isEarly = (target: BookingStatus) => ahead && (target === 'completed' || target === 'no-show');
 
   function requestTransition(target: BookingStatus) {
-    if (DESTRUCTIVE_ORDER.includes(target)) {
+    if (DESTRUCTIVE_ORDER.includes(target) || isEarly(target)) {
       setCancellation(NO_REASON);
       setPendingTarget(target);
     } else {
@@ -145,7 +165,7 @@ export function FsmActionBar({
   if (plan.primary === null && !showSecondaryButton && items.length === 0) return null;
 
   const buttonName = (target: BookingStatus) =>
-    `${BOOKING_TRANSITION_LABELS[target]} ${__('booking', 'minpin')} #${bookingId}`;
+    `${actionLabel(status, target)} ${__('booking', 'minpin')} #${bookingId}`;
 
   return (
     <>
@@ -163,7 +183,7 @@ export function FsmActionBar({
             disabled={isPending}
             onClick={() => requestTransition(plan.secondary as BookingStatus)}
           >
-            {BOOKING_TRANSITION_LABELS[plan.secondary]}
+            {actionLabel(status, plan.secondary)}
           </Button>
         )}
         {/* Primary last, at the far right (the admin's button-order rule): More sits before it. */}
@@ -207,12 +227,13 @@ export function FsmActionBar({
                 <CancelReasonFields value={cancellation} onChange={setCancellation} />
               </>
             )
-            : __('This action will change the booking status.', 'minpin')
+            : pendingTarget !== null && isEarly(pendingTarget)
+              ? __('This visit has not started yet. Its time becomes free for new bookings, and no reminder is sent. You can take it back later.', 'minpin')
+              : __('This action will change the booking status.', 'minpin')
         }
-        // Only a refund is final (the FSM allows nothing after it); cancelled, failed and
-        // no-show bookings can be restored, so "cannot be undone" would be untrue for them.
-        warning={pendingTarget === 'refunded' ? undefined : null}
-        destructive
+        // Every status can be taken back, so "cannot be undone" would be untrue.
+        warning={null}
+        destructive={pendingTarget !== 'completed'}
         {...(pendingTarget === 'cancelled'
           ? { confirmLabel: __('Cancel booking', 'minpin'), cancelLabel: __('Keep booking', 'minpin') }
           : {})}

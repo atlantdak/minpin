@@ -8,12 +8,19 @@
 // The hook reads the client from context (useRestClient) — no props threading.
 //
 // PHP contract (CouponsValidateController.php):
-//  Request:  { code: string, service_ids?: number[] }
+//  Request:  { code: string, visits?: { service_id, date: Y-m-d | null }[] }
 //  Success:  { valid: true, discount: string, discount_type: string, applies_to: number[] }
 //  Error:    WP_Error (HTTP 400) with code + message fields
 import { useRestClient } from '@web/providers/RestClientProvider';
 import { generateIdempotencyKey } from '@core/utils/idempotencyKey';
 import type { ApiError } from '@core/api/restClient';
+
+/** A coupon may be for some services and for some dates, so it is asked about visits. */
+export interface CouponVisit {
+  service_id: number;
+  /** Y-m-d, null while no day is chosen. */
+  date: string | null;
+}
 
 /**
  * Response shape returned by CouponsValidateController on success.
@@ -38,6 +45,8 @@ export interface CouponValidationResponse {
   percent_off?: string;
   /** Services the coupon is for, of those asked about. */
   applies_to?: number[];
+  /** For each visit asked about, whether the coupon discounts it. */
+  covers?: boolean[];
   /** Machine-readable error code — present when valid === false. */
   error_code?: string;
   /** Human-readable error message — present when valid === false. */
@@ -49,7 +58,7 @@ export interface CouponValidationResponse {
  *
  * Usage:
  *   const validateCoupon = useValidateCoupon();
- *   const result = await validateCoupon('SAVE10', [1, 2]);
+ *   const result = await validateCoupon('SAVE10', [{ service_id: 1, date: '2027-01-15' }]);
  *
  * Each call generates a fresh Idempotency-Key so the server can deduplicate
  * rapid double-submits while still allowing the user to retry with different codes.
@@ -61,7 +70,7 @@ export interface CouponValidationResponse {
 export function useValidateCoupon() {
   const client = useRestClient();
 
-  return async (code: string, service_ids?: number[]): Promise<CouponValidationResponse> => {
+  return async (code: string, visits: CouponVisit[] = []): Promise<CouponValidationResponse> => {
     try {
       // PHP success response: { valid: true, discount, discount_type, applies_to }
       const raw = await client.post<{
@@ -69,9 +78,10 @@ export function useValidateCoupon() {
         discount?: string;
         discount_type?: string;
         applies_to?: number[];
+        covers?: boolean[];
       }>(
         '/coupons/validate',
-        { code, ...(service_ids && service_ids.length > 0 ? { service_ids } : {}) },
+        { code, ...(visits.length > 0 ? { visits } : {}) },
         { 'Idempotency-Key': generateIdempotencyKey() },
       );
       return {
@@ -82,6 +92,7 @@ export function useValidateCoupon() {
         discount_type: raw.discount_type,
         ...(raw.discount_type === 'percentage' ? { percent_off: raw.discount } : {}),
         applies_to: raw.applies_to,
+        ...(raw.covers ? { covers: raw.covers } : {}),
       };
     } catch (err) {
       // ApiError (4xx) — map to invalid result with error info.

@@ -115,6 +115,7 @@ abstract class AbstractFieldGroupHandler implements DescribedGroupHandlerInterfa
         // Names only: a value may be a key or a secret.
         $saved = array_values(array_diff($written, $notSaved));
         if ($saved !== []) {
+            // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- The constant starts with minpin_.
             do_action(AuditTrail::SETTINGS_CHANGED, $this->groupId(), $saved);
         }
 

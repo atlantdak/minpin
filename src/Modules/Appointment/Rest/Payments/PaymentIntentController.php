@@ -13,6 +13,7 @@ use MinPin\Core\Contracts\PaymentGatewayDescriptor;
 use MinPin\Core\Contracts\PaysOnAnotherPage;
 use MinPin\Core\Contracts\ReportsGatewayMode;
 use MinPin\Core\Database\TransactionRunner;
+use MinPin\Core\Log;
 use MinPin\Core\Payments\GatewayRegistry;
 use MinPin\Core\Payments\GatewayRejectedException;
 use MinPin\Core\Payments\IntentResult;
@@ -406,7 +407,7 @@ class PaymentIntentController extends WP_REST_Controller
             try {
                 $this->paymentRepo->save($payment);
             } catch (\Throwable $e) {
-                error_log(sprintf(
+                Log::error(sprintf(
                     'MinPin PaymentIntentController: could not store gateway intent %s on payment %d: %s',
                     $intentResult->gatewayIntentId,
                     (int) $payment->getId(),
@@ -476,7 +477,7 @@ class PaymentIntentController extends WP_REST_Controller
     /** The text of an exception may quote what the gateway was sent, so with a code only its place is logged. */
     private static function note(WP_REST_Request $request, string $what, \Throwable $e): void
     {
-        error_log(sprintf('MinPin PaymentIntentController: %s: %s', $what, $request->get_param('payment_code') === null
+        Log::error(sprintf('MinPin PaymentIntentController: %s: %s', $what, $request->get_param('payment_code') === null
             ? $e->getMessage()
             : sprintf('%s at %s:%d', $e::class, basename($e->getFile()), $e->getLine())));
     }
@@ -752,7 +753,7 @@ class PaymentIntentController extends WP_REST_Controller
                 ]);
                 $this->events?->dispatch('booking.pays_later', (object) ['booking' => $booking]);
             } catch (\Throwable $e) {
-                error_log('MinPin: a listener failed after a customer chose to pay later: ' . $e->getMessage());
+                Log::error('MinPin: a listener failed after a customer chose to pay later: ' . $e->getMessage());
             }
         });
     }
@@ -781,7 +782,7 @@ class PaymentIntentController extends WP_REST_Controller
                 }
             });
         } catch (\Throwable $e) {
-            error_log('MinPin PaymentIntentController: could not mark the rejected payment failed: ' . $e->getMessage());
+            Log::error('MinPin PaymentIntentController: could not mark the rejected payment failed: ' . $e->getMessage());
         }
     }
 
@@ -881,7 +882,7 @@ class PaymentIntentController extends WP_REST_Controller
         try {
             $this->idempotencyStore->release($key, $hash);
         } catch (\Throwable $e) {
-            error_log('MinPin PaymentIntentController: could not release idempotency key: ' . $e->getMessage());
+            Log::error('MinPin PaymentIntentController: could not release idempotency key: ' . $e->getMessage());
         }
     }
 
@@ -918,13 +919,13 @@ class PaymentIntentController extends WP_REST_Controller
             );
         } catch (\Throwable $e) {
             $stored = false;
-            error_log('MinPin PaymentIntentController: could not store idempotent response: ' . $e->getMessage());
+            Log::error('MinPin PaymentIntentController: could not store idempotent response: ' . $e->getMessage());
         }
 
         if (!$stored) {
             // The placeholder stays: a retry answers 409 in-progress until the key expires,
             // which is safer than letting it buy a second intent.
-            error_log('MinPin PaymentIntentController: idempotent response was not stored; retries will see 409 until the key expires.');
+            Log::error('MinPin PaymentIntentController: idempotent response was not stored; retries will see 409 until the key expires.');
         }
     }
 

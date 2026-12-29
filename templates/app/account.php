@@ -15,67 +15,67 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-[$noticeKind, $noticeText] = $screen['notice'] ?? ['', ''];
-$fields = $screen['fields'] ?? [];
+[$minpin_notice_kind, $minpin_notice_text] = $screen['notice'] ?? ['', ''];
+$minpin_fields = $screen['fields'] ?? [];
 // The first field still to be filled in.
-$focus = array_values(array_filter($fields, static fn (array $field): bool => empty($field['readonly']) && ($field['value'] ?? '') === ''))[0]['name'] ?? '';
-$brand = Brand::current();
+$minpin_focus = array_values(array_filter($minpin_fields, static fn (array $minpin_field): bool => empty($minpin_field['readonly']) && ($minpin_field['value'] ?? '') === ''))[0]['name'] ?? '';
+$minpin_brand = Brand::current();
 // The product itself stays behind the name of the site.
-$name = $brand->name === Brand::NAME ? get_bloginfo('name') : $brand->name;
+$minpin_name = $minpin_brand->name === Brand::NAME ? get_bloginfo('name') : $minpin_brand->name;
 ?>
 <div class="minpin-app account">
 	<main class="account__card">
 		<div class="account__brand">
-			<?php if ($brand->logo !== '') : ?>
-				<img class="app-brand__logo" src="<?php echo esc_url($brand->logo); ?>" alt="<?php echo esc_attr($name); ?>">
+			<?php if ($minpin_brand->logo !== '') : ?>
+				<img class="app-brand__logo" src="<?php echo esc_url($minpin_brand->logo); ?>" alt="<?php echo esc_attr($minpin_name); ?>">
 			<?php else : ?>
-				<img<?php echo $brand->icon === '' ? '' : ' class="brand-icon brand-icon--picture"'; ?> src="<?php echo esc_url($brand->hasMascot() ? plugins_url('assets/images/mascot/icon.svg', \MinPin\PLUGIN_FILE) : ($brand->icon ?: $brand->sign()), ['http', 'https', 'data']); ?>" alt="" width="44" height="44">
-				<span><?php echo esc_html($name); ?></span>
+				<img<?php echo $minpin_brand->icon === '' ? '' : ' class="brand-icon brand-icon--picture"'; ?> src="<?php echo esc_url($minpin_brand->hasMascot() ? plugins_url('assets/images/mascot/icon.svg', \MinPin\PLUGIN_FILE) : ($minpin_brand->icon ?: $minpin_brand->sign()), ['http', 'https', 'data']); ?>" alt="" width="44" height="44">
+				<span><?php echo esc_html($minpin_name); ?></span>
 			<?php endif; ?>
 		</div>
 		<h1 class="account__title"><?php echo esc_html($screen['title']); ?></h1>
 		<?php if (($screen['intro'] ?? '') !== '') : ?>
 			<p class="account__intro"><?php echo esc_html($screen['intro']); ?></p>
 		<?php endif; ?>
-		<?php if ($noticeText !== '') : ?>
-			<p class="account__notice account__notice--<?php echo esc_attr($noticeKind); ?>" id="account-notice" role="<?php echo $noticeKind === 'error' ? 'alert' : 'status'; ?>"><?php echo esc_html($noticeText); ?></p>
+		<?php if ($minpin_notice_text !== '') : ?>
+			<p class="account__notice account__notice--<?php echo esc_attr($minpin_notice_kind); ?>" id="account-notice" role="<?php echo $minpin_notice_kind === 'error' ? 'alert' : 'status'; ?>"><?php echo esc_html($minpin_notice_text); ?></p>
 		<?php endif; ?>
 
 		<?php if (isset($screen['action'])) : ?>
 			<form class="account__form" method="post" action="<?php echo esc_url($screen['action']); ?>">
 				<input type="hidden" name="_wpnonce" value="<?php echo esc_attr($nonce); ?>">
-				<?php foreach ($screen['hidden'] ?? [] as $name => $value) : ?>
-					<input type="hidden" name="<?php echo esc_attr($name); ?>" value="<?php echo esc_attr($value); ?>">
+				<?php foreach ($screen['hidden'] ?? [] as $minpin_hidden_name => $minpin_value) : ?>
+					<input type="hidden" name="<?php echo esc_attr($minpin_hidden_name); ?>" value="<?php echo esc_attr($minpin_value); ?>">
 				<?php endforeach; ?>
-				<?php foreach ($fields as $field) : ?>
+				<?php foreach ($minpin_fields as $minpin_field) : ?>
 					<?php
-					$id = 'account-' . $field['name'];
-					$describedBy = trim((isset($field['help']) ? $id . '-help ' : '') . ($noticeKind === 'error' ? 'account-notice' : ''));
+					$minpin_id = 'account-' . $minpin_field['name'];
+					$minpin_described_by = trim((isset($minpin_field['help']) ? $minpin_id . '-help ' : '') . ($minpin_notice_kind === 'error' ? 'account-notice' : ''));
 					?>
 					<div class="field">
-						<label class="field__label" for="<?php echo esc_attr($id); ?>"><?php echo esc_html($field['label']); ?></label>
+						<label class="field__label" for="<?php echo esc_attr($minpin_id); ?>"><?php echo esc_html($minpin_field['label']); ?></label>
 						<div class="field__input-wrap">
 							<input
 								class="field__input"
-								id="<?php echo esc_attr($id); ?>"
-								name="<?php echo esc_attr($field['name']); ?>"
-								type="<?php echo esc_attr($field['type']); ?>"
-								value="<?php echo esc_attr($field['value'] ?? ''); ?>"
-								autocomplete="<?php echo esc_attr($field['autocomplete']); ?>"
+								id="<?php echo esc_attr($minpin_id); ?>"
+								name="<?php echo esc_attr($minpin_field['name']); ?>"
+								type="<?php echo esc_attr($minpin_field['type']); ?>"
+								value="<?php echo esc_attr($minpin_field['value'] ?? ''); ?>"
+								autocomplete="<?php echo esc_attr($minpin_field['autocomplete']); ?>"
 								autocapitalize="none"
 								spellcheck="false"
-								<?php echo $describedBy === '' ? '' : 'aria-describedby="' . esc_attr($describedBy) . '"'; ?>
-								<?php echo empty($field['readonly']) ? 'required' : 'readonly'; ?>
-								<?php echo $field['name'] === $focus ? 'autofocus' : ''; ?>
+								<?php echo $minpin_described_by === '' ? '' : 'aria-describedby="' . esc_attr($minpin_described_by) . '"'; ?>
+								<?php echo empty($minpin_field['readonly']) ? 'required' : 'readonly'; ?>
+								<?php echo $minpin_field['name'] === $minpin_focus ? 'autofocus' : ''; ?>
 							>
-							<?php if ($field['type'] === 'password') : ?>
-								<button class="account__reveal" type="button" hidden aria-pressed="false" aria-controls="<?php echo esc_attr($id); ?>" aria-label="<?php esc_attr_e('Show the password', 'minpin'); ?>">
+							<?php if ($minpin_field['type'] === 'password') : ?>
+								<button class="account__reveal" type="button" hidden aria-pressed="false" aria-controls="<?php echo esc_attr($minpin_id); ?>" aria-label="<?php esc_attr_e('Show the password', 'minpin'); ?>">
 									<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="account__reveal-off" d="M3 3l18 18"/></svg>
 								</button>
 							<?php endif; ?>
 						</div>
-						<?php if (isset($field['help'])) : ?>
-							<span class="field__help" id="<?php echo esc_attr($id); ?>-help"><?php echo esc_html($field['help']); ?></span>
+						<?php if (isset($minpin_field['help'])) : ?>
+							<span class="field__help" id="<?php echo esc_attr($minpin_id); ?>-help"><?php echo esc_html($minpin_field['help']); ?></span>
 						<?php endif; ?>
 					</div>
 				<?php endforeach; ?>
@@ -91,8 +91,8 @@ $name = $brand->name === Brand::NAME ? get_bloginfo('name') : $brand->name;
 
 		<?php if (!empty($screen['links'])) : ?>
 			<p class="account__links">
-				<?php foreach ($screen['links'] as [$url, $label]) : ?>
-					<a href="<?php echo esc_url($url); ?>"><?php echo esc_html($label); ?></a>
+				<?php foreach ($screen['links'] as [$minpin_url, $minpin_label]) : ?>
+					<a href="<?php echo esc_url($minpin_url); ?>"><?php echo esc_html($minpin_label); ?></a>
 				<?php endforeach; ?>
 			</p>
 		<?php endif; ?>

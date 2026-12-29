@@ -8,6 +8,7 @@ namespace MinPin\Modules\Appointment\Entities;
 
 use MinPin\Core\Entity\AbstractEntity;
 use MinPin\Core\Exceptions\InvalidTransitionException;
+use MinPin\Core\Log;
 use MinPin\Core\ValueObjects\Money;
 use MinPin\Modules\Appointment\Enums\BookingOrigin;
 use MinPin\Modules\Appointment\Enums\BookingStatus;
@@ -372,7 +373,7 @@ class Booking extends AbstractEntity
         } catch (\ValueError) {
             $entity->status = BookingStatus::Draft;
             $bookingId = $row['id'] ?? 'unknown';
-            error_log(sprintf(
+            Log::error(sprintf(
                 '[MinPin WARNING] Booking::fromRow(): unknown status "%s" for booking id=%s, falling back to draft.',
                 $row['status'] ?? '',
                 $bookingId,

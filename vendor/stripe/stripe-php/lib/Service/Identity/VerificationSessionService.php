@@ -4,20 +4,30 @@
 
 namespace Stripe\Service\Identity;
 
+/**
+ * @phpstan-import-type RequestOptionsArray from \Stripe\Util\RequestOptions
+ *
+ * @psalm-import-type RequestOptionsArray from \Stripe\Util\RequestOptions
+ */
 class VerificationSessionService extends \Stripe\Service\AbstractService
 {
     /**
      * Returns a list of VerificationSessions.
      *
-     * @param null|array $params
-     * @param null|array|\Stripe\Util\RequestOptions $opts
-     *
-     * @throws \Stripe\Exception\ApiErrorException if the request fails
+     * @param null|array{client_reference_id?: string, created?: array{gt?: int, gte?: int, lt?: int, lte?: int}|int, ending_before?: string, expand?: string[], limit?: int, related_customer?: string, related_customer_account?: string, starting_after?: string, status?: string} $params
+     * @param null|RequestOptionsArray|\Stripe\Util\RequestOptions $opts
      *
      * @return \Stripe\Collection<\Stripe\Identity\VerificationSession>
+     *
+     * @throws \Stripe\Exception\ApiErrorException if the request fails
      */
-    public function all($params = null, $opts = null)
-    {
+    public function all(
+        $params = null,
+        #[\SensitiveParameter]
+        $opts = null
+    ) {
+        $opts = \Stripe\Util\RequestOptions::protect($opts);
+
         return $this->requestCollection('get', '/v1/identity/verification_sessions', $params, $opts);
     }
 
@@ -30,15 +40,21 @@ class VerificationSessionService extends \Stripe\Service\AbstractService
      * <a href="/docs/identity/verification-sessions#cancel">Learn more</a>.
      *
      * @param string $id
-     * @param null|array $params
-     * @param null|array|\Stripe\Util\RequestOptions $opts
-     *
-     * @throws \Stripe\Exception\ApiErrorException if the request fails
+     * @param null|array{expand?: string[]} $params
+     * @param null|RequestOptionsArray|\Stripe\Util\RequestOptions $opts
      *
      * @return \Stripe\Identity\VerificationSession
+     *
+     * @throws \Stripe\Exception\ApiErrorException if the request fails
      */
-    public function cancel($id, $params = null, $opts = null)
-    {
+    public function cancel(
+        $id,
+        $params = null,
+        #[\SensitiveParameter]
+        $opts = null
+    ) {
+        $opts = \Stripe\Util\RequestOptions::protect($opts);
+
         return $this->request('post', $this->buildPath('/v1/identity/verification_sessions/%s/cancel', $id), $params, $opts);
     }
 
@@ -49,21 +65,26 @@ class VerificationSessionService extends \Stripe\Service\AbstractService
      * session <code>client_secret</code> or send your users to the session’s
      * <code>url</code>.
      *
-     * If your API key is in test mode, verification checks won’t actually process,
-     * though everything else will occur as if in live mode.
+     * If you use a sandbox API key, verification checks don’t process, though
+     * everything else occurs as if in live mode.
      *
      * Related guide: <a href="/docs/identity/verify-identity-documents">Verify your
-     * users’ identity documents</a>.
+     * users’ identity documents</a>
      *
-     * @param null|array $params
-     * @param null|array|\Stripe\Util\RequestOptions $opts
-     *
-     * @throws \Stripe\Exception\ApiErrorException if the request fails
+     * @param null|array{client_reference_id?: string, expand?: string[], metadata?: array<string, string>, options?: array{document?: null|array{allowed_types?: string[], require_id_number?: bool, require_live_capture?: bool, require_matching_selfie?: bool}}, provided_details?: array{email?: string, phone?: string}, related_customer?: string, related_customer_account?: string, related_person?: array{account: string, person: string}, return_url?: string, type?: string, verification_flow?: string} $params
+     * @param null|RequestOptionsArray|\Stripe\Util\RequestOptions $opts
      *
      * @return \Stripe\Identity\VerificationSession
+     *
+     * @throws \Stripe\Exception\ApiErrorException if the request fails
      */
-    public function create($params = null, $opts = null)
-    {
+    public function create(
+        $params = null,
+        #[\SensitiveParameter]
+        $opts = null
+    ) {
+        $opts = \Stripe\Util\RequestOptions::protect($opts);
+
         return $this->request('post', '/v1/identity/verification_sessions', $params, $opts);
     }
 
@@ -73,9 +94,9 @@ class VerificationSessionService extends \Stripe\Service\AbstractService
      * including VerificationReports, Events, request logs, etc.
      *
      * A VerificationSession object can be redacted when it is in
-     * <code>requires_input</code> or <code>verified</code> <a
+     * <code>requires_input</code>, <code>verified</code> or <code>canceled</code> <a
      * href="/docs/identity/how-sessions-work">status</a>. Redacting a
-     * VerificationSession in <code>requires_action</code> state will automatically
+     * VerificationSession in <code>requires_input</code> state will automatically
      * cancel it.
      *
      * The redaction process may take up to four days. When the redaction process is in
@@ -93,15 +114,21 @@ class VerificationSessionService extends \Stripe\Service\AbstractService
      * <a href="/docs/identity/verification-sessions#redact">Learn more</a>.
      *
      * @param string $id
-     * @param null|array $params
-     * @param null|array|\Stripe\Util\RequestOptions $opts
-     *
-     * @throws \Stripe\Exception\ApiErrorException if the request fails
+     * @param null|array{expand?: string[]} $params
+     * @param null|RequestOptionsArray|\Stripe\Util\RequestOptions $opts
      *
      * @return \Stripe\Identity\VerificationSession
+     *
+     * @throws \Stripe\Exception\ApiErrorException if the request fails
      */
-    public function redact($id, $params = null, $opts = null)
-    {
+    public function redact(
+        $id,
+        $params = null,
+        #[\SensitiveParameter]
+        $opts = null
+    ) {
+        $opts = \Stripe\Util\RequestOptions::protect($opts);
+
         return $this->request('post', $this->buildPath('/v1/identity/verification_sessions/%s/redact', $id), $params, $opts);
     }
 
@@ -113,15 +140,21 @@ class VerificationSessionService extends \Stripe\Service\AbstractService
      * re-submission.
      *
      * @param string $id
-     * @param null|array $params
-     * @param null|array|\Stripe\Util\RequestOptions $opts
-     *
-     * @throws \Stripe\Exception\ApiErrorException if the request fails
+     * @param null|array{expand?: string[]} $params
+     * @param null|RequestOptionsArray|\Stripe\Util\RequestOptions $opts
      *
      * @return \Stripe\Identity\VerificationSession
+     *
+     * @throws \Stripe\Exception\ApiErrorException if the request fails
      */
-    public function retrieve($id, $params = null, $opts = null)
-    {
+    public function retrieve(
+        $id,
+        $params = null,
+        #[\SensitiveParameter]
+        $opts = null
+    ) {
+        $opts = \Stripe\Util\RequestOptions::protect($opts);
+
         return $this->request('get', $this->buildPath('/v1/identity/verification_sessions/%s', $id), $params, $opts);
     }
 
@@ -132,15 +165,21 @@ class VerificationSessionService extends \Stripe\Service\AbstractService
      * to update the verification check and options.
      *
      * @param string $id
-     * @param null|array $params
-     * @param null|array|\Stripe\Util\RequestOptions $opts
-     *
-     * @throws \Stripe\Exception\ApiErrorException if the request fails
+     * @param null|array{expand?: string[], metadata?: array<string, string>, options?: array{document?: null|array{allowed_types?: string[], require_id_number?: bool, require_live_capture?: bool, require_matching_selfie?: bool}}, provided_details?: array{email?: string, phone?: string}, type?: string} $params
+     * @param null|RequestOptionsArray|\Stripe\Util\RequestOptions $opts
      *
      * @return \Stripe\Identity\VerificationSession
+     *
+     * @throws \Stripe\Exception\ApiErrorException if the request fails
      */
-    public function update($id, $params = null, $opts = null)
-    {
+    public function update(
+        $id,
+        $params = null,
+        #[\SensitiveParameter]
+        $opts = null
+    ) {
+        $opts = \Stripe\Util\RequestOptions::protect($opts);
+
         return $this->request('post', $this->buildPath('/v1/identity/verification_sessions/%s', $id), $params, $opts);
     }
 }

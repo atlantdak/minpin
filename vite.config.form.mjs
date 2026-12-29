@@ -35,7 +35,10 @@ export default defineConfig({
       fileName: () => 'appointment-form.js',
     },
     cssCodeSplit: false,
-    sourcemap: true,
+    // Maps are for `npm run dev:form`: the archive has the sources, and a link to a missing map is a 404.
+    sourcemap: process.argv.includes('--watch'),
+    // The libraries inside the script and their licenses.
+    license: { fileName: 'licenses.md' },
     rollupOptions: {
       output: {
         assetFileNames: 'appointment-form.[ext]',

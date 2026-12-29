@@ -10,6 +10,7 @@ import { useBuildHref, useSetRoute } from '@web/router/RouterProvider';
 import { useAddressState } from '@web/router/useAddressState';
 import { StatusTabs, STATUS_PARAM, statusFilterOf, type StatusFilter } from '@web/features/catalog/StatusTabs';
 import { useAppNotices } from '@web/providers/NoticesProvider';
+import { DeleteToTrashDialog } from '@web/features/catalog/DeleteToTrashDialog';
 import { ConfirmDialog } from '@web/components/feedback/ConfirmDialog';
 import type { LocationEntity } from '@core/schemas/locations.schema';
 import { IconMapPin, IconPlus } from '@web/components/ui/Icons';
@@ -39,7 +40,7 @@ export function LocationsList() {
     updateLocation.mutate(
       { id: row.id, data: { status: 'draft' } },
       {
-        onSuccess: () => addNotice('success', sprintf(__('"%s" restored', 'minpin'), row.name)),
+        onSuccess: () => addNotice('success', sprintf(__('"%s" restored as inactive. Open it and turn it on when you are ready.', 'minpin'), row.name)),
         onError: (err) => addNotice('error', err.message),
       },
     );
@@ -116,16 +117,16 @@ export function LocationsList() {
         }
         rowActionsLabel={(row) => row.name}
       />
-      <ConfirmDialog
-        isOpen={!!deleteTarget}
-        title={__('Delete location', 'minpin')}
-        message={sprintf(__('"%s" moves to Trashed. Customers can no longer choose it, and you can restore it later.', 'minpin'), deleteTarget?.name ?? '')}
-        warning={null}
-        confirmLabel={deleteLocation.isPending ? __('Deleting…', 'minpin') : __('Delete', 'minpin')}
-        destructive
-        onConfirm={handleDelete}
-        onCancel={() => setDeleteTarget(null)}
-      />
+      {deleteTarget && (
+        <DeleteToTrashDialog
+          of={{ location_id: deleteTarget.id }}
+          title={__('Delete location', 'minpin')}
+          message={sprintf(__('"%s" moves to Trashed. Customers can no longer choose it, and you can restore it later.', 'minpin'), deleteTarget.name)}
+          isDeleting={deleteLocation.isPending}
+          onConfirm={handleDelete}
+          onCancel={() => setDeleteTarget(null)}
+        />
+      )}
     </Page>
   );
 }

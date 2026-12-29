@@ -120,7 +120,7 @@ export function MoveVisit({ move, names, timeZone, timeFormat, locale, onClose }
             <div><dt>{__('New time', 'minpin')}</dt><dd>{place(day, minute, employeeId)}</dd></div>
           </dl>
           {(refused ?? cannot) !== null && <p ref={answer} tabIndex={-1} className="minpin-field-error" role="alert">{refused ?? cannot}</p>}
-          <p className="cal-note">{__('The customer gets no email about the new time.', 'minpin')}</p>
+          <p className="cal-note">{__('The customer gets an email about the change if that notification is turned on.', 'minpin')}</p>
         </div>
       </Dialog>
       {dialog}

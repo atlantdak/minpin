@@ -410,18 +410,18 @@ function Re(e, t) {
 //#endregion
 //#region node_modules/@preact/signals-core/dist/signals-core.module.js
 var ze = Symbol.for("preact-signals");
-function R() {
-	if (B > 1) B--;
+function Be() {
+	if (z > 1) z--;
 	else {
 		var e, t = !1;
 		for ((function() {
-			var e = qe;
-			for (qe = void 0; e !== void 0;) e.S.v === e.v && (e.S.i = e.i), e = e.o;
-		})(); Ue !== void 0;) {
-			var n = Ue;
-			for (Ue = void 0, We++; n !== void 0;) {
+			var e = Je;
+			for (Je = void 0; e !== void 0;) e.S.v === e.v && (e.S.i = e.i), e = e.o;
+		})(); We !== void 0;) {
+			var n = We;
+			for (We = void 0, Ge++; n !== void 0;) {
 				var r = n.u;
-				if (n.u = void 0, n.f &= -3, !(8 & n.f) && Xe(n)) try {
+				if (n.u = void 0, n.f &= -3, !(8 & n.f) && Ze(n)) try {
 					n.c();
 				} catch (n) {
 					t ||= (e = n, !0);
@@ -429,122 +429,122 @@ function R() {
 				n = r;
 			}
 		}
-		if (We = 0, B--, t) throw e;
+		if (Ge = 0, z--, t) throw e;
 	}
 }
-function Be(e) {
-	if (B > 0) return e();
-	Ke = ++Ge, B++;
-	try {
-		return e();
-	} finally {
-		R();
-	}
-}
-var z = void 0;
 function Ve(e) {
-	var t = z;
-	z = void 0;
+	if (z > 0) return e();
+	qe = ++Ke, z++;
 	try {
 		return e();
 	} finally {
-		z = t;
+		Be();
 	}
 }
-var He, Ue = void 0, B = 0, We = 0, Ge = 0, Ke = 0, qe = void 0, Je = 0;
-function Ye(e) {
-	if (z !== void 0) {
+var R = void 0;
+function He(e) {
+	var t = R;
+	R = void 0;
+	try {
+		return e();
+	} finally {
+		R = t;
+	}
+}
+var Ue, We = void 0, z = 0, Ge = 0, Ke = 0, qe = 0, Je = void 0, Ye = 0;
+function Xe(e) {
+	if (R !== void 0) {
 		var t = e.n;
-		if (t === void 0 || t.t !== z) return t = {
+		if (t === void 0 || t.t !== R) return t = {
 			i: 0,
 			S: e,
-			p: z.s,
+			p: R.s,
 			n: void 0,
-			t: z,
+			t: R,
 			e: void 0,
 			x: void 0,
 			r: t
-		}, z.s !== void 0 && (z.s.n = t), z.s = t, e.n = t, 32 & z.f && e.S(t), t;
-		if (t.i === -1) return t.i = 0, t.n !== void 0 && (t.n.p = t.p, t.p !== void 0 && (t.p.n = t.n), t.p = z.s, t.n = void 0, z.s.n = t, z.s = t), t;
+		}, R.s !== void 0 && (R.s.n = t), R.s = t, e.n = t, 32 & R.f && e.S(t), t;
+		if (t.i === -1) return t.i = 0, t.n !== void 0 && (t.n.p = t.p, t.p !== void 0 && (t.p.n = t.n), t.p = R.s, t.n = void 0, R.s.n = t, R.s = t), t;
 	}
 }
-function V(e, t) {
+function B(e, t) {
 	this.v = e, this.i = 0, this.n = void 0, this.t = void 0, this.l = 0, this.W = t?.watched, this.Z = t?.unwatched, this.name = t?.name;
 }
-V.prototype.brand = ze, V.prototype.h = function() {
+B.prototype.brand = ze, B.prototype.h = function() {
 	return !0;
-}, V.prototype.S = function(e) {
+}, B.prototype.S = function(e) {
 	var t = this, n = this.t;
-	n !== e && e.e === void 0 && (e.x = n, this.t = e, n === void 0 ? Ve(function() {
+	n !== e && e.e === void 0 && (e.x = n, this.t = e, n === void 0 ? He(function() {
 		var e;
 		(e = t.W) == null || e.call(t);
 	}) : n.e = e);
-}, V.prototype.U = function(e) {
+}, B.prototype.U = function(e) {
 	var t = this;
 	if (this.t !== void 0) {
 		var n = e.e, r = e.x;
-		n !== void 0 && (n.x = r, e.e = void 0), r !== void 0 && (r.e = n, e.x = void 0), e === this.t && (this.t = r, r === void 0 && Ve(function() {
+		n !== void 0 && (n.x = r, e.e = void 0), r !== void 0 && (r.e = n, e.x = void 0), e === this.t && (this.t = r, r === void 0 && He(function() {
 			var e;
 			(e = t.Z) == null || e.call(t);
 		}));
 	}
-}, V.prototype.subscribe = function(e) {
+}, B.prototype.subscribe = function(e) {
 	var t = this;
-	return it(function() {
-		var n = t.value, r = z;
-		z = void 0;
+	return ot(function() {
+		var n = t.value, r = R;
+		R = void 0;
 		try {
 			e(n);
 		} finally {
-			z = r;
+			R = r;
 		}
 	}, { name: "sub" });
-}, V.prototype.valueOf = function() {
+}, B.prototype.valueOf = function() {
 	return this.value;
-}, V.prototype.toString = function() {
+}, B.prototype.toString = function() {
 	return this.value + "";
-}, V.prototype.toJSON = function() {
+}, B.prototype.toJSON = function() {
 	return this.value;
-}, V.prototype.peek = function() {
-	var e = z;
-	z = void 0;
+}, B.prototype.peek = function() {
+	var e = R;
+	R = void 0;
 	try {
 		return this.value;
 	} finally {
-		z = e;
+		R = e;
 	}
-}, Object.defineProperty(V.prototype, "value", {
+}, Object.defineProperty(B.prototype, "value", {
 	get: function() {
-		var e = Ye(this);
+		var e = Xe(this);
 		return e !== void 0 && (e.i = this.i), this.v;
 	},
 	set: function(e) {
 		if (e !== this.v) {
-			if (We > 100) throw Error("Cycle detected");
+			if (Ge > 100) throw Error("Cycle detected");
 			(function(e) {
-				B !== 0 && We === 0 && e.l !== Ke && (e.l = Ke, qe = {
+				z !== 0 && Ge === 0 && e.l !== qe && (e.l = qe, Je = {
 					S: e,
 					v: e.v,
 					i: e.i,
-					o: qe
+					o: Je
 				});
-			})(this), this.v = e, this.i++, Je++, B++;
+			})(this), this.v = e, this.i++, Ye++, z++;
 			try {
 				for (var t = this.t; t !== void 0; t = t.x) t.t.N();
 			} finally {
-				R();
+				Be();
 			}
 		}
 	}
 });
-function H(e, t) {
-	return new V(e, t);
+function V(e, t) {
+	return new B(e, t);
 }
-function Xe(e) {
+function Ze(e) {
 	for (var t = e.s; t !== void 0; t = t.n) if (t.S.i !== t.i || !t.S.h() || t.S.i !== t.i) return !0;
 	return !1;
 }
-function Ze(e) {
+function Qe(e) {
 	for (var t = e.s; t !== void 0; t = t.n) {
 		var n = t.S.n;
 		if (n !== void 0 && (t.r = n), t.S.n = t, t.i = -1, t.n === void 0) {
@@ -553,81 +553,81 @@ function Ze(e) {
 		}
 	}
 }
-function Qe(e) {
+function $e(e) {
 	for (var t = e.s, n = void 0; t !== void 0;) {
 		var r = t.p;
 		t.i === -1 ? (t.S.U(t), r !== void 0 && (r.n = t.n), t.n !== void 0 && (t.n.p = r)) : n = t, t.S.n = t.r, t.r !== void 0 && (t.r = void 0), t = r;
 	}
 	e.s = n;
 }
-function $e(e, t) {
-	V.call(this, void 0), this.x = e, this.s = void 0, this.g = Je - 1, this.f = 4, this.W = t?.watched, this.Z = t?.unwatched, this.name = t?.name;
+function et(e, t) {
+	B.call(this, void 0), this.x = e, this.s = void 0, this.g = Ye - 1, this.f = 4, this.W = t?.watched, this.Z = t?.unwatched, this.name = t?.name;
 }
-$e.prototype = new V(), $e.prototype.h = function() {
+et.prototype = new B(), et.prototype.h = function() {
 	if (this.f &= -3, 1 & this.f) return !1;
-	if ((36 & this.f) == 32 || (this.f &= -5, this.g === Je)) return !0;
-	if (this.g = Je, this.f |= 1, this.i > 0 && !Xe(this)) return this.f &= -2, !0;
-	var e = z;
+	if ((36 & this.f) == 32 || (this.f &= -5, this.g === Ye)) return !0;
+	if (this.g = Ye, this.f |= 1, this.i > 0 && !Ze(this)) return this.f &= -2, !0;
+	var e = R;
 	try {
-		Ze(this), z = this;
+		Qe(this), R = this;
 		var t = this.x();
 		(16 & this.f || this.v !== t || this.i === 0) && (this.v = t, this.f &= -17, this.i++);
 	} catch (e) {
 		this.v = e, this.f |= 16, this.i++;
 	}
-	return z = e, Qe(this), this.f &= -2, !0;
-}, $e.prototype.S = function(e) {
+	return R = e, $e(this), this.f &= -2, !0;
+}, et.prototype.S = function(e) {
 	if (this.t === void 0) {
 		this.f |= 36;
 		for (var t = this.s; t !== void 0; t = t.n) t.S.S(t);
 	}
-	V.prototype.S.call(this, e);
-}, $e.prototype.U = function(e) {
-	if (this.t !== void 0 && (V.prototype.U.call(this, e), this.t === void 0)) {
+	B.prototype.S.call(this, e);
+}, et.prototype.U = function(e) {
+	if (this.t !== void 0 && (B.prototype.U.call(this, e), this.t === void 0)) {
 		this.f &= -33;
 		for (var t = this.s; t !== void 0; t = t.n) t.S.U(t);
 	}
-}, $e.prototype.N = function() {
+}, et.prototype.N = function() {
 	if (!(2 & this.f)) {
 		this.f |= 6;
 		for (var e = this.t; e !== void 0; e = e.x) e.t.N();
 	}
-}, Object.defineProperty($e.prototype, "value", { get: function() {
+}, Object.defineProperty(et.prototype, "value", { get: function() {
 	if (1 & this.f) throw Error("Cycle detected");
-	var e = Ye(this);
+	var e = Xe(this);
 	if (this.h(), e !== void 0 && (e.i = this.i), 16 & this.f) throw this.v;
 	return this.v;
 } });
-function U(e, t) {
-	return new $e(e, t);
+function tt(e, t) {
+	return new et(e, t);
 }
-function et(e) {
+function nt(e) {
 	var t = e.m;
 	if (e.m = void 0, typeof t == "function") {
-		B++;
-		var n = z;
-		z = void 0;
+		z++;
+		var n = R;
+		R = void 0;
 		try {
 			t();
 		} catch (t) {
-			throw e.f &= -2, e.f |= 8, tt(e), t;
+			throw e.f &= -2, e.f |= 8, rt(e), t;
 		} finally {
-			z = n, R();
+			R = n, Be();
 		}
 	}
 }
-function tt(e) {
+function rt(e) {
 	for (var t = e.s; t !== void 0; t = t.n) t.S.U(t);
-	e.x = void 0, e.s = void 0, et(e);
+	e.x = void 0, e.s = void 0, nt(e);
 }
-function nt(e) {
-	if (z !== this) throw Error("Out-of-order effect");
-	Qe(this), z = e, this.f &= -2, 8 & this.f && tt(this), R();
+function it(e) {
+	if (R !== this) throw Error("Out-of-order effect");
+	$e(this), R = e, this.f &= -2, 8 & this.f && rt(this), Be();
 }
-function rt(e, t) {
-	this.x = e, this.m = void 0, this.s = void 0, this.u = void 0, this.f = 32, this.name = t?.name, He && He.push(this);
+function at(e, t) {
+	this.x = e, this.m = void 0, this.s = void 0, this.u = void 0, this.f = 32, this.name = t?.name, Ue && Ue.push(this);
 }
-rt.prototype.c = function() {
+at.prototype.c = function() {
 	var e = this.S();
 	try {
 		if (8 & this.f || this.x === void 0) return;
@@ -636,20 +636,20 @@ rt.prototype.c = function() {
 	} finally {
 		e();
 	}
-}, rt.prototype.S = function() {
+}, at.prototype.S = function() {
 	if (1 & this.f) throw Error("Cycle detected");
-	this.f |= 1, this.f &= -9, et(this), Ze(this), B++;
-	var e = z;
-	return z = this, nt.bind(this, e);
-}, rt.prototype.N = function() {
-	2 & this.f || (this.f |= 2, this.u = Ue, Ue = this);
-}, rt.prototype.d = function() {
-	this.f |= 8, 1 & this.f || tt(this);
-}, rt.prototype.dispose = function() {
+	this.f |= 1, this.f &= -9, nt(this), Qe(this), z++;
+	var e = R;
+	return R = this, it.bind(this, e);
+}, at.prototype.N = function() {
+	2 & this.f || (this.f |= 2, this.u = We, We = this);
+}, at.prototype.d = function() {
+	this.f |= 8, 1 & this.f || rt(this);
+}, at.prototype.dispose = function() {
 	this.d();
 };
-function it(e, t) {
-	var n = new rt(e, t);
+function ot(e, t) {
+	var n = new at(e, t);
 	try {
 		n.c();
 	} catch (e) {
@@ -660,35 +660,35 @@ function it(e, t) {
 }
 //#endregion
 //#region node_modules/@preact/signals/dist/signals.module.js
-var at, ot, st = typeof window < "u" && !!window.__PREACT_SIGNALS_DEVTOOLS__, ct = [];
-it(function() {
-	at = this.N;
+var st, ct, lt = typeof window < "u" && !!window.__PREACT_SIGNALS_DEVTOOLS__, ut = [];
+ot(function() {
+	st = this.N;
 })();
-function lt(e, n) {
+function dt(e, n) {
 	t[e] = n.bind(null, t[e] || function() {});
 }
-function ut(e) {
-	if (ot) {
-		var t = ot;
-		ot = void 0, t();
+function ft(e) {
+	if (ct) {
+		var t = ct;
+		ct = void 0, t();
 	}
-	ot = e && e.S();
+	ct = e && e.S();
 }
-function dt(e) {
-	var t = this, n = e.data, i = pt(n);
+function pt(e) {
+	var t = this, n = e.data, i = ht(n);
 	i.value = n;
 	var a = I(function() {
 		for (var e = t, n = t.__v; n = n.__;) if (n.__c) {
 			n.__c.__$f |= 4;
 			break;
 		}
-		var a = U(function() {
+		var a = tt(function() {
 			var e = i.value.value;
 			return e === 0 ? 0 : !0 === e ? "" : e || "";
-		}), o = U(function() {
+		}), o = tt(function() {
 			return !Array.isArray(a.value) && !r(a.value);
-		}), s = it(function() {
-			if (this.N = gt, o.value) {
+		}), s = ot(function() {
+			if (this.N = vt, o.value) {
 				var t = a.value;
 				e.__v && e.__v.__e && e.__v.__e.nodeType === 3 && (e.__v.__e.data = t);
 			}
@@ -699,14 +699,14 @@ function dt(e) {
 	}, []), o = a[0], s = a[1];
 	return o.value ? s.peek() : s.value;
 }
-dt.displayName = "ReactiveTextNode", Object.defineProperties(V.prototype, {
+pt.displayName = "ReactiveTextNode", Object.defineProperties(B.prototype, {
 	constructor: {
 		configurable: !0,
 		value: void 0
 	},
 	type: {
 		configurable: !0,
-		value: dt
+		value: pt
 	},
 	props: {
 		configurable: !0,
@@ -721,33 +721,33 @@ dt.displayName = "ReactiveTextNode", Object.defineProperties(V.prototype, {
 		configurable: !0,
 		value: 1
 	}
-}), lt("__b", function(e, t) {
+}), dt("__b", function(e, t) {
 	if (typeof t.type == "string") {
 		var n, r = t.props;
 		for (var i in r) if (i !== "children") {
 			var a = r[i];
-			a instanceof V && (n || (t.__np = n = {}), n[i] = a, r[i] = a.peek());
+			a instanceof B && (n || (t.__np = n = {}), n[i] = a, r[i] = a.peek());
 		}
 	}
 	e(t);
-}), lt("__r", function(e, t) {
+}), dt("__r", function(e, t) {
 	if (e(t), t.type !== b) {
-		ut();
+		ft();
 		var n, r = t.__c;
 		r && (r.__$f &= -2, (n = r.__$u) === void 0 && (r.__$u = n = function(e, t) {
 			var n;
-			return it(function() {
+			return ot(function() {
 				n = this;
 			}, { name: t }), n.c = e, n;
 		}(function() {
 			var e;
-			st && ((e = n.y) == null || e.call(n)), r.__$f |= 1, r.setState({});
-		}, typeof t.type == "function" ? t.type.displayName || t.type.name : ""))), ut(n);
+			lt && ((e = n.y) == null || e.call(n)), r.__$f |= 1, r.setState({});
+		}, typeof t.type == "function" ? t.type.displayName || t.type.name : ""))), ft(n);
 	}
-}), lt("__e", function(e, t, n, r) {
-	ut(), e(t, n, r);
-}), lt("diffed", function(e, t) {
-	ut();
+}), dt("__e", function(e, t, n, r) {
+	ft(), e(t, n, r);
+}), dt("diffed", function(e, t) {
+	ft();
 	var n;
 	if (typeof t.type == "string" && (n = t.__e)) {
 		var r = t.__np, i = t.props;
@@ -760,27 +760,27 @@ dt.displayName = "ReactiveTextNode", Object.defineProperties(V.prototype, {
 			else a = {}, n.U = a;
 			for (var c in r) {
 				var l = a[c], u = r[c];
-				l === void 0 ? (l = ft(n, c, u), a[c] = l) : l.o(u, i);
+				l === void 0 ? (l = mt(n, c, u), a[c] = l) : l.o(u, i);
 			}
 			for (var d in r) i[d] = r[d];
 		}
 	}
 	e(t);
 });
-function ft(e, t, n, r) {
-	var i = t in e && e.ownerSVGElement === void 0, a = H(n), o = n.peek();
+function mt(e, t, n, r) {
+	var i = t in e && e.ownerSVGElement === void 0, a = V(n), o = n.peek();
 	return {
 		o: function(e, t) {
 			a.value = e, o = e.peek();
 		},
-		d: it(function() {
-			this.N = gt;
+		d: ot(function() {
+			this.N = vt;
 			var n = a.value.value;
 			o === n ? o = void 0 : (o = void 0, i ? e[t] = n : n != null && (!1 !== n || t[4] === "-") ? e.setAttribute(t, n) : e.removeAttribute(t));
 		})
 	};
 }
-lt("unmount", function(e, t) {
+dt("unmount", function(e, t) {
 	if (typeof t.type == "string") {
 		var n = t.__e;
 		if (n) {
@@ -799,7 +799,7 @@ lt("unmount", function(e, t) {
 		}
 	}
 	e(t);
-}), lt("__h", function(e, t, n, r) {
+}), dt("__h", function(e, t, n, r) {
 	(r < 3 || r === 9) && (t.__$f |= 2), e(t, n, r);
 }), x.prototype.shouldComponentUpdate = function(e, t) {
 	if (this.__R) return !0;
@@ -813,27 +813,27 @@ lt("unmount", function(e, t) {
 	for (var s in this.props) if (!(s in e)) return !0;
 	return !1;
 };
-function pt(e, t) {
+function ht(e, t) {
 	return I(function() {
-		return H(e, t);
+		return V(e, t);
 	}, []);
 }
-var mt = function(e) {
+var gt = function(e) {
 	queueMicrotask(function() {
 		queueMicrotask(e);
 	});
 };
-function ht() {
-	Be(function() {
-		for (var e; e = ct.shift();) at.call(e);
+function _t() {
+	Ve(function() {
+		for (var e; e = ut.shift();) st.call(e);
 	});
 }
-function gt() {
-	ct.push(this) === 1 && (t.requestAnimationFrame || mt)(ht);
+function vt() {
+	ut.push(this) === 1 && (t.requestAnimationFrame || gt)(_t);
 }
 //#endregion
 //#region src/Frontend/shared/sendForm.ts
-function _t(e, t, n, r = {}) {
+function yt(e, t, n, r = {}) {
 	let i = new XMLHttpRequest(), a = new Promise((e, t) => {
 		let r = (e = "") => t({
 			status: i.status,
@@ -856,40 +856,40 @@ function _t(e, t, n, r = {}) {
 }
 //#endregion
 //#region src/Frontend/AppointmentForm/core/api-client.js
-var vt = class extends Error {
+var bt = class extends Error {
 	constructor(e, t, n, r) {
 		super(e), this.name = "ApiError", this.status = t, this.code = n, this.data = r;
 	}
 };
-function yt(e, t, n = {}) {
+function H(e, t, n = {}) {
 	let r = new URL(e + t, window.location.origin);
 	return Object.entries(n).forEach(([e, t]) => {
 		t != null && r.searchParams.set(e, String(t));
 	}), r.toString();
 }
-async function bt(e, t, n = {}) {
+async function xt(e, t, n = {}) {
 	let { maxRetries: r = 2, retryDelay: i = 1e3 } = n, a;
 	for (let n = 0; n <= r; n++) try {
 		let n = await fetch(e, t);
 		if (!n.ok) {
 			let e = await n.json().catch(() => ({}));
-			throw new vt(e.message || `HTTP ${n.status}`, n.status, e.code, e.data);
+			throw new bt(e.message || `HTTP ${n.status}`, n.status, e.code, e.data);
 		}
 		return await n.json();
 	} catch (e) {
-		if (a = e, e instanceof vt) throw e;
+		if (a = e, e instanceof bt) throw e;
 		n < r && await new Promise((e) => setTimeout(e, i * (n + 1)));
 	}
 	throw a;
 }
-function xt(e) {
+function St(e) {
 	return {
 		get(t, n = {}, r = {}) {
-			return bt(yt(e, t, n), { method: "GET" }, r);
+			return xt(H(e, t, n), { method: "GET" }, r);
 		},
 		post(t, n = {}, r = {}) {
 			let { headers: i = {}, ...a } = r;
-			return bt(yt(e, t), {
+			return xt(H(e, t), {
 				method: "POST",
 				headers: {
 					"Content-Type": "application/json",
@@ -899,16 +899,16 @@ function xt(e) {
 			}, a);
 		},
 		delete(t) {
-			return bt(yt(e, t), { method: "DELETE" }, { maxRetries: 0 });
+			return xt(H(e, t), { method: "DELETE" }, { maxRetries: 0 });
 		},
 		upload(t, n, r) {
-			return _t(yt(e, t), n, r);
+			return yt(H(e, t), n, r);
 		}
 	};
 }
 //#endregion
 //#region src/Frontend/AppointmentForm/core/state-machine.js
-function St() {
+function Ct() {
 	return {
 		currentStep: 0,
 		cart: [],
@@ -928,8 +928,8 @@ function St() {
 		bookingResult: null
 	};
 }
-function Ct(e) {
-	let t = St(), n = /* @__PURE__ */ new Set();
+function wt(e) {
+	let t = Ct(), n = /* @__PURE__ */ new Set();
 	function r() {
 		n.forEach((e) => e(t));
 	}
@@ -1028,21 +1028,21 @@ function Ct(e) {
 			}, r();
 		},
 		reset() {
-			t = St(), r();
+			t = Ct(), r();
 		}
 	};
 }
 //#endregion
 //#region src/Frontend/AppointmentForm/core/own-terms.js
-function wt(e, t) {
+function Tt(e, t) {
 	return e?.employee_overrides?.find((e) => e.employee_id === t);
 }
-function Tt(e, t) {
-	return wt(e, t)?.price ?? e?.price;
-}
 function Et(e, t) {
+	return Tt(e, t)?.price ?? e?.price;
+}
+function Dt(e, t) {
 	let n = (n, r) => {
-		let i = t.filter((t) => e.employees?.includes(t.id)), a = i.length > 0 ? i.map((t) => Number(wt(e, t.id)?.[n] ?? r)) : [Number(r)], [o, s] = [Math.min(...a), Math.max(...a)];
+		let i = t.filter((t) => e.employees?.includes(t.id)), a = i.length > 0 ? i.map((t) => Number(Tt(e, t.id)?.[n] ?? r)) : [Number(r)], [o, s] = [Math.min(...a), Math.max(...a)];
 		return o === s ? [o] : [o, s];
 	};
 	return {
@@ -1052,19 +1052,19 @@ function Et(e, t) {
 }
 //#endregion
 //#region src/Frontend/AppointmentForm/core/cart.js
-function Dt(e) {
+function Ot(e) {
 	return e.filter((e) => e.serviceId);
 }
-function Ot(e) {
+function kt(e) {
 	return !!(e?.serviceId && e.date && e.time);
 }
-function kt(e, t = null) {
+function At(e, t = null) {
 	if (e?.capacity_mode !== "group") return {
 		min: 1,
 		max: 1
 	};
 	let n = (t || !e.employees?.length ? [t] : e.employees).map((t) => {
-		let n = wt(e, t);
+		let n = Tt(e, t);
 		return [n?.min_capacity ?? e.min_capacity ?? 1, n?.max_capacity ?? e.max_capacity ?? 1];
 	});
 	return {
@@ -1072,40 +1072,40 @@ function kt(e, t = null) {
 		max: Math.max(...n.map(([, e]) => e))
 	};
 }
-function At(e, t, n = 1) {
-	let { min: r, max: i } = kt(e, t);
+function jt(e, t, n = 1) {
+	let { min: r, max: i } = At(e, t);
 	return Math.min(Math.max(n, r), i);
 }
-function jt(e, t = null) {
+function Mt(e, t = null) {
 	return {
 		serviceId: e.id,
-		price: Tt(e, t),
+		price: Et(e, t),
 		perPerson: e.multiply_price !== !1,
-		capacity: kt(e, t).min
+		capacity: At(e, t).min
 	};
 }
-function Mt(e, t) {
+function Nt(e, t) {
 	return k(O("%1$s: %2$s", "minpin"), e?.quantity_label || O("People", "minpin"), t);
 }
-var Nt = 6e4, Pt = (e) => new Date(e).getTime();
+var Pt = 6e4, U = (e) => new Date(e).getTime();
 function Ft(e, t, n, r, i = 1) {
-	let a = (e) => [(e?.buffer_before_minutes || 0) * Nt, (e?.buffer_after_minutes || 0) * Nt], o = kt(t, e.employeeId);
+	let a = (e) => [(e?.buffer_before_minutes || 0) * Pt, (e?.buffer_after_minutes || 0) * Pt], o = At(t, e.employeeId);
 	if (i < o.min || i > o.max) return !1;
 	let [s, c] = a(t), l = 0;
 	for (let i of n) {
 		if ((i.employeeId || i.slotEmployeeId) !== e.employeeId) continue;
 		let [n, o] = a(r.find((e) => e.id === i.serviceId));
-		if (Pt(e.startGmt) - s < Pt(i.endGmt) + o && Pt(i.startGmt) - n < Pt(e.endGmt) + c) {
-			if (!(t?.capacity_mode === "group" && i.serviceId === t.id && i.slotLocationId === e.locationId && Pt(i.startGmt) === Pt(e.startGmt) && Pt(i.endGmt) === Pt(e.endGmt))) return !1;
+		if (U(e.startGmt) - s < U(i.endGmt) + o && U(i.startGmt) - n < U(e.endGmt) + c) {
+			if (!(t?.capacity_mode === "group" && i.serviceId === t.id && i.slotLocationId === e.locationId && U(i.startGmt) === U(e.startGmt) && U(i.endGmt) === U(e.endGmt))) return !1;
 			l += i.capacity || 1;
 		}
 	}
 	return l + i <= (e.seatsAvailable ?? 1);
 }
 function It(e) {
-	let t = e.filter(Ot).sort((e, t) => Pt(e.startGmt) - Pt(t.startGmt));
+	let t = e.filter(kt).sort((e, t) => U(e.startGmt) - U(t.startGmt));
 	for (let e = 1; e < t.length; e += 1) {
-		let n = t.slice(0, e).find((n) => Pt(t[e].startGmt) < Pt(n.endGmt));
+		let n = t.slice(0, e).find((n) => U(t[e].startGmt) < U(n.endGmt));
 		if (n) return [n, t[e]];
 	}
 	return null;
@@ -1165,11 +1165,11 @@ function Gt(e, t) {
 //#endregion
 //#region src/Frontend/AppointmentForm/hooks/useBookingState.js
 function Kt(e) {
-	let t = Ct(e), n = H(t.getState());
+	let t = wt(e), n = V(t.getState());
 	t.subscribe((e) => {
 		n.value = e;
 	});
-	let r = U(() => n.value.currentStep), i = U(() => n.value.cart), a = U(() => n.value.activeItemIndex), o = U(() => n.value.customer), s = U(() => n.value.coupon), c = U(() => n.value.status), l = U(() => n.value.error), u = U(() => n.value.bookingResult);
+	let r = tt(() => n.value.currentStep), i = tt(() => n.value.cart), a = tt(() => n.value.activeItemIndex), o = tt(() => n.value.customer), s = tt(() => n.value.coupon), c = tt(() => n.value.status), l = tt(() => n.value.error), u = tt(() => n.value.bookingResult);
 	return {
 		state: n,
 		currentStep: r,
@@ -1179,7 +1179,7 @@ function Kt(e) {
 		coupon: s,
 		status: c,
 		error: l,
-		totalPrice: U(() => Ht(Dt(i.value), s.value)),
+		totalPrice: tt(() => Ht(Ot(i.value), s.value)),
 		bookingResult: u,
 		actions: {
 			nextStep: () => t.nextStep(),
@@ -1304,10 +1304,10 @@ function $t(e, t = {}, n = {}) {
 //#endregion
 //#region src/Frontend/AppointmentForm/hooks/useFormLayout.js
 function en(e) {
-	let { layout: t, prefills: n, labels: r, hidesCategory: i, view: a } = Qt(e.getAttribute("data-config") || "{}"), o = H(t), s = H(n), c = H({
+	let { layout: t, prefills: n, labels: r, hidesCategory: i, view: a } = Qt(e.getAttribute("data-config") || "{}"), o = V(t), s = V(n), c = V({
 		employees: [],
 		locations: []
-	}), l = H({});
+	}), l = V({});
 	return {
 		labels: r,
 		hidesCategory: i,
@@ -1316,7 +1316,7 @@ function en(e) {
 		prefills: s,
 		catalogData: c,
 		selectionState: l,
-		effectiveLayout: U(() => $t(o.value, c.value, l.value))
+		effectiveLayout: tt(() => $t(o.value, c.value, l.value))
 	};
 }
 function tn() {
@@ -1344,7 +1344,7 @@ function nn(e) {
 //#endregion
 //#region src/Frontend/AppointmentForm/hooks/useServices.js
 function rn(e) {
-	let t = H([]), n = H([]), r = H([]), i = H({}), a = H(!1), o = H(null);
+	let t = V([]), n = V([]), r = V([]), i = V({}), a = V(!1), o = V(null);
 	async function s() {
 		a.value = !0, o.value = null;
 		let s = {
@@ -1434,7 +1434,7 @@ function un(e) {
 	};
 }
 function dn(e) {
-	let t = H([]), n = H("UTC"), r = H(!1), i = H(null), a = /* @__PURE__ */ new Map(), o = null, s = 0, c = 0, l = /* @__PURE__ */ new Set(), u = /* @__PURE__ */ new Map();
+	let t = V([]), n = V("UTC"), r = V(!1), i = V(null), a = /* @__PURE__ */ new Map(), o = null, s = 0, c = 0, l = /* @__PURE__ */ new Set(), u = /* @__PURE__ */ new Map();
 	function d(e, n, r) {
 		t.value = [...t.value.filter((t) => t.date < e || t.date >= n), ...r];
 	}
@@ -1500,7 +1500,7 @@ function dn(e) {
 		return Array.from(n).sort();
 	}
 	function g(e, n = () => !0) {
-		let r = t.value.filter((t) => t.date === e && n(t)).sort((e, t) => e.time.localeCompare(t.time)), i = /* @__PURE__ */ new Set(), a = [];
+		let r = t.value.filter((t) => t.date === e && n(t)).sort((e, t) => e.time.localeCompare(t.time) || (Number(e.price) || 0) - (Number(t.price) || 0)), i = /* @__PURE__ */ new Set(), a = [];
 		for (let e of r) i.has(e.time) || (i.add(e.time), a.push(e));
 		return a;
 	}
@@ -1524,7 +1524,7 @@ function dn(e) {
 //#region src/Frontend/AppointmentForm/hooks/useCoupon.js
 var fn = 400;
 function pn(e) {
-	return Dt(e).map((e) => ({
+	return Ot(e).map((e) => ({
 		serviceId: e.serviceId,
 		date: e.date || null
 	}));
@@ -2580,35 +2580,37 @@ function Yr({ apiClient: e, uid: t, due: n, settings: r, gateway: i, customer: a
 }
 //#endregion
 //#region src/Frontend/AppointmentForm/components/OfflinePayment.jsx
-function Xr({ apiClient: e, uid: t, due: n, settings: r, gateway: i, inFull: a = !1, onDone: o, onPhase: s }) {
-	let [c, l] = M(!1), [u, d] = M(null), f = F(!0);
+function Xr({ apiClient: e, uid: t, due: n, settings: r, gateway: i, inFull: a = !1, isOnlyWay: o = !1, onDone: s, onPhase: c }) {
+	let [l, u] = M(!1), [d, f] = M(null), p = F(!0);
 	P(() => () => {
-		f.current = !1;
+		p.current = !1;
 	}, []), P(() => {
-		s?.(c ? "paying" : "ready");
-	}, [c]);
-	async function p() {
-		if (!c) {
-			l(!0), d(null);
+		c?.(l ? "paying" : "ready");
+	}, [l]), P(() => {
+		o && m();
+	}, []);
+	async function m() {
+		if (!l) {
+			u(!0), f(null);
 			try {
-				let r = wr(e), { token: s } = await r.fetchPaymentToken(t, i.id, a), { gateway_payload: c } = await r.createPaymentIntent(s, i.id);
-				f.current && o("on-hold", {
+				let r = wr(e), { token: o } = await r.fetchPaymentToken(t, i.id, a), { gateway_payload: c } = await r.createPaymentIntent(o, i.id);
+				p.current && s("on-hold", {
 					instructions: c?.instructions || "",
 					amount: n?.amount_due
 				});
 			} catch (n) {
 				let r = await e.get(`/bookings/public/${t}`).catch(() => null);
-				if (!f.current) return;
+				if (!p.current) return;
 				if (r?.status === "on-hold") {
-					o("on-hold", { instructions: "" });
+					s("on-hold", { instructions: "" });
 					return;
 				}
-				d(nn(n)), l(!1);
+				f(nn(n)), u(!1);
 			}
 		}
 	}
 	return /* @__PURE__ */ W("div", {
-		"aria-busy": c,
+		"aria-busy": l,
 		children: [
 			i.description && /* @__PURE__ */ W("p", {
 				class: G.payText,
@@ -2618,16 +2620,16 @@ function Xr({ apiClient: e, uid: t, due: n, settings: r, gateway: i, inFull: a =
 				class: G.payText,
 				children: k(O("To pay: %s. Nothing is charged now.", "minpin"), Gt(n?.amount_due, r))
 			}),
-			u && /* @__PURE__ */ W("div", {
+			d && /* @__PURE__ */ W("div", {
 				class: G.error,
 				role: "alert",
-				children: u
+				children: d
 			}),
 			/* @__PURE__ */ W(q, {
 				type: "button",
-				onClick: p,
-				disabled: c,
-				children: O(c ? "Processing…" : "Finish booking", "minpin")
+				onClick: m,
+				disabled: l,
+				children: O(l ? "Processing…" : "Finish booking", "minpin")
 			})
 		]
 	});
@@ -2866,6 +2868,7 @@ function li({ settings: e, due: t, events: n, ...r }) {
 					due: x(t.id),
 					inFull: d,
 					gateway: t,
+					isOnlyWay: i.length === 1 && p,
 					onPhase: (e) => g(t, e)
 				})
 			}, t.id);
@@ -3094,7 +3097,7 @@ var J = {
 function xi(e, t) {
 	return e.serviceId ? !e.date || !e.time ? O("Choose a time", "minpin") : k(O("%1$s at %2$s", "minpin"), bi.format(/* @__PURE__ */ new Date(`${e.date}T00:00:00Z`)), Er(e.time, e.endTime, t)) : O("Choose a service", "minpin");
 }
-function Si({ item: e, serviceName: t, deposit: n, people: r, who: i, settings: a, onEdit: o, onRemove: s }) {
+function Si({ item: e, serviceName: t, deposit: n, people: r, who: i, where: a, settings: o, onEdit: s, onRemove: c }) {
 	return /* @__PURE__ */ W("li", {
 		class: J.item,
 		children: [
@@ -3107,11 +3110,15 @@ function Si({ item: e, serviceName: t, deposit: n, people: r, who: i, settings: 
 					}),
 					/* @__PURE__ */ W("div", {
 						class: J.itemMeta,
-						children: xi(e, a)
+						children: xi(e, o)
 					}),
 					i && /* @__PURE__ */ W("div", {
 						class: J.itemMeta,
 						children: i
+					}),
+					a && /* @__PURE__ */ W("div", {
+						class: J.itemMeta,
+						children: a
 					}),
 					r && /* @__PURE__ */ W("div", {
 						class: J.itemMeta,
@@ -3119,11 +3126,11 @@ function Si({ item: e, serviceName: t, deposit: n, people: r, who: i, settings: 
 					}),
 					n && /* @__PURE__ */ W("div", {
 						class: J.itemMeta,
-						children: Ut(n, a)
+						children: Ut(n, o)
 					}),
-					o && /* @__PURE__ */ W("button", {
+					s && /* @__PURE__ */ W("button", {
 						class: J.itemEdit,
-						onClick: o,
+						onClick: s,
 						type: "button",
 						"aria-label": k(O("Edit “%s”", "minpin"), t),
 						children: O("Edit", "minpin")
@@ -3132,11 +3139,11 @@ function Si({ item: e, serviceName: t, deposit: n, people: r, who: i, settings: 
 			}),
 			e.serviceId && /* @__PURE__ */ W("div", {
 				class: J.itemPrice,
-				children: Wt(zt(e), a)
+				children: Wt(zt(e), o)
 			}),
-			s && /* @__PURE__ */ W("button", {
+			c && /* @__PURE__ */ W("button", {
 				class: J.itemRemove,
-				onClick: s,
+				onClick: c,
 				type: "button",
 				"aria-label": k(O("Remove “%s”", "minpin"), t),
 				children: /* @__PURE__ */ W(yi, {
@@ -3149,8 +3156,8 @@ function Si({ item: e, serviceName: t, deposit: n, people: r, who: i, settings: 
 }
 //#endregion
 //#region src/Frontend/AppointmentForm/components/cart/CartSummary.jsx
-function Ci({ title: e = O("Booking Summary", "minpin"), cart: t, services: n, employees: r = [], coupon: i, settings: a, onRemoveItem: o, onEditItem: s, onAdd: c }) {
-	let l = (e) => (n || []).find((t) => t.id === e.serviceId), u = ci(a), d = (e) => e.serviceId ? l(e)?.name || k(O("Service #%d", "minpin"), e.serviceId) : O("New service", "minpin"), { discount: f, total: p, payNow: m } = Bt(Dt(t), i, n || []), h = It(t);
+function Ci({ title: e = O("Booking Summary", "minpin"), cart: t, services: n, employees: r = [], locations: i = [], coupon: a, settings: o, onRemoveItem: s, onEditItem: c, onAdd: l }) {
+	let u = (e) => (n || []).find((t) => t.id === e.serviceId), d = ci(o), f = (e) => e.serviceId ? u(e)?.name || k(O("Service #%d", "minpin"), e.serviceId) : O("New service", "minpin"), { discount: p, total: m, payNow: h } = Bt(Ot(t), a, n || []), g = It(t);
 	return /* @__PURE__ */ W("section", {
 		class: J.summary,
 		"aria-label": e,
@@ -3163,38 +3170,39 @@ function Ci({ title: e = O("Booking Summary", "minpin"), cart: t, services: n, e
 				class: J.items,
 				children: t.map((e, n) => /* @__PURE__ */ W(Si, {
 					item: e,
-					serviceName: d(e),
-					people: kt(l(e)).max > 1 || e.capacity > 1 ? Mt(l(e), e.capacity) : null,
+					serviceName: f(e),
+					people: At(u(e)).max > 1 || e.capacity > 1 ? Nt(u(e), e.capacity) : null,
 					who: r.find((t) => t.id === (e.employeeId || e.slotEmployeeId))?.name,
-					onEdit: s && e.serviceId ? () => s(n) : null,
-					deposit: u ? l(e)?.deposit : null,
-					settings: a,
-					onRemove: t.length > 1 ? () => o(n) : null
+					where: i.find((t) => t.id === (e.locationId || e.slotLocationId))?.name,
+					onEdit: c && e.serviceId ? () => c(n) : null,
+					deposit: d ? u(e)?.deposit : null,
+					settings: o,
+					onRemove: t.length > 1 ? () => s(n) : null
 				}, n))
 			}),
-			h && /* @__PURE__ */ W("p", {
+			g && /* @__PURE__ */ W("p", {
 				class: J.note,
-				children: k(O("“%1$s” and “%2$s” are at the same time with different employees.", "minpin"), d(h[0]), d(h[1]))
+				children: k(O("“%1$s” and “%2$s” are at the same time with different employees.", "minpin"), f(g[0]), f(g[1]))
 			}),
-			i && /* @__PURE__ */ W("div", {
+			a && /* @__PURE__ */ W("div", {
 				class: J.discount,
-				children: [/* @__PURE__ */ W("span", { children: [k(O("Coupon %s", "minpin"), i.code), i.type === "percentage" ? ` (${i.amount}%)` : ""] }), /* @__PURE__ */ W("span", { children: ["−", Gt(f, a)] })]
+				children: [/* @__PURE__ */ W("span", { children: [k(O("Coupon %s", "minpin"), a.code), a.type === "percentage" ? ` (${a.amount}%)` : ""] }), /* @__PURE__ */ W("span", { children: ["−", Gt(p, o)] })]
 			}),
 			/* @__PURE__ */ W("div", {
 				class: J.totalRow,
 				"aria-live": "polite",
-				children: [/* @__PURE__ */ W("span", { children: O("Total", "minpin") }), /* @__PURE__ */ W("span", { children: Wt(p, a) })]
+				children: [/* @__PURE__ */ W("span", { children: O("Total", "minpin") }), /* @__PURE__ */ W("span", { children: Wt(m, o) })]
 			}),
-			u && /* @__PURE__ */ W(kr, {
-				now: m,
-				total: p,
-				settings: a
+			d && /* @__PURE__ */ W(kr, {
+				now: h,
+				total: m,
+				settings: o
 			}),
-			c && t.every(Ot) && (t.length < 10 ? /* @__PURE__ */ W(q, {
+			l && t.every(kt) && (t.length < 10 ? /* @__PURE__ */ W(q, {
 				variant: "secondary",
 				type: "button",
 				className: J.add,
-				onClick: c,
+				onClick: l,
 				children: O("Add another service", "minpin")
 			}) : /* @__PURE__ */ W("p", {
 				class: J.note,
@@ -3314,15 +3322,15 @@ function Ai({ visits: e, uid: t }) {
 		]
 	});
 }
-function ji({ booking: e, visits: t, email: n, settings: r, onAgain: i }) {
-	let a = F(null);
+function ji({ booking: e, visits: t, email: n, asksAccount: r = !1, settings: i, onAgain: a }) {
+	let o = F(null);
 	P(() => {
-		a.current?.focus();
+		o.current?.focus();
 	}, []);
-	let o = e?.status === "pending" || e?.status === "on-hold", s = e?.totals?.total;
+	let s = e?.status === "pending" || e?.status === "on-hold", c = e?.totals?.total, l = e?.sends_email !== !1, u = s ? O(l ? "Your booking is awaiting confirmation. We’ll email you once it’s approved." : "Your booking is awaiting confirmation.", "minpin") : l && k(O("A confirmation has been sent to %s", "minpin"), n || O("your email", "minpin"));
 	return /* @__PURE__ */ W(b, { children: [
 		/* @__PURE__ */ W("div", {
-			ref: a,
+			ref: o,
 			tabIndex: -1,
 			class: G.success,
 			children: [
@@ -3335,11 +3343,15 @@ function ji({ booking: e, visits: t, email: n, settings: r, onAgain: i }) {
 				}),
 				/* @__PURE__ */ W("div", {
 					class: G.successTitle,
-					children: O(o ? "Booking Received!" : "Booking Confirmed!", "minpin")
+					children: O(s ? "Booking Received!" : "Booking Confirmed!", "minpin")
 				}),
-				/* @__PURE__ */ W("p", {
+				u && /* @__PURE__ */ W("p", {
 					class: G.successMeta,
-					children: o ? O("Your booking is awaiting confirmation. We’ll email you once it’s approved.", "minpin") : k(O("A confirmation has been sent to %s", "minpin"), n || O("your email", "minpin"))
+					children: u
+				}),
+				r && /* @__PURE__ */ W("p", {
+					class: G.successMeta,
+					children: O("If a new account can be created for this address, we’ll email you a link to choose a password. If you already have one, just sign in.", "minpin")
 				})
 			]
 		}),
@@ -3349,22 +3361,22 @@ function ji({ booking: e, visits: t, email: n, settings: r, onAgain: i }) {
 				class: Y.visit,
 				children: [
 					/* @__PURE__ */ W("strong", { children: e.title }),
-					/* @__PURE__ */ W("span", { children: xi(e, r) }),
+					/* @__PURE__ */ W("span", { children: xi(e, i) }),
 					e.details.map((e) => /* @__PURE__ */ W("span", {
 						class: Y.detail,
 						children: e
 					}, e))
 				]
-			}, t)), s !== void 0 && /* @__PURE__ */ W("li", {
+			}, t)), c !== void 0 && /* @__PURE__ */ W("li", {
 				class: Y.total,
-				children: [/* @__PURE__ */ W("span", { children: O("Total", "minpin") }), /* @__PURE__ */ W("span", { children: Wt(s, r) })]
+				children: [/* @__PURE__ */ W("span", { children: O("Total", "minpin") }), /* @__PURE__ */ W("span", { children: Wt(c, i) })]
 			})]
 		}),
 		e?.paysLater?.instructions && /* @__PURE__ */ W("section", {
 			class: G.payHow,
 			children: [
 				/* @__PURE__ */ W("h3", { children: O("How to pay", "minpin") }),
-				/* @__PURE__ */ W("p", { children: k(O("To pay: %s", "minpin"), Gt(e.paysLater.amount, r)) }),
+				/* @__PURE__ */ W("p", { children: k(O("To pay: %s", "minpin"), Gt(e.paysLater.amount, i)) }),
 				/* @__PURE__ */ W("p", { children: e.paysLater.instructions })
 			]
 		}),
@@ -3376,7 +3388,7 @@ function ji({ booking: e, visits: t, email: n, settings: r, onAgain: i }) {
 			variant: "secondary",
 			type: "button",
 			className: Y.again,
-			onClick: i,
+			onClick: a,
 			children: O("Book again", "minpin")
 		})
 	] });
@@ -3407,7 +3419,8 @@ var Pi = {
 	step: "baf-progress-bar-step",
 	reached: "baf-progress-bar-reached",
 	name: "baf-progress-bar-name",
-	count: "baf-progress-bar-count"
+	count: "baf-progress-bar-count",
+	now: "baf-progress-bar-now"
 };
 //#endregion
 //#region src/Frontend/AppointmentForm/components/ProgressBar.jsx
@@ -3415,28 +3428,36 @@ function Fi({ steps: e, currentStep: t, onStep: n }) {
 	return e.length < 2 ? null : /* @__PURE__ */ W("nav", {
 		class: Pi.progress,
 		"aria-label": O("Form progress", "minpin"),
-		children: [/* @__PURE__ */ W("ol", {
-			class: Pi.steps,
-			children: e.map((e, r) => /* @__PURE__ */ W("li", {
-				class: `${Pi.step} ${r <= t ? Pi.reached : ""}`,
-				"aria-current": r === t ? "step" : void 0,
-				children: r < t && n ? /* @__PURE__ */ W("button", {
-					type: "button",
-					class: Pi.name,
-					onClick: () => n(r),
-					children: [/* @__PURE__ */ W(yi, {
-						name: "check",
-						size: 14
-					}), e.title]
-				}) : /* @__PURE__ */ W("span", {
-					class: Pi.name,
-					children: e.title
-				})
-			}, e.id))
-		}), /* @__PURE__ */ W("span", {
-			class: Pi.count,
-			children: k(O("%1$d of %2$d", "minpin"), t + 1, e.length)
-		})]
+		children: [
+			/* @__PURE__ */ W("span", {
+				class: Pi.now,
+				"data-title": e[t]?.title,
+				"aria-hidden": "true"
+			}),
+			/* @__PURE__ */ W("ol", {
+				class: Pi.steps,
+				children: e.map((e, r) => /* @__PURE__ */ W("li", {
+					class: `${Pi.step} ${r <= t ? Pi.reached : ""}`,
+					"aria-current": r === t ? "step" : void 0,
+					children: r < t && n ? /* @__PURE__ */ W("button", {
+						type: "button",
+						class: Pi.name,
+						onClick: () => n(r),
+						children: [/* @__PURE__ */ W(yi, {
+							name: "check",
+							size: 14
+						}), e.title]
+					}) : /* @__PURE__ */ W("span", {
+						class: Pi.name,
+						children: e.title
+					})
+				}, e.id))
+			}),
+			/* @__PURE__ */ W("span", {
+				class: Pi.count,
+				children: k(O("%1$d of %2$d", "minpin"), t + 1, e.length)
+			})
+		]
 	});
 }
 var X = {
@@ -3445,6 +3466,7 @@ var X = {
 	nav: "baf-wizard-nav",
 	next: "baf-wizard-next",
 	note: "baf-wizard-note",
+	hint: "baf-wizard-hint",
 	noteTitle: "baf-wizard-noteTitle",
 	noteWhen: "baf-wizard-noteWhen",
 	sides: "baf-wizard-sides",
@@ -3463,61 +3485,69 @@ var X = {
 };
 //#endregion
 //#region src/Frontend/AppointmentForm/components/StepNavigation.jsx
-function Ii({ currentStep: e, totalSteps: t, onPrev: n, onNext: r, canProceed: i = !0, isSubmitting: a = !1, note: o, withBack: s = !0 }) {
-	let c = e === t - 1;
+function Ii({ currentStep: e, totalSteps: t, onPrev: n, onNext: r, canProceed: i = !0, missing: a = "", hint: o = "", isSubmitting: s = !1, note: c, withBack: l = !0 }) {
+	let u = e === t - 1;
 	return /* @__PURE__ */ W("div", {
 		class: X.nav,
 		children: [
-			s && e > 0 && /* @__PURE__ */ W(q, {
+			l && e > 0 && /* @__PURE__ */ W(q, {
 				variant: "secondary",
 				type: "button",
 				onClick: n,
-				disabled: a,
+				disabled: s,
 				children: O("Back", "minpin")
 			}),
 			o && /* @__PURE__ */ W("div", {
+				class: `${X.note} ${X.hint}`,
+				role: "alert",
+				children: o
+			}),
+			!o && c && /* @__PURE__ */ W("div", {
 				class: X.note,
 				children: [/* @__PURE__ */ W("span", {
 					class: X.noteTitle,
-					children: o.title
-				}), o.when && /* @__PURE__ */ W("span", {
+					children: c.title
+				}), c.when && /* @__PURE__ */ W("span", {
 					class: X.noteWhen,
-					children: o.when
+					children: c.when
 				})]
 			}),
 			/* @__PURE__ */ W(q, {
 				type: "button",
 				className: X.next,
 				onClick: r,
-				disabled: !i || a,
-				children: O(a ? "Submitting..." : c ? "Book now" : "Next", "minpin")
+				disabled: !i || s,
+				"data-missing": a || void 0,
+				children: O(s ? "Submitting..." : u ? "Book now" : "Next", "minpin")
 			})
 		]
 	});
 }
 //#endregion
 //#region src/Frontend/AppointmentForm/components/WizardShell.jsx
-function Li({ steps: e, currentStep: t, onPrev: n, onNext: r, onStep: i, canProceed: a, isSubmitting: o, contentRef: s, top: c, note: l, aside: u, valueOf: d, layout: f = "steps", children: p }) {
-	let m = /* @__PURE__ */ W("div", {
-		ref: s,
+function Li({ steps: e, currentStep: t, onPrev: n, onNext: r, onStep: i, canProceed: a, missing: o, hint: s, isSubmitting: c, contentRef: l, top: u, note: d, aside: f, valueOf: p, layout: m = "steps", children: h }) {
+	let g = /* @__PURE__ */ W("div", {
+		ref: l,
 		class: X.stepContent,
 		tabIndex: -1,
-		children: p
-	}), h = (i) => /* @__PURE__ */ W(Ii, {
+		children: h
+	}), _ = (i) => /* @__PURE__ */ W(Ii, {
 		currentStep: t,
 		totalSteps: e.length,
 		onPrev: n,
 		onNext: r,
 		canProceed: a,
-		isSubmitting: o,
+		missing: o,
+		hint: s,
+		isSubmitting: c,
 		...i
 	});
-	return f === "accordion" ? /* @__PURE__ */ W("div", {
+	return m === "accordion" ? /* @__PURE__ */ W("div", {
 		class: X.sheet,
-		children: [c, /* @__PURE__ */ W("ol", {
+		children: [u, /* @__PURE__ */ W("ol", {
 			class: X.lines,
 			children: e.map((e, n) => {
-				let r = n < t, a = r ? d?.(e) : null;
+				let r = n < t, a = r ? p?.(e) : null;
 				return /* @__PURE__ */ W("li", {
 					class: `${X.line} ${n === t ? X.lineOpen : ""}`,
 					"aria-current": n === t ? "step" : void 0,
@@ -3545,7 +3575,7 @@ function Li({ steps: e, currentStep: t, onPrev: n, onNext: r, onStep: i, canProc
 							r && /* @__PURE__ */ W("button", {
 								type: "button",
 								class: X.lineEdit,
-								disabled: o,
+								disabled: c,
 								onClick: () => i(n),
 								"aria-label": k(O("Change “%s”", "minpin"), e.title),
 								children: O("Change", "minpin")
@@ -3553,7 +3583,7 @@ function Li({ steps: e, currentStep: t, onPrev: n, onNext: r, onStep: i, canProc
 						]
 					}), n === t && /* @__PURE__ */ W("div", {
 						class: X.lineBody,
-						children: [m, h({ withBack: !1 })]
+						children: [g, _({ withBack: !1 })]
 					})]
 				}, e.id);
 			})
@@ -3561,21 +3591,21 @@ function Li({ steps: e, currentStep: t, onPrev: n, onNext: r, onStep: i, canProc
 	}) : /* @__PURE__ */ W(b, { children: [/* @__PURE__ */ W("div", {
 		class: X.sheet,
 		children: [
-			c,
+			u,
 			/* @__PURE__ */ W(Fi, {
 				steps: e,
 				currentStep: t,
-				onStep: o ? void 0 : i
+				onStep: c ? void 0 : i
 			}),
-			u ? /* @__PURE__ */ W("div", {
+			f ? /* @__PURE__ */ W("div", {
 				class: X.sides,
-				children: [m, /* @__PURE__ */ W("div", {
+				children: [g, /* @__PURE__ */ W("div", {
 					class: X.aside,
-					children: u
+					children: f
 				})]
-			}) : m
+			}) : g
 		]
-	}), h({ note: u ? void 0 : l })] });
+	}), _({ note: f ? void 0 : d })] });
 }
 var Ri = {
 	choices: "baf-choices-choices",
@@ -3705,7 +3735,7 @@ function Ki(e) {
 	return e[0] > 0 ? e.length > 1 ? k(O("%1$d–%2$d min", "minpin"), e[0], e[1]) : k(O("%d min", "minpin"), e[0]) : null;
 }
 function qi({ service: e, employees: t, settings: n, selected: r, onSelect: i }) {
-	let { prices: a, minutes: o } = Et(e, t), s = Wt(a[0], n), c = kt(e);
+	let { prices: a, minutes: o } = Dt(e, t), s = Wt(a[0], n), c = At(e);
 	return /* @__PURE__ */ W("button", {
 		type: "button",
 		class: Vi.service,
@@ -3729,7 +3759,7 @@ function qi({ service: e, employees: t, settings: n, selected: r, onSelect: i })
 						class: Vi.facts,
 						children: [
 							Ki(o) && /* @__PURE__ */ W("span", { children: Ki(o) }),
-							c.max > 1 && /* @__PURE__ */ W("span", { children: Mt(e, c.min === c.max ? c.max : `${c.min}–${c.max}`) }),
+							c.max > 1 && /* @__PURE__ */ W("span", { children: Nt(e, c.min === c.max ? c.max : `${c.min}–${c.max}`) }),
 							e.deposit && ci(n) && /* @__PURE__ */ W("span", { children: Ut(e.deposit, n) })
 						]
 					}),
@@ -3831,8 +3861,8 @@ function Ji({ services: e, employees: t = [], selectedId: n, onSelect: r, settin
 //#endregion
 //#region src/Frontend/AppointmentForm/components/field-groups/EmployeeSelection.jsx
 function Yi(e, t, n) {
-	let r = wt(t, e.id);
-	return r ? [r.duration_minutes && k(O("%d min", "minpin"), r.duration_minutes), r.price && n && Wt(Tt(t, e.id), n)].filter(Boolean).join(", ") : "";
+	let r = Tt(t, e.id);
+	return r ? [r.duration_minutes && k(O("%d min", "minpin"), r.duration_minutes), r.price && n && Wt(Et(t, e.id), n)].filter(Boolean).join(", ") : "";
 }
 function Xi({ employees: e, service: t, settings: n, selectedId: r, onSelect: i, disabled: a, label: o, dropdown: s = !1 }) {
 	let c = e.find((e) => e.id === r)?.bio, l = {
@@ -4826,18 +4856,22 @@ function Fa({ field: e, client: t, answer: n, error: r, onAnswer: i }) {
 }
 //#endregion
 //#region src/Frontend/AppointmentForm/components/field-groups/Coupon.jsx
-function Ia({ coupon: e, checking: t, onApply: n, onRemove: r, disabled: i, settings: a = {} }) {
-	let [o, s] = M(""), [c, l] = M(!1), [u, d] = M(null);
-	async function f() {
-		if (o.trim()) {
-			l(!0), d(null);
-			try {
-				await n(o.trim());
-			} catch (e) {
-				d(nn(e));
-			} finally {
-				l(!1);
-			}
+function Ia({ coupon: e, checking: t, onApply: n, onRemove: r, disabled: i, settings: a = {}, pending: o }) {
+	let [s, c] = M(""), [l, u] = M(!1), [d, f] = M(null), p = F("");
+	P(() => {
+		if (o) return o.current = () => e || i || !s.trim() || s.trim() === p.current ? null : l ? Promise.resolve(!1) : m(), () => {
+			o.current = null;
+		};
+	});
+	async function m() {
+		if (!s.trim()) return !0;
+		u(!0), f(null);
+		try {
+			return await n(s.trim()), !0;
+		} catch (e) {
+			return p.current = s.trim(), f(nn(e)), !1;
+		} finally {
+			u(!1);
 		}
 	}
 	return e ? /* @__PURE__ */ W("div", {
@@ -4872,17 +4906,17 @@ function Ia({ coupon: e, checking: t, onApply: n, onRemove: r, disabled: i, sett
 		}), /* @__PURE__ */ W("div", {
 			class: Z.couponEntry,
 			children: [/* @__PURE__ */ W("div", { children: /* @__PURE__ */ W(xa, {
-				value: o,
-				onInput: (e) => s(e.target.value),
+				value: s,
+				onInput: (e) => c(e.target.value),
 				"aria-label": O("Coupon", "minpin"),
 				placeholder: O("Enter coupon code", "minpin"),
-				error: u
+				error: d
 			}) }), /* @__PURE__ */ W(q, {
 				variant: "secondary",
 				type: "button",
-				onClick: f,
-				disabled: c || !o.trim(),
-				children: O(c ? "Checking..." : "Apply", "minpin")
+				onClick: m,
+				disabled: l || !s.trim(),
+				children: O(l ? "Checking..." : "Apply", "minpin")
 			})]
 		})]
 	});
@@ -4890,8 +4924,8 @@ function Ia({ coupon: e, checking: t, onApply: n, onRemove: r, disabled: i, sett
 //#endregion
 //#region src/Frontend/AppointmentForm/components/field-groups/Payment.jsx
 function La({ gateways: e }) {
-	let t = O("Payment will be collected at the time of your appointment.", "minpin");
-	return e.length > 0 && (t = e.some(({ offline: e }) => e) ? O("You will choose how to pay right after you submit the booking.", "minpin") : O("You will pay online right after you submit the booking.", "minpin")), /* @__PURE__ */ W("div", {
+	let t = O("Payment will be collected at the time of your appointment.", "minpin"), [n, r] = e;
+	return n && !r && n.offline ? n.id !== "pay_on_site" && (t = [n.name, n.description].filter(Boolean).join(". ")) : n && (t = e.some(({ offline: e }) => e) ? O("You will choose how to pay right after you submit the booking.", "minpin") : O("You will pay online right after you submit the booking.", "minpin")), /* @__PURE__ */ W("div", {
 		class: Z.group,
 		children: [/* @__PURE__ */ W("h3", {
 			class: Z.groupTitle,
@@ -4904,31 +4938,32 @@ function La({ gateways: e }) {
 }
 //#endregion
 //#region src/Frontend/AppointmentForm/components/field-groups/Confirmation.jsx
-function Ra({ cart: e, services: t, employees: n, showsCart: r = !0, coupon: i, customer: a, settings: o, onRemoveItem: s, onEditItem: c, onAdd: l, disabled: u }) {
+function Ra({ cart: e, services: t, employees: n, locations: r, showsCart: i = !0, coupon: a, customer: o, settings: s, onRemoveItem: c, onEditItem: l, onAdd: u, disabled: d }) {
 	return /* @__PURE__ */ W("div", {
-		class: `${Z.group} ${u ? Z.groupDisabled : ""}`,
+		class: `${Z.group} ${d ? Z.groupDisabled : ""}`,
 		children: [
 			/* @__PURE__ */ W("h3", {
 				class: Z.groupTitle,
 				children: O("Review & Confirm", "minpin")
 			}),
-			r && /* @__PURE__ */ W(Ci, {
+			i && /* @__PURE__ */ W(Ci, {
 				cart: e,
 				services: t,
 				employees: n,
-				coupon: i,
-				settings: o,
-				onRemoveItem: s,
-				onEditItem: c,
-				onAdd: l
+				locations: r,
+				coupon: a,
+				settings: s,
+				onRemoveItem: c,
+				onEditItem: l,
+				onAdd: u
 			}),
 			/* @__PURE__ */ W("div", {
 				class: Z.customer,
 				children: [
-					/* @__PURE__ */ W("p", { children: /* @__PURE__ */ W("strong", { children: a.name }) }),
-					/* @__PURE__ */ W("p", { children: a.email }),
-					a.phone && /* @__PURE__ */ W("p", { children: a.phone }),
-					a.notes && /* @__PURE__ */ W("p", { children: a.notes })
+					/* @__PURE__ */ W("p", { children: /* @__PURE__ */ W("strong", { children: o.name }) }),
+					/* @__PURE__ */ W("p", { children: o.email }),
+					o.phone && /* @__PURE__ */ W("p", { children: o.phone }),
+					o.notes && /* @__PURE__ */ W("p", { children: o.notes })
 				]
 			})
 		]
@@ -4979,7 +5014,7 @@ function Ga({ children: e, sheet: t = !0 }) {
 }
 function Ka({ container: e, inPopup: t = !1, choice: n = null, preview: r = null }) {
 	let i = I(() => tn(), []), a = I(() => {
-		let e = xt(i.restBase);
+		let e = St(i.restBase);
 		return r ? $n(e) : e;
 	}, [i.restBase]), o = I(() => en(e), [e]), s = I(() => rn(a), [a]), c = I(() => dn(a), [a]), l = I(() => vn(a), [a]), u = I(() => pr({
 		element: e,
@@ -4990,7 +5025,7 @@ function Ka({ container: e, inPopup: t = !1, choice: n = null, preview: r = null
 	}, []);
 	let x = F(null);
 	x.current || (x.current = Kt(o.layout.value.steps?.length || 4), x.current.actions.setCustomer(f));
-	let S = x.current, [C, w] = M(i.settings.terms || null), [T, E] = M(null), ee = F(null), [te, ne] = M(r ? null : i.settings.bot_check || null), re = F(null), [ie, ae] = M(i.settings.form_fields || []), D = pt(i.settings.contact_fields || (i.settings.phone_required === !0 ? gr(hr) : hr)), [oe, se] = M({}), [ce, le] = M(0), ue = F(null), [de, fe] = M(0);
+	let S = x.current, [C, w] = M(i.settings.terms || null), [T, E] = M(null), ee = F(null), [te, ne] = M(r ? null : i.settings.bot_check || null), re = F(null), [ie, ae] = M(i.settings.form_fields || []), D = ht(i.settings.contact_fields || (i.settings.phone_required === !0 ? gr(hr) : hr)), [oe, se] = M({}), [ce, le] = M(0), ue = F(null), [de, fe] = M(0);
 	P(() => {
 		de > 0 && ue.current?.focus();
 	}, [de]), P(() => {
@@ -5003,7 +5038,7 @@ function Ka({ container: e, inPopup: t = !1, choice: n = null, preview: r = null
 	function _e() {
 		let e = o.prefills.value, t = s.services.value.find((t) => t.id === e.service_id);
 		t && S.actions.addCartItem({
-			...jt(t, e.employee_id),
+			...Mt(t, e.employee_id),
 			employeeId: e.employee_id || null,
 			locationId: e.location_id || null
 		}), ge((!t || t.category_id === e.category_id) && e.category_id || null), me.current = !0;
@@ -5025,7 +5060,7 @@ function Ka({ container: e, inPopup: t = !1, choice: n = null, preview: r = null
 	async function be() {
 		if (S.cart.value.length === 0) {
 			let { services: e } = Ee();
-			S.actions.addCartItem(jt(e.find((e) => e.employees?.length > 0) || e[0]));
+			S.actions.addCartItem(Mt(e.find((e) => e.employees?.length > 0) || e[0]));
 		}
 		let { serviceId: e, employeeId: t, locationId: n } = S.cart.value[0];
 		await c.fetchSlots({
@@ -5035,7 +5070,7 @@ function Ka({ container: e, inPopup: t = !1, choice: n = null, preview: r = null
 			...ze
 		});
 		let i = [...c.getDatesWithSlots()].sort(), a = i[Math.min(1, i.length - 1)];
-		a && (nt(a), rt(c.getSlotsForDate(a)[2])), S.actions.setCustomer(Zn(D.value.some(({ name: e }) => e === "last_name"))), r.onSteps?.(p.value.steps.map(({ title: e }) => e)), A(!0);
+		a && (it(a), at(c.getSlotsForDate(a)[2])), S.actions.setCustomer(Zn(D.value.some(({ name: e }) => e === "last_name"))), r.onSteps?.(p.value.steps.map(({ title: e }) => e)), A(!0);
 	}
 	P(() => {
 		if (ye) {
@@ -5068,8 +5103,8 @@ function Ka({ container: e, inPopup: t = !1, choice: n = null, preview: r = null
 	function De(e) {
 		let t = y || h || !["idle", "error"].includes(S.status.value) ? null : qn(e, Ee());
 		if (!t) return !1;
-		Nt();
-		let { cart: n } = S.state.value, r = vt && Ot(n[S.activeIndex.value]) && n.length < 10;
+		Lt();
+		let { cart: n } = S.state.value, r = Ct && kt(n[S.activeIndex.value]) && n.length < 10;
 		(n.length === 0 || r) && S.actions.addCartItem({
 			serviceId: null,
 			price: null,
@@ -5077,14 +5112,14 @@ function Ka({ container: e, inPopup: t = !1, choice: n = null, preview: r = null
 		});
 		let i = S.activeIndex.value, a = t.serviceId ? s.services.value.find((e) => e.id === t.serviceId) : null;
 		return c.reset(), S.actions.updateCartItem(i, {
-			...a ? jt(a, t.employeeId) : {
+			...a ? Mt(a, t.employeeId) : {
 				serviceId: null,
 				price: null
 			},
 			employeeId: t.employeeId || null,
 			locationId: t.locationId || null,
 			...Wa
-		}), ge(null), Re(null), Ce(t), S.actions.goToStep(Math.max(0, gt("service_selection"))), we((e) => e + 1), !0;
+		}), ge(null), Re(null), Ce(t), S.actions.goToStep(Math.max(0, H("service_selection"))), we((e) => e + 1), !0;
 	}
 	let Oe = S.cart.value, ke = S.customer.value, Ae = S.activeIndex.value, N = Oe[Ae];
 	je(() => {
@@ -5117,91 +5152,91 @@ function Ka({ container: e, inPopup: t = !1, choice: n = null, preview: r = null
 		N?.employeeId,
 		N?.locationId
 	]);
-	let R = N?.serviceId ? s.services.value.find((e) => e.id === N.serviceId) : null, Be = za(s.employees.value, R?.employees), z = za(s.locations.value, R?.locations), Ve = Ba(Be, s.employeeLocations.value, N?.locationId), He = Be.filter((e) => e.id === N?.employeeId), Ue = Va(z, He.length > 0 ? He : Be, s.employeeLocations.value);
+	let Be = N?.serviceId ? s.services.value.find((e) => e.id === N.serviceId) : null, Ve = za(s.employees.value, Be?.employees), R = za(s.locations.value, Be?.locations), He = Ba(Ve, s.employeeLocations.value, N?.locationId), Ue = Ve.filter((e) => e.id === N?.employeeId), We = Va(R, Ue.length > 0 ? Ue : Ve, s.employeeLocations.value);
 	P(() => {
 		if (!N) return;
 		let e = S.activeIndex.value;
-		N.employeeId && !Ve.some((e) => e.id === N.employeeId) && S.actions.updateCartItem(e, {
+		N.employeeId && !He.some((e) => e.id === N.employeeId) && S.actions.updateCartItem(e, {
 			employeeId: null,
-			price: B({
+			price: z({
 				...N,
 				employeeId: null
 			}),
-			capacity: At(R, null, N.capacity)
-		}), N.locationId && !Ue.some((e) => e.id === N.locationId) && S.actions.updateCartItem(e, { locationId: null });
+			capacity: jt(Be, null, N.capacity)
+		}), N.locationId && !We.some((e) => e.id === N.locationId) && S.actions.updateCartItem(e, { locationId: null });
 	}, [
 		Ae,
 		N?.serviceId,
 		N?.employeeId,
 		N?.locationId
 	]);
-	let B = (e) => Tt(s.services.value.find((t) => t.id === e?.serviceId), e?.employeeId) ?? e?.price, We = Oe.filter((e, t) => t !== Ae && Ot(e)), Ge = (e) => (t) => Ft(t, R, We, s.services.value, e), Ke = Ge(N?.capacity), qe = (e) => an(e.endGmt, c.timezone.value).time, Je = (i.settings.categories || []).filter((e) => s.services.value.some((t) => t.category_id === e.id)), Ye = Je.some((e) => e.id === he) ? he : null, V = !o.hidesCategory && Je.length > 1 && (s.services.value.length > Ha || !!o.prefills.value.category_id), H = Ye ? s.services.value.filter((e) => e.category_id === Ye) : s.services.value;
-	function Xe(e) {
-		ge(e), e && R && R.category_id !== e && S.actions.updateCartItem(S.activeIndex.value, {
+	let z = (e) => Et(s.services.value.find((t) => t.id === e?.serviceId), e?.employeeId) ?? e?.price, Ge = Oe.filter((e, t) => t !== Ae && kt(e)), Ke = (e) => (t) => Ft(t, Be, Ge, s.services.value, e), qe = Ke(N?.capacity), Je = (e) => an(e.endGmt, c.timezone.value).time, Ye = (i.settings.categories || []).filter((e) => s.services.value.some((t) => t.category_id === e.id)), Xe = Ye.some((e) => e.id === he) ? he : null, B = !o.hidesCategory && Ye.length > 1 && (s.services.value.length > Ha || !!o.prefills.value.category_id), V = Xe ? s.services.value.filter((e) => e.category_id === Xe) : s.services.value;
+	function Ze(e) {
+		ge(e), e && Be && Be.category_id !== e && S.actions.updateCartItem(S.activeIndex.value, {
 			serviceId: null,
 			price: null,
 			...Wa
 		});
 	}
-	function Ze(e) {
+	function Qe(e) {
 		let t = S.activeIndex.value, { date: n, time: r } = S.cart.value[t];
 		if (S.actions.updateCartItem(t, { capacity: e }), !r) return;
-		let i = c.getSlotsForDate(n, Ge(e)).find((e) => e.time === r);
-		i ? rt(i) : S.actions.updateCartItem(t, {
+		let i = c.getSlotsForDate(n, Ke(e)).find((e) => e.time === r);
+		i ? at(i) : S.actions.updateCartItem(t, {
 			...Wa,
 			date: n,
-			price: B(S.cart.value[t])
+			price: z(S.cart.value[t])
 		});
 	}
-	let Qe = () => Ce((e) => e?.employeeId || e?.locationId ? null : e), $e = Me((e) => {
+	let $e = () => Ce((e) => e?.employeeId || e?.locationId ? null : e), et = Me((e) => {
 		let t = s.services.value.find((t) => t.id === e);
 		if (!t) return;
 		let n = S.cart.value, r = S.activeIndex.value;
-		n[r]?.serviceId !== e && (c.reset(), n.length === 0 ? S.actions.addCartItem(jt(t)) : S.actions.updateCartItem(r, {
-			...jt(t, n[r]?.employeeId),
+		n[r]?.serviceId !== e && (c.reset(), n.length === 0 ? S.actions.addCartItem(Mt(t)) : S.actions.updateCartItem(r, {
+			...Mt(t, n[r]?.employeeId),
 			...Wa
 		}));
-	}, []), et = Me((e) => {
-		Qe();
+	}, []), nt = Me((e) => {
+		$e();
 		let t = S.activeIndex.value;
 		c.reset();
 		let n = S.cart.value[t], r = s.services.value.find((e) => e.id === n?.serviceId);
 		S.actions.updateCartItem(t, {
 			employeeId: e,
 			...Wa,
-			price: B({
+			price: z({
 				...n,
 				employeeId: e
 			}),
-			capacity: At(r, e, n?.capacity)
+			capacity: jt(r, e, n?.capacity)
 		});
-	}, []), tt = Me((e) => {
-		Qe();
+	}, []), rt = Me((e) => {
+		$e();
 		let t = S.activeIndex.value;
 		c.reset(), S.actions.updateCartItem(t, {
 			locationId: e,
 			...Wa,
-			price: B(S.cart.value[t])
+			price: z(S.cart.value[t])
 		});
-	}, []), nt = Me((e) => {
+	}, []), it = Me((e) => {
 		let t = S.activeIndex.value;
 		S.actions.updateCartItem(t, {
 			...Wa,
 			date: e,
-			price: B(S.cart.value[t])
+			price: z(S.cart.value[t])
 		});
-	}, []), rt = Me((e) => {
+	}, []), at = Me((e) => {
 		let t = S.activeIndex.value;
 		S.actions.updateCartItem(t, {
 			time: e.time,
-			endTime: qe(e),
+			endTime: Je(e),
 			startGmt: e.startGmt,
 			endGmt: e.endGmt,
-			price: e.price ?? B(S.cart.value[t]),
+			price: e.price ?? z(S.cart.value[t]),
 			slotEmployeeId: e.employeeId,
 			slotLocationId: e.locationId
 		});
-	}, []), it = Me((e, t) => {
+	}, []), ot = Me((e, t) => {
 		Re([e, t]);
 		let n = S.cart.value[S.activeIndex.value];
 		n?.serviceId && c.fetchSlots({
@@ -5210,68 +5245,71 @@ function Ka({ container: e, inPopup: t = !1, choice: n = null, preview: r = null
 			locationId: n.locationId,
 			...cn(e, t)
 		});
-	}, []), at = I(() => U(() => {
+	}, []), st = I(() => tt(() => {
 		let e = p.value.steps[S.currentStep.value];
-		if (!e) return !1;
-		let t = e.fieldGroups, n = S.cart.value, r = n[S.activeIndex.value];
+		if (!e) return "";
+		let t = e.fieldGroups, n = S.cart.value[S.activeIndex.value];
 		for (let e of t) {
-			if (e === "service_selection" && !r?.serviceId || e === "date_time" && (!r?.date || !r?.time)) return !1;
+			if (e === "service_selection" && !n?.serviceId) return O("Choose a service", "minpin");
+			if (e === "date_time" && (!n?.date || !n?.time)) return n?.date ? O("Choose a time", "minpin") : O("Choose a day and a time", "minpin");
 			if (e === "customer_info") {
 				let e = S.customer.value;
-				if (!vr(D.value, e) || Pn(e.email, { type: "email" }) || Sr(e, d)) return !1;
+				if (!vr(D.value, e)) return O("Fill in the required fields", "minpin");
+				let t = Pn(e.email, { type: "email" }) || Sr(e, d);
+				if (t) return t;
 			}
 		}
-		return !(S.currentStep.value === p.value.steps.length - 1 && S.coupon.value && !mn(S.coupon.value, n));
-	}), []), ot = I(() => U(() => {
+		return "";
+	}), []), ct = S.currentStep.value === p.value.steps.length - 1 && !!S.coupon.value && !mn(S.coupon.value, S.cart.value), [lt, ut] = M(null), dt = I(() => tt(() => {
 		let e = S.customer.value;
 		return {
 			email: e.email ? Pn(e.email, { type: "email" }) : null,
 			phone: Sr(e, d)
 		};
-	}), []), st = Rn(ie, Oe.map((e) => e.serviceId)), ct = ke.answers || {};
-	function lt(e, t) {
+	}), []), ft = Rn(ie, Oe.map((e) => e.serviceId)), pt = ke.answers || {};
+	function mt(e, t) {
 		let n = S.customer.value.answers || {}, r = typeof t == "function" ? t(n[e] || []) : t;
 		Ne({ answers: {
 			...n,
 			[e]: r
 		} }), Cn(r) || se(({ [e]: t, ...n }) => n);
 	}
-	function ut(e) {
-		S.actions.goToStep(gt("customer_info")), se(e), le((e) => e + 1);
+	function gt(e) {
+		S.actions.goToStep(H("customer_info")), se(e), le((e) => e + 1);
 	}
-	function dt() {
-		let e = Bn(st, ct);
+	function _t() {
+		let e = Bn(ft, pt);
 		return ue.current?.querySelectorAll("input[type=date]").forEach((t) => {
 			t.validity.badInput && (e[t.name] = O("Enter a date", "minpin"));
-		}), Object.keys(e).length === 0 ? !1 : (ut(e), !0);
+		}), Object.keys(e).length === 0 ? !1 : (gt(e), !0);
 	}
-	function ft({ received_url: e }) {
+	function vt({ received_url: e }) {
 		e && window.location.assign(e);
 	}
-	async function mt() {
-		if (!(S.status.value === "submitting" || dt())) {
+	async function yt() {
+		if (!(S.status.value === "submitting" || _t())) {
 			if (C && !S.customer.value.termsAccepted) {
 				E(Ua), ee.current?.focus();
 				return;
 			}
 			S.actions.setStatus("submitting");
 			try {
-				let e = S.customer.value, t = re.current ? await re.current.token() : null, n = await l.submitBooking(S.cart.value, e, S.coupon.value, Hn(st, ct), t);
-				u.booked(n, S.cart.value, S.coupon.value, s.services.value), S.actions.setBookingResult(n), S.actions.setStatus("success"), n.payment?.required || ft(n);
+				let e = S.customer.value, t = re.current ? await re.current.token() : null, n = await l.submitBooking(S.cart.value, e, S.coupon.value, Hn(ft, pt), t);
+				u.booked(n, S.cart.value, S.coupon.value, s.services.value), S.actions.setBookingResult(n), S.actions.setStatus("success"), n.payment?.required || vt(n);
 			} catch (e) {
 				if (u.failed("booking"), e.status && re.current?.reset(), e.code === "minpin_bot_check_failed" && e.data?.bot_check && ne(e.data.bot_check), e.code === "minpin_reservation_unavailable") {
-					_t((e.data?.errors || []).map((e) => e.reservation_index));
+					xt((e.data?.errors || []).map((e) => e.reservation_index));
 					return;
 				}
 				if (e.code === "minpin_terms_not_accepted") {
 					e.data?.terms && w(e.data.terms), S.actions.setCustomer({ termsAccepted: !1 }), E(Ua), S.actions.setStatus("idle");
 					return;
 				}
-				e.code === "minpin_form_fields_invalid" && (ae(e.data.fields), Object.keys(e.data.errors).length > 0 && ut(e.data.errors)), (e.code === "minpin_contact_fields_invalid" || e.code === "minpin_phone_required") && (D.value = e.code === "minpin_phone_required" ? gr(D.value) : e.data.fields, pe(gt("customer_info"))), e.code === "minpin_coupon_invalid" && L.remove(), S.actions.setStatus("error", nn(e));
+				e.code === "minpin_form_fields_invalid" && (ae(e.data.fields), Object.keys(e.data.errors).length > 0 && gt(e.data.errors)), (e.code === "minpin_contact_fields_invalid" || e.code === "minpin_phone_required") && (D.value = e.code === "minpin_phone_required" ? gr(D.value) : e.data.fields, pe(H("customer_info"))), e.code === "minpin_coupon_invalid" && L.remove(), S.actions.setStatus("error", nn(e));
 			}
 		}
 	}
-	function ht(e, t = null) {
+	function bt(e, t = null) {
 		cr(), t || u.paid(S.bookingResult.value?.uid ?? _?.uid);
 		let n = {
 			...S.bookingResult.value,
@@ -5279,7 +5317,7 @@ function Ka({ container: e, inPopup: t = !1, choice: n = null, preview: r = null
 			payment: null,
 			paysLater: t
 		};
-		S.actions.setBookingResult(n), S.actions.setStatus("success"), t?.instructions || ft(n);
+		S.actions.setBookingResult(n), S.actions.setStatus("success"), t?.instructions || vt(n);
 		let r = h?.uid ?? _?.uid;
 		S.cart.value.length === 0 && r && a.get(`/bookings/public/${r}`).then((e) => {
 			S.actions.setBookingResult({
@@ -5289,13 +5327,13 @@ function Ka({ container: e, inPopup: t = !1, choice: n = null, preview: r = null
 			});
 		}).catch(() => {});
 	}
-	let gt = (e) => p.value.steps.findIndex((t) => t.fieldGroups.includes(e));
-	function _t(e) {
+	let H = (e) => p.value.steps.findIndex((t) => t.fieldGroups.includes(e));
+	function xt(e) {
 		let t = S.cart.value, n = e.filter((e) => t[e]);
 		n.length === 0 && n.push(S.activeIndex.value), n.forEach((e) => S.actions.updateCartItem(e, {
 			...Wa,
 			date: t[e].date,
-			price: B(t[e])
+			price: z(t[e])
 		})), S.actions.setActiveItem(n[0]);
 		let { date: r, serviceId: i, employeeId: a, locationId: o } = t[n[0]];
 		c.clearCache(), c.fetchSlots({
@@ -5303,57 +5341,74 @@ function Ka({ container: e, inPopup: t = !1, choice: n = null, preview: r = null
 			employeeId: a,
 			locationId: o,
 			...ln(r)
-		}), pe(gt("date_time"));
+		}), pe(H("date_time"));
 		let l = s.services.value.find((e) => e.id === i)?.name;
 		S.actions.setStatus("error", t.length > 1 && l ? k(O("The time for “%s” is no longer available. Please choose another one.", "minpin"), l) : O("This time is no longer available. Please choose another one.", "minpin"));
 	}
-	let vt = i.settings.multibooking_enabled === !0 && gt("service_selection") >= 0 && gt("date_time") >= 0, yt = F(null), bt = F(null);
-	function St(e) {
-		Nt();
+	let Ct = i.settings.multibooking_enabled === !0 && H("service_selection") >= 0 && H("date_time") >= 0, wt = F(null), Tt = F(null);
+	function Dt(e) {
+		Lt();
 		let t = S.currentStep.value;
-		bt.current = t > gt("date_time") ? t : null, S.actions.setActiveItem(e), ge(null), pe(Math.max(0, gt(gt("service_selection") >= 0 ? "service_selection" : "date_time")));
+		Tt.current = t > H("date_time") ? t : null, S.actions.setActiveItem(e), ge(null), pe(Math.max(0, H(H("service_selection") >= 0 ? "service_selection" : "date_time")));
 	}
-	function Ct() {
-		Nt(), Ce(null), yt.current = S.currentStep.value, S.actions.addCartItem({
+	function Pt() {
+		Lt(), Ce(null), wt.current = S.currentStep.value, S.actions.addCartItem({
 			serviceId: null,
 			price: null,
 			...Wa
-		}), Re(null), pe(gt("service_selection"));
+		}), Re(null), pe(H("service_selection"));
 	}
-	function wt(e) {
-		Nt();
-		let t = !Ot(S.cart.value[e]);
+	function U(e) {
+		Lt();
+		let t = !kt(S.cart.value[e]);
 		S.actions.removeCartItem(e);
-		let n = bt.current ?? (t ? yt.current : null), r = n !== null && S.cart.value.every(Ot);
-		pe(r ? n : S.currentStep.value), r && (yt.current = bt.current = null);
-	}
-	function Et() {
-		let e = S.currentStep.value, t = (e) => gt(e.serviceId ? "date_time" : "service_selection"), n = S.cart.value.findIndex((n) => !Ot(n) && t(n) >= 0 && t(n) <= e);
-		return n < 0 ? !1 : (S.actions.setActiveItem(n), pe(t(S.cart.value[n])), !0);
-	}
-	function Nt() {
-		L.clearNotice(), S.status.value === "error" && S.actions.setStatus("idle");
-	}
-	function Pt() {
-		Nt(), S.actions.prevStep();
+		let n = Tt.current ?? (t ? wt.current : null), r = n !== null && S.cart.value.every(kt);
+		pe(r ? n : S.currentStep.value), r && (wt.current = Tt.current = null);
 	}
 	function It() {
-		if (Et()) {
-			Nt();
-			return;
-		}
-		S.currentStep.value === p.value.steps.length - 1 ? mt() : (!Fe.includes("customer_info") || !dt()) && (Nt(), Ie && bt.current !== null ? (pe(bt.current), bt.current = null) : S.actions.nextStep());
+		let e = S.currentStep.value, t = (e) => H(e.serviceId ? "date_time" : "service_selection"), n = S.cart.value.findIndex((n) => !kt(n) && t(n) >= 0 && t(n) <= e);
+		return n < 0 ? !1 : (S.actions.setActiveItem(n), pe(t(S.cart.value[n])), !0);
 	}
 	function Lt() {
+		L.clearNotice(), S.status.value === "error" && S.actions.setStatus("idle");
+	}
+	function Rt() {
+		Lt(), S.actions.prevStep();
+	}
+	let zt = F(null);
+	function Vt() {
+		if (st.value) {
+			ut(S.currentStep.value), [...ue.current?.querySelectorAll("input:required, input[aria-invalid=true]") || []].find((e) => e.value.trim() === "" || e.getAttribute("aria-invalid") === "true")?.focus();
+			return;
+		}
+		ut(null);
+		let e = zt.current?.();
+		if (!e) {
+			Ht();
+			return;
+		}
+		let t = S.currentStep.value;
+		e.then((e) => {
+			e && S.currentStep.value === t && Ht();
+		});
+	}
+	function Ht() {
+		if (It()) {
+			Lt();
+			return;
+		}
+		S.currentStep.value === p.value.steps.length - 1 ? yt() : (!Fe.includes("customer_info") || !_t()) && (Lt(), Ie && Tt.current !== null ? (pe(Tt.current), Tt.current = null) : S.actions.nextStep());
+	}
+	function Ut() {
 		let { name: e, email: t, phone: n, phoneCountry: r } = S.customer.value;
 		S.actions.reset(), S.actions.setCustomer({
 			name: e,
 			email: t,
 			phone: n,
 			phoneCountry: r
-		}), c.reset(), L.clearNotice(), E(null), se({}), Re(null), g(null), v(null), Ce(null), yt.current = bt.current = null, _e(), u.restart(), u.shown(s.services.value), fe((e) => e + 1);
+		}), c.reset(), L.clearNotice(), E(null), se({}), Re(null), g(null), v(null), Ce(null), wt.current = Tt.current = null, _e(), u.restart(), u.shown(s.services.value), fe((e) => e + 1);
 	}
-	function Rt() {
+	function Gt() {
 		let e = (e, t) => e.find((e) => e.id === t)?.name;
 		return (Oe.length > 0 ? Oe : (S.bookingResult.value?.reservations || []).map((e) => {
 			let { date: t, time: n } = an(e.start, i.settings.timezone);
@@ -5374,91 +5429,91 @@ function Ka({ container: e, inPopup: t = !1, choice: n = null, preview: r = null
 				details: [
 					e(s.employees.value, t.employeeId || t.slotEmployeeId),
 					[r?.name, r?.address].filter(Boolean).join(", "),
-					t.capacity > 1 ? Mt(n, t.capacity) : null
+					t.capacity > 1 ? Nt(n, t.capacity) : null
 				].filter(Boolean)
 			};
 		});
 	}
-	let { labels: zt } = o, Vt = m.layout === "summary", Ht = kt(R, N?.employeeId), Ut = Ht.max > 1 ? {
-		label: R.quantity_label || O("Number of people", "minpin"),
+	let { labels: qt } = o, Jt = m.layout === "summary", Yt = At(Be, N?.employeeId), Xt = Yt.max > 1 ? {
+		label: Be.quantity_label || O("Number of people", "minpin"),
 		value: N.capacity,
-		...Ht
-	} : null, Gt = Se ? [s.employees.value.find((e) => e.id === Se.employeeId)?.name, s.locations.value.find((e) => e.id === Se.locationId)?.name].filter(Boolean) : [];
-	function qt(e) {
+		...Yt
+	} : null, Zt = Se ? [s.employees.value.find((e) => e.id === Se.employeeId)?.name, s.locations.value.find((e) => e.id === Se.locationId)?.name].filter(Boolean) : [];
+	function Qt(e) {
 		let t = (p.value.disabledGroups || []).includes(e);
 		switch (e) {
 			case "service_selection": return /* @__PURE__ */ W(b, { children: [Se && /* @__PURE__ */ W(Ni, {
-				names: Gt,
+				names: Zt,
 				onShowAll: () => {
 					Ce(null), fe((e) => e + 1);
 				}
 			}), /* @__PURE__ */ W(Ji, {
 				view: m,
 				unfolded: !!r,
-				services: Se ? Kn(Se, Ee()) : H,
+				services: Se ? Kn(Se, Ee()) : V,
 				employees: s.employees.value,
-				labels: zt,
-				category: V && !Se ? {
-					options: Je,
-					value: Ye,
-					onChange: Xe
+				labels: qt,
+				category: B && !Se ? {
+					options: Ye,
+					value: Xe,
+					onChange: Ze
 				} : void 0,
 				selectedId: N?.serviceId,
-				onSelect: $e,
+				onSelect: et,
 				settings: i.settings,
 				disabled: t
 			}, `${Ae} ${Se ? "linked" : ""}`)] });
 			case "employee_selection": return /* @__PURE__ */ W(Xi, {
-				employees: Ve,
-				service: R,
+				employees: He,
+				service: Be,
 				settings: i.settings,
 				selectedId: N?.employeeId,
-				onSelect: et,
-				label: zt.employee,
+				onSelect: nt,
+				label: qt.employee,
 				dropdown: m.choices === "dropdown",
 				disabled: t
 			});
 			case "location_selection": return /* @__PURE__ */ W(Zi, {
-				locations: Ue,
+				locations: We,
 				selectedId: N?.locationId,
-				onSelect: tt,
-				label: zt.location,
+				onSelect: rt,
+				label: qt.location,
 				dropdown: m.choices === "dropdown",
 				disabled: t
 			});
 			case "date_time": return /* @__PURE__ */ W(ba, {
 				calendar: m.calendar,
 				settings: i.settings,
-				title: zt.date,
-				endOf: qe,
-				people: Ut,
-				onPeople: Ze,
+				title: qt.date,
+				endOf: Je,
+				people: Xt,
+				onPeople: Qe,
 				today: on(i.settings.timezone),
-				getDatesWithSlots: () => c.getDatesWithSlots(Ke),
-				getSlotsForDate: (e) => c.getSlotsForDate(e, Ke),
+				getDatesWithSlots: () => c.getDatesWithSlots(qe),
+				getSlotsForDate: (e) => c.getSlotsForDate(e, qe),
 				selectedDate: N?.date,
 				selectedTime: N?.time,
-				onDateSelect: nt,
-				onTimeSelect: rt,
-				onMonthChange: it,
+				onDateSelect: it,
+				onTimeSelect: at,
+				onMonthChange: ot,
 				openedMonth: Le && cn(...Le).dateFrom.slice(0, 7),
 				loading: c.loading.value,
 				disabled: t
 			}, Ae);
 			case "customer_info": return /* @__PURE__ */ W(Da, {
 				customer: S.customer.value,
-				errors: ot.value,
+				errors: dt.value,
 				onChange: Ne,
 				disabled: t,
 				offerAccount: i.settings.account_opt_in === !0,
 				phoneCodes: d,
 				contactFields: D.value,
 				children: /* @__PURE__ */ W(Pa, {
-					fields: st,
+					fields: ft,
 					client: a,
-					answers: ct,
+					answers: pt,
 					errors: oe,
-					onAnswer: lt
+					onAnswer: mt
 				})
 			});
 			case "coupon": return /* @__PURE__ */ W(Ia, {
@@ -5467,12 +5522,14 @@ function Ka({ container: e, inPopup: t = !1, choice: n = null, preview: r = null
 				onApply: L.apply,
 				onRemove: L.remove,
 				disabled: t,
-				settings: i.settings
+				settings: i.settings,
+				pending: zt
 			});
 			case "payment": return /* @__PURE__ */ W(La, { gateways: ci(i.settings) && parseFloat(S.totalPrice.value) > 0 ? oi(i.settings) : [] });
 			case "confirmation": return /* @__PURE__ */ W(Ra, {
-				showsCart: !Vt,
+				showsCart: !Jt,
 				employees: s.employees.value,
+				locations: s.locations.value,
 				cart: S.cart.value,
 				services: s.services.value,
 				coupon: L.checking ? null : L.coupon,
@@ -5482,9 +5539,9 @@ function Ka({ container: e, inPopup: t = !1, choice: n = null, preview: r = null
 					phone: xr(S.customer.value, d)
 				},
 				settings: i.settings,
-				onRemoveItem: wt,
-				onEditItem: St,
-				onAdd: vt ? Ct : void 0,
+				onRemoveItem: U,
+				onEditItem: Dt,
+				onAdd: Ct ? Pt : void 0,
 				disabled: t
 			});
 			default: return null;
@@ -5495,7 +5552,7 @@ function Ka({ container: e, inPopup: t = !1, choice: n = null, preview: r = null
 		uid: h.uid,
 		settings: i.settings,
 		returned: !0,
-		onDone: ht,
+		onDone: bt,
 		onPhase: (e) => {
 			e === "closed" && u.paymentFailed(h.uid);
 		}
@@ -5504,7 +5561,7 @@ function Ka({ container: e, inPopup: t = !1, choice: n = null, preview: r = null
 		apiClient: a,
 		payment: _,
 		settings: i.settings,
-		onDone: ht,
+		onDone: bt,
 		events: u
 	}) });
 	if (s.loading.value) return /* @__PURE__ */ W(Ga, { children: /* @__PURE__ */ W(Pr, { center: !0 }) });
@@ -5525,46 +5582,48 @@ function Ka({ container: e, inPopup: t = !1, choice: n = null, preview: r = null
 					email: t,
 					phone: xr(S.customer.value, d)
 				},
-				onDone: ht,
+				onDone: bt,
 				events: u
 			}) });
 		}
 		return /* @__PURE__ */ W(Ga, { children: /* @__PURE__ */ W(ji, {
 			booking: e,
-			visits: Rt(),
+			visits: Gt(),
 			email: S.customer.value.email,
+			asksAccount: S.customer.value.createAccount === !0,
 			settings: i.settings,
-			onAgain: Lt
+			onAgain: Ut
 		}) });
 	}
-	let Jt = vt && Oe.length > 1 && yt.current !== null && !Ot(N), Yt = vt && !Fe.includes("confirmation") && Oe.length > 1, Xt = vt && !Vt && !Yt && !Fe.includes("confirmation") && Ot(N), Zt = s.error.value, Qt = Zt || (Ie ? c.error.value : null), $t = S.status.value === "submitting", sn = L.checking ? null : L.coupon, fn = Fe.filter((e) => !p.value.disabledGroups.includes(e)), pn = (e, t) => e.find((e) => e.id === t)?.name, hn = Dt(Oe), _n = hn.map((e) => pn(s.services.value, e.serviceId)), yn = hn.length > 0 && !Yt && !Fe.includes("confirmation") ? {
-		title: `${_n.join(", ")}, ${Wt(Bt(hn, sn, s.services.value).total, i.settings)}`,
-		when: hn.length === 1 && Ot(hn[0]) ? xi(hn[0], i.settings) : null
+	let $t = Ct && Oe.length > 1 && wt.current !== null && !kt(N), sn = Ct && !Fe.includes("confirmation") && Oe.length > 1, fn = Ct && !Jt && !sn && !Fe.includes("confirmation") && kt(N), pn = s.error.value, hn = pn || (Ie ? c.error.value : null), _n = S.status.value === "submitting", yn = L.checking ? null : L.coupon, bn = Fe.filter((e) => !p.value.disabledGroups.includes(e)), xn = (e, t) => e.find((e) => e.id === t)?.name, Sn = Ot(Oe), wn = Sn.map((e) => xn(s.services.value, e.serviceId)), Tn = Sn.length > 0 && !sn && !Fe.includes("confirmation") ? {
+		title: `${wn.join(", ")}, ${Wt(Bt(Sn, yn, s.services.value).total, i.settings)}`,
+		when: Sn.length === 1 && kt(Sn[0]) ? xi(Sn[0], i.settings) : null
 	} : void 0;
-	function bn({ fieldGroups: e }) {
-		let t = hn.length === 1 ? hn[0] : null, n = {
-			service_selection: () => _n.join(", "),
-			employee_selection: () => t && pn(s.employees.value, t.employeeId),
-			location_selection: () => t && pn(s.locations.value, t.locationId),
-			date_time: () => hn.filter(Ot).map((e) => xi(e, i.settings)).join("; "),
+	function En({ fieldGroups: e }) {
+		let t = Sn.length === 1 ? Sn[0] : null, n = {
+			service_selection: () => wn.join(", "),
+			employee_selection: () => t && xn(s.employees.value, t.employeeId),
+			location_selection: () => t && xn(s.locations.value, t.locationId),
+			date_time: () => Sn.filter(kt).map((e) => xi(e, i.settings)).join("; "),
 			customer_info: () => [yr(S.customer.value), S.customer.value.email].filter(Boolean).join(", "),
-			coupon: () => sn?.code
+			coupon: () => yn?.code
 		};
 		return e.map((e) => n[e]?.()).filter(Boolean).join(", ");
 	}
-	let xn = (e) => /* @__PURE__ */ W(Ci, {
+	let Dn = (e) => /* @__PURE__ */ W(Ci, {
 		title: e,
 		cart: Oe,
 		services: s.services.value,
 		employees: s.employees.value,
-		coupon: sn,
+		locations: s.locations.value,
+		coupon: yn,
 		settings: i.settings,
-		onRemoveItem: wt,
-		onEditItem: St,
-		onAdd: vt ? Ct : void 0
+		onRemoveItem: U,
+		onEditItem: Dt,
+		onAdd: Ct ? Pt : void 0
 	});
-	function Sn(e) {
-		Nt(), pe(e);
+	function On(e) {
+		Lt(), pe(e);
 	}
 	return /* @__PURE__ */ W(Ga, {
 		sheet: !1,
@@ -5572,15 +5631,17 @@ function Ka({ container: e, inPopup: t = !1, choice: n = null, preview: r = null
 			steps: p.value.steps,
 			currentStep: S.currentStep.value,
 			layout: m.layout,
-			onPrev: Pt,
-			onNext: It,
-			onStep: Sn,
-			canProceed: at.value,
-			isSubmitting: $t,
+			onPrev: Rt,
+			onNext: Vt,
+			onStep: On,
+			canProceed: !ct,
+			missing: st.value,
+			hint: lt === S.currentStep.value ? st.value : "",
+			isSubmitting: _n,
 			contentRef: ue,
-			note: yn,
-			valueOf: bn,
-			aside: Vt && (hn.length > 0 ? xn(O("Your booking", "minpin")) : /* @__PURE__ */ W(b, { children: [/* @__PURE__ */ W("div", {
+			note: Tn,
+			valueOf: En,
+			aside: Jt && (Sn.length > 0 ? Dn(O("Your booking", "minpin")) : /* @__PURE__ */ W(b, { children: [/* @__PURE__ */ W("div", {
 				class: J.summaryTitle,
 				children: O("Your booking", "minpin")
 			}), /* @__PURE__ */ W("p", {
@@ -5588,16 +5649,16 @@ function Ka({ container: e, inPopup: t = !1, choice: n = null, preview: r = null
 				children: O("What you choose will be listed here.", "minpin")
 			})] })),
 			top: /* @__PURE__ */ W(b, { children: [
-				zt.title && /* @__PURE__ */ W("h2", {
+				qt.title && /* @__PURE__ */ W("h2", {
 					class: G.title,
-					children: zt.title
+					children: qt.title
 				}),
-				Jt && /* @__PURE__ */ W("div", {
+				$t && /* @__PURE__ */ W("div", {
 					class: G.adding,
 					children: [/* @__PURE__ */ W("span", { children: O("One more service", "minpin") }), /* @__PURE__ */ W("button", {
 						type: "button",
 						class: K.link,
-						onClick: () => wt(Ae),
+						onClick: () => U(Ae),
 						children: O("Continue without it", "minpin")
 					})]
 				}),
@@ -5616,27 +5677,27 @@ function Ka({ container: e, inPopup: t = !1, choice: n = null, preview: r = null
 					role: "alert",
 					children: L.notice
 				}),
-				Qt && /* @__PURE__ */ W("div", {
+				hn && /* @__PURE__ */ W("div", {
 					class: G.error,
 					role: "alert",
 					children: [/* @__PURE__ */ W("p", {
 						class: G.errorText,
-						children: Qt
+						children: hn
 					}), /* @__PURE__ */ W(q, {
 						variant: "secondary",
 						type: "button",
-						onClick: Zt ? ve : c.retry,
+						onClick: pn ? ve : c.retry,
 						children: O("Try again", "minpin")
 					})]
 				})
 			] }),
 			children: [
-				(fn.length > 0 ? fn : Fe).map((e) => /* @__PURE__ */ W("div", { children: qt(e) }, e)),
-				Yt && !Vt && xn(O("Your services", "minpin")),
-				Xt && /* @__PURE__ */ W("button", {
+				(bn.length > 0 ? bn : Fe).map((e) => /* @__PURE__ */ W("div", { children: Qt(e) }, e)),
+				sn && !Jt && Dn(O("Your services", "minpin")),
+				fn && /* @__PURE__ */ W("button", {
 					type: "button",
 					class: K.link,
-					onClick: Ct,
+					onClick: Pt,
 					children: O("Add another service", "minpin")
 				}),
 				C && S.currentStep.value === Pe.length - 1 && /* @__PURE__ */ W(mi, {
@@ -5644,7 +5705,7 @@ function Ka({ container: e, inPopup: t = !1, choice: n = null, preview: r = null
 					inputRef: ee,
 					error: T,
 					checked: ke.termsAccepted === !0,
-					disabled: $t,
+					disabled: _n,
 					onChange: (e) => {
 						E(null), S.actions.setCustomer({ termsAccepted: e });
 					}
@@ -5724,5 +5785,3 @@ function Xa() {
 document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", Xa) : Xa();
 //#endregion
 export { Ya as showPreview };
-
-//# sourceMappingURL=appointment-form.js.map

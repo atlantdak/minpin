@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace MinPin\Core\Addons;
 
+use MinPin\Core\Log;
 /** Reads what add-ons (other plugins) register in a filter. Described in docs/addons/extension-points.md. */
 final class AddonHook
 {
@@ -11,6 +12,7 @@ final class AddonHook
     public static function read(string $filter): ?array
     {
         try {
+            // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- Each caller passes a name that starts with minpin_.
             $entries = apply_filters($filter, []);
         } catch (\Throwable $e) {
             self::report($filter, $e);
@@ -20,7 +22,7 @@ final class AddonHook
         if (is_array($entries)) {
             return $entries;
         }
-        error_log("MinPin: {$filter} must return an array, an add-on returned " . get_debug_type($entries));
+        Log::error("MinPin: {$filter} must return an array, an add-on returned " . get_debug_type($entries));
 
         return null;
     }
@@ -34,6 +36,6 @@ final class AddonHook
     /** Where it broke and not why: the message may have data of the customer. */
     public static function report(string $where, \Throwable $e): void
     {
-        error_log(sprintf('MinPin: an add-on failed in %s: %s at %s:%d', $where, $e::class, basename($e->getFile()), $e->getLine()));
+        Log::error(sprintf('MinPin: an add-on failed in %s: %s at %s:%d', $where, $e::class, basename($e->getFile()), $e->getLine()));
     }
 }

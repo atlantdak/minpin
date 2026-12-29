@@ -134,6 +134,23 @@ class Refund extends AbstractEntity
         $this->dateCompletedGmt = $v;
     }
 
+    /** Whether the visit stays although everything paid went back; see RefundRepository::lastKeepsBooking(). */
+    public function keepsBooking(): bool
+    {
+        return (json_decode((string) $this->metadata, true)['keep_booking'] ?? false) === true;
+    }
+
+    public function setKeepsBooking(bool $keep): void
+    {
+        if ($keep === $this->keepsBooking()) {
+            return;
+        }
+        $metadata = (array) json_decode((string) $this->metadata, true);
+        unset($metadata['keep_booking']);
+        $metadata = $keep ? ['keep_booking' => true] + $metadata : $metadata;
+        $this->setMetadata($metadata === [] ? null : (string) json_encode($metadata));
+    }
+
     // -----------------------------------------------------------------------
     // Status helpers
     // -----------------------------------------------------------------------

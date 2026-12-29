@@ -10,6 +10,7 @@ use MinPin\Core\Contracts\EventDispatcherInterface;
 use MinPin\Core\Contracts\HoldsBookingLonger;
 use MinPin\Core\Database\TransactionRunner;
 use MinPin\Core\Enums\PaymentStatus;
+use MinPin\Core\Log;
 use MinPin\Core\Payments\GatewayRegistry;
 use MinPin\Core\Payments\Payment;
 use MinPin\Core\Payments\PaymentAggregationService;
@@ -55,7 +56,7 @@ class UnpaidBookingExpiry
                 $this->tx->run(fn () => $this->settle($id));
             } catch (\Throwable $e) {
                 // One stuck booking must not keep the others; the next run tries it again.
-                error_log(sprintf('MinPin: could not settle unpaid booking %d: %s', $id, $e->getMessage()));
+                Log::error(sprintf('MinPin: could not settle unpaid booking %d: %s', $id, $e->getMessage()));
             }
         }
     }

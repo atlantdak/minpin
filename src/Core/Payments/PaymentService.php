@@ -550,6 +550,9 @@ class PaymentService
         if (!$booking->getStatus()->canTransitionTo(BookingStatus::Refunded)) {
             return null;
         }
+        if ($this->refundRepository?->lastKeepsBooking($bookingId) === true) {
+            return null;
+        }
 
         // A failed write must roll the whole event back, so the gateway delivers it again (F38).
         $this->bookingFsmValidator->validateTransition($booking->getStatus(), BookingStatus::Refunded);

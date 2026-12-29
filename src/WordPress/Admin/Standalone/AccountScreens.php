@@ -45,7 +45,7 @@ final class AccountScreens
      */
     public function show(string $screen, WP_User $user, array $query): bool
     {
-        $isPost = ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST';
+        $isPost = sanitize_key(wp_unslash($_SERVER['REQUEST_METHOD'] ?? '')) === 'post';
 
         if ($screen === 'reset') {
             $this->reset($query, $isPost);
@@ -192,6 +192,7 @@ final class AccountScreens
             $this->leaveFor($here);
         }
 
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- A name and a key as typed: check_password_reset_key() compares them, nothing prints them.
         $saved = is_string($_COOKIE[$cookie] ?? null) ? wp_unslash($_COOKIE[$cookie]) : '';
         $colon = strrpos($saved, ':');
         $login = $colon === false ? '' : substr($saved, 0, $colon);
@@ -211,6 +212,7 @@ final class AccountScreens
         $notice = null;
         if ($isPost) {
             // With the slashes WordPress adds to $_POST: wp_signon() compares it that way too.
+            // phpcs:ignore WordPress.Security.NonceVerification, WordPress.Security.ValidatedSanitizedInput -- A password is never changed; the key of the letter was checked above.
             $password = trim(is_string($_POST['pass1'] ?? null) ? $_POST['pass1'] : '');
             $errors   = new WP_Error();
             if (mb_strlen(wp_unslash($password)) < self::MIN_PASSWORD) {
@@ -219,6 +221,7 @@ final class AccountScreens
             }
             // Plugins with rules for passwords read pass1 and pass2 here.
             $_POST['pass2'] = $_POST['pass1'] = $password;
+            // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- The hook of WordPress itself.
             do_action('validate_password_reset', $errors, $user);
             if (!$errors->has_errors()) {
                 reset_password($user, $password);
@@ -314,8 +317,8 @@ final class AccountScreens
     /** The nonce is the same for every visitor, so a form of another site is told by what the browser says. */
     private static function isOwnForm(): bool
     {
-        $site   = $_SERVER['HTTP_SEC_FETCH_SITE'] ?? '';
-        $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
+        $site   = sanitize_text_field(wp_unslash($_SERVER['HTTP_SEC_FETCH_SITE'] ?? ''));
+        $origin = sanitize_text_field(wp_unslash($_SERVER['HTTP_ORIGIN'] ?? ''));
 
         return $site !== 'cross-site' && ($origin === '' || wp_parse_url($origin, PHP_URL_HOST) === wp_parse_url(AppAddress::url(), PHP_URL_HOST));
     }
@@ -330,6 +333,7 @@ final class AccountScreens
 
     private static function posted(string $name): string
     {
+        // phpcs:ignore WordPress.Security.NonceVerification, WordPress.Security.ValidatedSanitizedInput -- refusal() checks the nonce, reset() the key of the letter; passwords and names go to WordPress as typed.
         return is_string($_POST[$name] ?? null) ? wp_unslash($_POST[$name]) : '';
     }
 

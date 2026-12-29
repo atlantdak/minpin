@@ -19,7 +19,7 @@ final class LinkPageRenderer
     {
         if ($answer->redirect !== '') {
             // Our own address; 303: the browser opens it with GET, so a reload does not repeat the POST.
-            wp_redirect($answer->redirect, 303);
+            wp_safe_redirect($answer->redirect, 303);
             exit;
         }
         if ($answer->file !== '') {

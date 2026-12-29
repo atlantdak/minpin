@@ -12,6 +12,7 @@ interface DayEditorProps {
   defaultLocationId: number | null;
   /** A colleague's day: only shifts at the locations offered here. */
   colleague?: boolean;
+  showMissing?: boolean;
   onBlocksChange: (blocks: ScheduleBlock[]) => void;
   onCopyToWeekdays: () => void;
 }
@@ -23,7 +24,7 @@ const ADD: [ScheduleBlock['type'], string, string, string][] = [
 ];
 
 /** One day: the working switch, its blocks, and what can be added. Beside the week on a wide screen, in a sheet on a phone. */
-export function DayEditor({ day, blocks, locations, defaultLocationId, colleague = false, onBlocksChange, onCopyToWeekdays }: DayEditorProps) {
+export function DayEditor({ day, blocks, locations, defaultLocationId, colleague = false, showMissing = false, onBlocksChange, onCopyToWeekdays }: DayEditorProps) {
   const { working } = dayFacts(blocks);
   const closed = closedElsewhere(blocks);
   // What the switch took away, per day, so turning it back on returns the same hours.
@@ -54,6 +55,7 @@ export function DayEditor({ day, blocks, locations, defaultLocationId, colleague
           block={block}
           locations={locations}
           requireLocation={colleague}
+          showMissing={showMissing}
           onChange={(updated) => onBlocksChange(blocks.map((b, j) => (j === i ? updated : b)))}
           onRemove={() => onBlocksChange(blocks.filter((_, j) => j !== i))}
         />

@@ -43,6 +43,8 @@ export const CalendarSchema = z.object({
   dates: z.array(z.object({
     employee_id: z.number(), name: z.string(), type: z.enum(['day_off', 'hours']), start_date: z.string(), end_date: z.string(),
   })),
+  /** The days on which none of the shown people works. */
+  nobody_works: z.array(z.string()).default([]),
   services: z.array(NamedSchema),
   locations: z.array(NamedSchema),
   /** Too many visits: from this day on some are missing. */

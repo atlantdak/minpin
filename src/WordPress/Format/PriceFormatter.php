@@ -8,11 +8,11 @@ use MinPin\Modules\Appointment\SettingsAdapter;
 use MinPin\WordPress\Reference\Currencies;
 
 /**
- * Prices on the site and in emails: "€1,500", "5.50 zł". A fraction of zeros is cut, unlike in
- * MoneyFormatter, which serves the admin.
+ * Prices on the site and in emails: "€1,500.00", "5.50 zł". As many decimals as the settings say, the
+ * same as in the booking form and the admin.
  *
  * Optional arguments of both formats, by default from the settings: currency_symbol (HTML-encoded),
- * currency_position, decimal_separator, thousand_separator, decimals, trim_zeros (true).
+ * currency_position, decimal_separator, thousand_separator, decimals.
  *
  * Zero is a number like any other.
  */
@@ -55,14 +55,6 @@ final class PriceFormatter
         return ($code ?? '') === '' ? [] : ['currency_symbol' => Currencies::shared()->symbol($code) ?: esc_html($code)];
     }
 
-    /** "5.00" → "5", "5.50" stays. */
-    public static function trimZeros(string $number, ?string $decimalSeparator = null): string
-    {
-        $separator = $decimalSeparator ?? (new SettingsAdapter())->getDecimalSeparator();
-
-        return (string) preg_replace('/' . preg_quote($separator, '/') . '0++$/', '', $number);
-    }
-
     /**
      * @param array<string, mixed> $args
      * @return array<string, mixed>
@@ -77,17 +69,13 @@ final class PriceFormatter
             'decimal_separator'  => $settings->getDecimalSeparator(),
             'thousand_separator' => $settings->getThousandSeparator(),
             'decimals'           => $settings->getDecimalsCount(),
-            'trim_zeros'         => true,
         ], $args);
     }
 
     /** @param array<string, mixed> $args */
     private static function number(float $price, array $args): string
     {
-        $number = number_format(abs($price), $args['decimals'], $args['decimal_separator'], $args['thousand_separator']);
-
-        // By the separator of the settings, whatever $args say: prices have always been printed so.
-        return $args['trim_zeros'] ? self::trimZeros($number) : $number;
+        return number_format(abs($price), $args['decimals'], $args['decimal_separator'], $args['thousand_separator']);
     }
 
     private static function place(string $number, string $symbol, string $space, string $position): string

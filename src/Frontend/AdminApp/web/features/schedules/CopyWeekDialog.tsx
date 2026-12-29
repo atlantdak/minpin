@@ -56,7 +56,7 @@ export function CopyWeekDialog({ week, from, employees, onClose }: Props) {
       description={sprintf(/* translators: %s: name of an employee. */ __('The week of %s will replace the week of the people you choose. Their days off and special hours stay.', 'minpin'), from.name)}
       footer={(
         <>
-          <button type="button" className="btn" onClick={onClose}>{__('Cancel', 'minpin')}</button>
+          <button type="button" className="btn btn--outline" onClick={onClose}>{__('Cancel', 'minpin')}</button>
           <button type="button" className="btn btn--primary" disabled={busy || chosen.length === 0} onClick={() => void copy()}>
             {busy ? __('Saving…', 'minpin') : __('Replace their hours', 'minpin')}
           </button>

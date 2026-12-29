@@ -463,6 +463,7 @@ class AppointmentModule extends BaseAdminContributor implements ModuleInterface
             \MinPin\VERSION,
             true
         );
+        TextDomain::forScript('minpin-appointment-form-preview');
         TextDomain::forScript('minpin-appointment-form-editor');
 
         // Option lists for the block's settings panel — computed only when the block
@@ -883,6 +884,7 @@ class AppointmentModule extends BaseAdminContributor implements ModuleInterface
                 statsService: $statsService,
                 scope: $f->bookingScope(),
                 scopedCustomers: new \MinPin\Modules\Appointment\Customers\ScopedCustomerRepository($store),
+                upcomingContacts: new \MinPin\Modules\Appointment\Customers\UpcomingContacts($bookingRepo),
             );
         });
 
@@ -1257,6 +1259,11 @@ class AppointmentModule extends BaseAdminContributor implements ModuleInterface
 
             $timezoneName = \MinPin\WordPress\Admin\SiteTimezone::name();
 
+            $revenue = new \MinPin\Modules\Appointment\Reports\RevenueByDay(
+                new \MinPin\Modules\Appointment\Reports\AnalyticsQuery($this->dataStore),
+                $f->bookingScope(),
+            );
+
             return new \MinPin\Modules\Appointment\Rest\Reports\ReportsController(
                 overview: new \MinPin\Modules\Appointment\Support\OverviewReportService(
                     dataStore: $this->dataStore,
@@ -1264,7 +1271,7 @@ class AppointmentModule extends BaseAdminContributor implements ModuleInterface
                     // $bookingRepo — it only totals the ids it is handed.
                     bookings: $bookingRepo->withScope($f->bookingScope()),
                     reservations: $reservationRepo->withScope($f->bookingScope()),
-                    payments: $paymentAgg,
+                    revenue: $revenue,
                     money: new \MinPin\Modules\Appointment\Support\MoneyFormatter($this->settings),
                     labels: $labelResolver,
                     siteTimezone: new \DateTimeZone($timezoneName),
@@ -1275,6 +1282,7 @@ class AppointmentModule extends BaseAdminContributor implements ModuleInterface
                     bookings: $bookingRepo->withScope($f->bookingScope()),
                     reservations: $reservationRepo->withScope($f->bookingScope()),
                     payments: $paymentAgg,
+                    revenue: $revenue,
                     money: new \MinPin\Modules\Appointment\Support\MoneyFormatter($this->settings),
                     labels: $labelResolver,
                     schedules: new \MinPin\Modules\Appointment\Repositories\ScheduleRepository($this->dataStore),
@@ -1735,6 +1743,7 @@ class AppointmentModule extends BaseAdminContributor implements ModuleInterface
                 eventDispatcher:    $this->eventDispatcher,
                 aggregationService: $agg,
                 bookingRepository:  $bookingRepo,
+                activityLogger:     $this->activityLogger,
             );
 
             return new \MinPin\Modules\Appointment\Rest\Refunds\RefundsController(

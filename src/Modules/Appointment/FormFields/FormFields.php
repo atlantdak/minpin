@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace MinPin\Modules\Appointment\FormFields;
 
 use MinPin\Core\Addons\AddonHook;
+use MinPin\Core\Log;
 use MinPin\WordPress\Rest\ErrorFactory;
 use WP_Error;
 
@@ -92,14 +93,14 @@ final class FormFields
         $taken = [];
         foreach (AddonHook::read(self::FILTER) ?? [] as $addon => $entry) {
             if (!AddonHook::isName($addon) || !is_array($entry) || !is_array($entry['fields'] ?? null) || !is_callable($entry['save'] ?? null)) {
-                error_log('MinPin: ' . self::FILTER . " has a wrong entry \"{$addon}\"");
+                Log::error('MinPin: ' . self::FILTER . " has a wrong entry \"{$addon}\"");
                 continue;
             }
             $fields = [];
             foreach ($entry['fields'] as $name => $definition) {
                 $field = AddonHook::isName($name) && !isset($taken[$name]) ? FormField::of((string) $name, $definition) : null;
                 if ($field === null) {
-                    error_log('MinPin: ' . self::FILTER . " has a wrong or repeated field \"{$name}\" of \"{$addon}\"");
+                    Log::error('MinPin: ' . self::FILTER . " has a wrong or repeated field \"{$name}\" of \"{$addon}\"");
                     continue;
                 }
                 $taken[$name] = true;

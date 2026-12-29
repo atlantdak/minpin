@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { __ } from '@wordpress/i18n';
 import { Button } from '@web/components/ui/Button';
 import { useAppNotices } from '@web/providers/NoticesProvider';
+import { useUnsavedChanges } from '@web/providers/DirtyNavigationContext';
 import { useUpdateBooking } from '@/features/bookings/useUpdateBooking';
 import type { BookingEntity } from '@core/schemas/booking.schema';
 
@@ -47,6 +48,7 @@ export function BookingNotes({ booking, readOnly }: { booking: BookingEntity; re
   const [error, setError] = useState<string | null>(null);
   const { mutateAsync, isPending } = useUpdateBooking(booking.id);
   const { addNotice } = useAppNotices();
+  useUnsavedChanges(draft !== null && (draft.customer !== saved.customer || draft.internal !== saved.internal));
 
   if (draft === null) {
     return (

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace MinPin\WordPress\Emails;
 
 use MinPin\Core\Contracts\EventDispatcherInterface;
+use MinPin\Core\Log;
 use MinPin\Modules\Appointment\BookingService\BookingBefore;
 use MinPin\Modules\Appointment\Entities\Booking;
 use MinPin\Modules\Appointment\Entities\Reservation;
@@ -142,7 +143,7 @@ final class EmployeeEmails
                 ($this->send)(Email::toEmployee($definition, $booking, $visits, $address));
             }
         } catch (\Throwable $e) {
-            error_log('MinPin: the email ' . $key . ' of booking ' . $booking->getId() . ' failed: ' . $e->getMessage());
+            Log::error('MinPin: the email ' . $key . ' of booking ' . $booking->getId() . ' failed: ' . $e->getMessage());
         }
     }
 }

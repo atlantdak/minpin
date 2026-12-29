@@ -10,6 +10,7 @@ use MinPin\Modules\Appointment\Entities\Booking;
 use MinPin\Modules\Appointment\Entities\Employee;
 use MinPin\Modules\Appointment\Entities\Reservation;
 use MinPin\Modules\Appointment\Entities\ScheduleEntry;
+use MinPin\Modules\Appointment\Reports\RevenueByDay;
 use MinPin\Modules\Appointment\Repositories\BookingRepository;
 use MinPin\Modules\Appointment\Repositories\EmployeeRepository;
 use MinPin\Modules\Appointment\Repositories\ReservationRepository;
@@ -48,6 +49,7 @@ class OverviewBoardService
         private readonly BookingRepository $bookings,
         private readonly ReservationRepository $reservations,
         private readonly PaymentAggregationService $payments,
+        private readonly RevenueByDay $revenue,
         private readonly MoneyFormatter $money,
         private readonly EntityLabelResolver $labels,
         private readonly ScheduleRepository $schedules,
@@ -102,7 +104,7 @@ class OverviewBoardService
             ],
             'to_collect'         => $toCollect,
             'missed7d'           => $missed,
-            'revenue_previous7d' => $seesMoney ? $this->previousWeekRevenue($siteNow) : null,
+            'revenue_previous7d' => $seesMoney ? array_sum($this->revenue->until($siteNow->modify('-7 days'), 7)) : null,
             'new_customers'      => $wide && $can('minpin_manage_customers') ? $this->newCustomers($siteNow) : null,
             'totals'             => [
                 'upcoming'      => $blind ? 0 : $this->bookings->count([
@@ -413,21 +415,6 @@ class OverviewBoardService
             'at'         => $this->isoUtc($visit?->getStartGmt()),
             'amount'     => $this->money->format($amount),
         ];
-    }
-
-    /** Net paid for the bookings made in the seven days before the week of `revenue7d`. */
-    private function previousWeekRevenue(\DateTimeImmutable $siteNow): float
-    {
-        $ids = $this->bookingIds($this->bookings->findAll([
-            'date_created_gmt__gte' => $this->gmt($siteNow->modify('-13 days')->setTime(0, 0, 0)),
-            'date_created_gmt__lte' => $this->gmt($siteNow->modify('-7 days')->setTime(23, 59, 59)),
-        ]));
-        $total = 0.0;
-        foreach ($ids === [] ? [] : $this->payments->aggregateMany($ids) as $paid) {
-            $total += (float) $paid->netPaid;
-        }
-
-        return $total;
     }
 
     /** @return array{count: int, previous: int} */

@@ -189,6 +189,10 @@ final class BookingFilterBuilder
         // the profile's name would confirm whose contact it was. They search the booking's own
         // snapshot: id, uid, name, and the contacts only with minpin_read_customers_pii.
         $search = $request->get_param('search');
+        // "#180" is how the admin writes a booking number.
+        if (is_string($search) && preg_match('/^\s*#\s*(\d+)\s*$/', $search, $number) === 1) {
+            $search = $number[1];
+        }
         if (is_string($search) && $search !== '' && $this->surfaceGate->isScopedUser()) {
             $criteria['__or'] = ['id__like' => $search, 'customer_name__like' => $search];
             if (($this->canReadPii)()) {

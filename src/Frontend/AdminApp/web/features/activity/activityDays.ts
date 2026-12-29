@@ -2,6 +2,7 @@
 import { __ } from '@wordpress/i18n';
 import type { ActivityItem } from '@core/schemas/activity.schema';
 import { utcIsoToSiteWallTime } from '@core/time/siteTime';
+import { siteClock } from '@core/time/siteClock';
 
 export interface ActivityDay {
   key: string;
@@ -44,11 +45,7 @@ export function groupActivityByDay(
   }
 }
 
-/** "14:05" on the site clock, for a row under its day. */
+/** "14:05" or "2:05 pm" on the site clock, for a row under its day. */
 export function activityClock(iso: string, timeZone: string): string {
-  try {
-    return utcIsoToSiteWallTime(iso, timeZone).time;
-  } catch {
-    return '';
-  }
+  return siteClock(iso, timeZone) ?? '';
 }

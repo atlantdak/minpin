@@ -12,6 +12,7 @@ import { RouterProvider, useRoute } from '@web/router/RouterProvider';
 import { DirtyNavigationProvider } from '@web/providers/DirtyNavigationContext';
 import { useMediaQuery } from '@web/hooks/useMediaQuery';
 import { useCan } from '@web/capabilities/useCan';
+import { useIsScopedViewer } from '@web/capabilities/useScopedViewer';
 import { useNewBookingPreload } from '@web/features/bookings/hooks/useNewBookingPreload';
 import { ShellProvider } from './ShellProvider';
 import { AppTopBar } from './AppTopBar';
@@ -55,7 +56,10 @@ function AppShellInner({
   const openCommandPalette = () => setCommandPaletteOpen(true);
   const closeCommandPalette = () => setCommandPaletteOpen(false);
   // Task 5: the bell needs minpin_read_bookings — same feed the backend gates on.
-  const canSeeActivity = useCan('minpin_read_bookings');
+  // An employee without a branch gets an empty feed from the server (ActivityController::feedScope).
+  const readsMany = useCan('minpin_read_location_bookings');
+  const isScoped = useIsScopedViewer();
+  const canSeeActivity = useCan('minpin_read_bookings') && (!isScoped || readsMany);
   const isPhone = useMediaQuery(SHELL_PHONE);
   const embedded = layoutMode === 'embedded-wp-admin';
   // The WordPress menu lists the same sections: one navigation on screen is enough.

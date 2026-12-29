@@ -65,12 +65,13 @@ final class StandardEmailTexts
     {
         return match ($key) {
             'customer_new_booking',
+            'customer_approved_payment' => __('{site_title} - Booking #{booking_id}', 'minpin'),
+            // The inbox itself says what happened: these all come about one booking.
             'customer_pending_booking',
             'customer_approved_booking',
-            'customer_approved_payment',
             EmailCatalog::CHANGED,
             'customer_cancelled_booking',
-            'admin_cancelled_booking' => __('{site_title} - Booking #{booking_id}', 'minpin'),
+            'admin_cancelled_booking' => '{site_title} - ' . $this->heading($key),
             'admin_new_booking',
             'admin_approved_booking'  => __('{site_title} - New Booking #{booking_id}', 'minpin'),
             'admin_pending_booking'   => __('{site_title} - Confirm New Booking #{booking_id}', 'minpin'),
@@ -79,7 +80,7 @@ final class StandardEmailTexts
             EmailCatalog::REMINDER_3  => __('{site_title} - Your visit on {reservation_date}', 'minpin'),
             EmailCatalog::FOLLOW_UP   => __('{site_title} - Thank you for your visit', 'minpin'),
             'employee_new_booking'       => __('{site_title} - New visit on {reservation_date}', 'minpin'),
-            'employee_changed_booking'   => __('{site_title} - Changed visit on {reservation_date}', 'minpin'),
+            'employee_changed_booking'   => __('{site_title} - Updated visit on {reservation_date}', 'minpin'),
             'employee_cancelled_booking' => __('{site_title} - Cancelled visit on {reservation_date}', 'minpin'),
             EmailCatalog::ACCOUNT     => '{site_title} - ' . __('Your account details', 'minpin'),
             // The owner's own notifications.
@@ -105,7 +106,7 @@ final class StandardEmailTexts
             EmailCatalog::REMINDER_3     => __('Your visit is coming up', 'minpin'),
             EmailCatalog::FOLLOW_UP      => __('Thank you for your visit', 'minpin'),
             'employee_new_booking'       => __('You have a new visit', 'minpin'),
-            'employee_changed_booking'   => __('Your visit has changed', 'minpin'),
+            'employee_changed_booking'   => __('Your visit is updated', 'minpin'),
             'employee_cancelled_booking' => __('This visit is off your schedule', 'minpin'),
             EmailCatalog::ACCOUNT        => __('Your account details', 'minpin'),
             default                      => __('Booking #{booking_id}', 'minpin'),
@@ -202,9 +203,11 @@ final class StandardEmailTexts
             'admin_cancelled_booking' => [
                 __('Dear Administrator,', 'minpin'),
                 __('Booking is canceled by the customer.', 'minpin'),
+                '{cancellation_reason}',
                 '{booking_edit_link}',
                 __('Canceled services:', 'minpin'),
                 '{reservations_details}',
+                ...$this->clientParagraphs(),
             ],
             EmailCatalog::REMINDER,
             EmailCatalog::REMINDER_2,
@@ -228,7 +231,7 @@ final class StandardEmailTexts
             ],
             'employee_changed_booking' => [
                 __('Dear {employee_name},', 'minpin'),
-                __('Something in your visit has changed. This is how it is now:', 'minpin'),
+                __('This is how your visit looks now:', 'minpin'),
                 ...$this->employeeParagraphs(),
             ],
             'employee_cancelled_booking' => [

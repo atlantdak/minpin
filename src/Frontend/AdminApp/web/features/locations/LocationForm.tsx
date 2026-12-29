@@ -6,6 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Page } from '@web/components/layout/Page';
 import { FormSection } from '@web/components/patterns/FormSection';
 import { StickyActionBar } from '@web/components/patterns/StickyActionBar';
+import { SaveState } from '@web/components/patterns/SaveState';
 import { ColorPicker } from '@web/components/ui/ColorPicker';
 import { Link } from '@web/router/Link';
 import { FormColumns, GroupField, InputField, ToggleField } from '@web/features/catalog/fields';
@@ -13,6 +14,8 @@ import { namesFor, useEmployeeLocations, usePeople } from '@web/features/catalog
 import { listNames, whoWorksAt } from '@core/catalog/facts';
 import { useSetRoute } from '@web/router/RouterProvider';
 import { useAppNotices } from '@web/providers/NoticesProvider';
+import { useUnsavedChanges } from '@web/providers/DirtyNavigationContext';
+import { ErrorState } from '@web/components/feedback/ErrorState';
 import {
   useLocation,
   useCreateLocation,
@@ -80,7 +83,7 @@ export function LocationForm({ id: idStr }: Props) {
   const id = idStr != null ? Number(idStr) : undefined;
   const isEdit = !!id;
 
-  const { data: existing, isLoading } = useLocation(id);
+  const { data: existing, isLoading, isError, error, refetch } = useLocation(id);
   const createLocation = useCreateLocation();
   const updateLocation = useUpdateLocation();
 
@@ -125,6 +128,8 @@ export function LocationForm({ id: idStr }: Props) {
     }
   });
 
+  useUnsavedChanges(form.formState.isDirty && !createLocation.isPending);
+
   const isSaving = createLocation.isPending || updateLocation.isPending;
   const title = isEdit ? existing?.name ?? __('Location', 'minpin') : __('New location', 'minpin');
 
@@ -136,6 +141,22 @@ export function LocationForm({ id: idStr }: Props) {
         { label: __('Location', 'minpin') },
       ]}>
         <FormSkeleton aside />
+      </Page>
+    );
+  }
+
+  if (isEdit && isError && !existing) {
+    return (
+      <Page title={__('Location', 'minpin')} breadcrumbs={[
+        { label: __('Overview', 'minpin'), to: { module: 'home' } },
+        { label: __('Locations', 'minpin'), to: { module: 'locations', view: 'list' } },
+        { label: __('Location', 'minpin') },
+      ]}>
+        <ErrorState
+          title={__('This location could not be opened.', 'minpin')}
+          message={error?.message}
+          onRetry={() => void refetch()}
+        />
       </Page>
     );
   }
@@ -167,7 +188,7 @@ export function LocationForm({ id: idStr }: Props) {
         <PageFooter>
           <StickyActionBar
             dirty={form.formState.isDirty}
-            info={form.formState.isDirty ? <strong>{__('Unsaved changes', 'minpin')}</strong> : __('All changes saved', 'minpin')}
+            info={<SaveState dirty={form.formState.isDirty} isNew={!isEdit} />}
             actions={[
               {
                 id: 'cancel',

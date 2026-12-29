@@ -1,5 +1,6 @@
 // dayBoard.ts — the arithmetic of the Overview day board. Pure: minutes of the site day in, positions out.
 import type { BoardEmployee, BoardVisit, OverviewBoard } from '@core/schemas/overview.schema';
+import { wallClock } from '@core/time/siteClock';
 
 export interface Span { start: number; end: number }
 
@@ -60,7 +61,7 @@ export function axisHours(range: Span, most = 10): number[] {
 
 export function clock(minute: number): string {
   const h = Math.floor(minute / HOUR) % 24;
-  return `${String(h).padStart(2, '0')}:${String(minute % HOUR).padStart(2, '0')}`;
+  return wallClock(`${String(h).padStart(2, '0')}:${String(minute % HOUR).padStart(2, '0')}`);
 }
 
 export interface BoardRow { employee: BoardEmployee; visits: BoardVisit[]; places: string[] }

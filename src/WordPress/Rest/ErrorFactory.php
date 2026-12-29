@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace MinPin\WordPress\Rest;
 
+use MinPin\Core\Log;
 use WP_Error;
 
 /**
@@ -68,7 +69,7 @@ final class ErrorFactory
     /** What went wrong is for the log of the server: it may name tables, files and addresses. */
     public static function internal(string $code, \Throwable $e): WP_Error
     {
-        error_log(sprintf('MinPin: %s: %s in %s:%d', $code, $e->getMessage(), $e->getFile(), $e->getLine()));
+        Log::error(sprintf('MinPin: %s: %s in %s:%d', $code, $e->getMessage(), $e->getFile(), $e->getLine()));
 
         return new WP_Error($code, __('Something went wrong on our side. Please try again.', 'minpin'), ['status' => 500]);
     }

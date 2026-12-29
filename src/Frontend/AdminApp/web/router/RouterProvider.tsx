@@ -6,6 +6,7 @@ import type { BootPayload } from '@core/types/boot-payload';
 import { parseRoute } from '@core/routing/parseRoute';
 import { serializeRoute } from '@core/routing/serializeRoute';
 import { applyRoutePatch } from '@core/routing/applyRoutePatch';
+import { leaveGuard } from './leaveGuard';
 
 export interface RouteError {
   kind: string;
@@ -18,6 +19,11 @@ interface RouterContextValue {
   setRoute: (patch: AppRoutePatch, opts?: { replace?: boolean }) => void;
   buildHref: (patch: AppRoutePatch) => string;
 }
+
+const sameSearch = (a: URLSearchParams, b: URLSearchParams): boolean => {
+  const norm = (sp: URLSearchParams) => [...sp.entries()].sort().map(([k, v]) => `${k}=${v}`).join('&');
+  return norm(a) === norm(b);
+};
 
 const RouterContext = createContext<RouterContextValue | null>(null);
 
@@ -71,15 +77,28 @@ export function RouterProvider({ registry, schemas, initialRoute, appBaseUrl, ch
     didCleanRef.current = true;
     const want = searchOf(route);
     const have = new URLSearchParams(window.location.search);
-    const norm = (sp: URLSearchParams) =>
-      [...sp.entries()].sort().map(([k, v]) => `${k}=${v}`).join('&');
-    if (norm(want) !== norm(have)) {
+    if (!sameSearch(want, have)) {
       window.history.replaceState(null, '', `${window.location.pathname}?${want.toString()}`);
     }
   }, [route, searchOf]);
 
+  const isAllowedRef = useRef(false);
+
   useEffect(() => {
     const onPop = () => {
+      const isAllowed = isAllowedRef.current;
+      isAllowedRef.current = false;
+      const guard = leaveGuard.current;
+      const here = route && searchOf(route);
+      if (!isAllowed && guard && here && !sameSearch(here, new URLSearchParams(window.location.search))) {
+        // The browser has already gone back: return, ask, and go again when the answer is yes.
+        window.history.pushState(null, '', `${window.location.pathname}?${here.toString()}`);
+        guard(() => {
+          isAllowedRef.current = true;
+          window.history.back();
+        });
+        return;
+      }
       try {
         const reparsed = parseRoute(
           new URLSearchParams(window.location.search),
@@ -95,7 +114,7 @@ export function RouterProvider({ registry, schemas, initialRoute, appBaseUrl, ch
     };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
-  }, [registry, schemas]);
+  }, [registry, schemas, route, searchOf]);
 
   return (
     <RouterContext.Provider value={{ route, routeError, setRoute, buildHref }}>

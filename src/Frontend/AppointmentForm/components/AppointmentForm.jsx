@@ -488,27 +488,30 @@ export function AppointmentForm({ container, inPopup = false, choice = null, pre
     });
   }, []);
 
-  // Validation via computed signal for proper reactivity
-  const canProceed = useMemo(() => computed(() => {
+  /** What the step still needs, in words for the customer; '' when nothing. */
+  const missing = useMemo(() => computed(() => {
     const step = effectiveLayout.value.steps[store.currentStep.value];
-    if (!step) return false;
+    if (!step) return '';
     const groups = step.fieldGroups;
     const cart = store.cart.value;
     const item = cart[store.activeIndex.value];
 
     for (const g of groups) {
-      if (g === 'service_selection' && !item?.serviceId) return false;
-      if (g === 'date_time' && (!item?.date || !item?.time)) return false;
+      if (g === 'service_selection' && !item?.serviceId) return __('Choose a service', 'minpin');
+      if (g === 'date_time' && (!item?.date || !item?.time)) return item?.date ? __('Choose a time', 'minpin') : __('Choose a day and a time', 'minpin');
       if (g === 'customer_info') {
         const c = store.customer.value;
-        if (!isContactFilled(contactFields.value, c)) return false;
-        if (validateField(c.email, { type: 'email' })) return false;
-        if (phoneError(c, phoneCodes)) return false;
+        if (!isContactFilled(contactFields.value, c)) return __('Fill in the required fields', 'minpin');
+        const wrong = validateField(c.email, { type: 'email' }) || phoneError(c, phoneCodes);
+        if (wrong) return wrong;
       }
     }
-    const isLast = store.currentStep.value === effectiveLayout.value.steps.length - 1;
-    return !(isLast && store.coupon.value && !isCouponChecked(store.coupon.value, cart));
+    return '';
   }), []);
+  const isCouponWaiting = store.currentStep.value === effectiveLayout.value.steps.length - 1
+    && Boolean(store.coupon.value) && !isCouponChecked(store.coupon.value, store.cart.value);
+  /** The step where "Next" was pressed too early: from then on the form tells there what is missing. */
+  const [hurried, setHurried] = useState(null);
 
   // Customer field validation errors for inline feedback
   const customerErrors = useMemo(() => computed(() => {
@@ -699,7 +702,26 @@ export function AppointmentForm({ container, inPopup = false, choice = null, pre
     store.actions.prevStep();
   }
 
+  /** A coupon that was typed but not applied is applied first: nobody means to leave it behind. */
+  const pendingCoupon = useRef(null);
   function handleNext() {
+    if (missing.value) {
+      setHurried(store.currentStep.value);
+      [...(contentRef.current?.querySelectorAll('input:required, input[aria-invalid=true]') || [])]
+        .find((input) => input.value.trim() === '' || input.getAttribute('aria-invalid') === 'true')?.focus();
+      return;
+    }
+    setHurried(null);
+    const applied = pendingCoupon.current?.();
+    if (!applied) {
+      goNext();
+      return;
+    }
+    const step = store.currentStep.value;
+    applied.then((ok) => { if (ok && store.currentStep.value === step) goNext(); });
+  }
+
+  function goNext() {
     if (goToUnfinished()) {
       clearSubmitError();
       return;
@@ -794,11 +816,11 @@ export function AppointmentForm({ container, inPopup = false, choice = null, pre
           <AddonFields fields={askedFields} client={apiClient} answers={answers} errors={fieldErrors} onAnswer={handleAnswer} />
         </CustomerInfo>;
       case 'coupon':
-        return <Coupon coupon={coupon.coupon} checking={coupon.checking} onApply={coupon.apply} onRemove={coupon.remove} disabled={isDisabled} settings={shared.settings} />;
+        return <Coupon coupon={coupon.coupon} checking={coupon.checking} onApply={coupon.apply} onRemove={coupon.remove} disabled={isDisabled} settings={shared.settings} pending={pendingCoupon} />;
       case 'payment':
         return <Payment gateways={paysOnline(shared.settings) && parseFloat(store.totalPrice.value) > 0 ? payableGateways(shared.settings) : []} />;
       case 'confirmation':
-        return <Confirmation showsCart={!aside} employees={servicesStore.employees.value} cart={store.cart.value} services={servicesStore.services.value} coupon={coupon.checking ? null : coupon.coupon} customer={{ ...store.customer.value, name: fullName(store.customer.value), phone: phoneOf(store.customer.value, phoneCodes) }} settings={shared.settings} onRemoveItem={handleRemove} onEditItem={handleEdit} onAdd={canAdd ? handleAdd : undefined} disabled={isDisabled} />;
+        return <Confirmation showsCart={!aside} employees={servicesStore.employees.value} locations={servicesStore.locations.value} cart={store.cart.value} services={servicesStore.services.value} coupon={coupon.checking ? null : coupon.coupon} customer={{ ...store.customer.value, name: fullName(store.customer.value), phone: phoneOf(store.customer.value, phoneCodes) }} settings={shared.settings} onRemoveItem={handleRemove} onEditItem={handleEdit} onAdd={canAdd ? handleAdd : undefined} disabled={isDisabled} />;
       default:
         return null;
     }
@@ -841,7 +863,7 @@ export function AppointmentForm({ container, inPopup = false, choice = null, pre
     }
     return (
       <Frame>
-        <BookingDone booking={booking} visits={bookedVisits()} email={store.customer.value.email} settings={shared.settings} onAgain={handleAgain} />
+        <BookingDone booking={booking} visits={bookedVisits()} email={store.customer.value.email} asksAccount={store.customer.value.createAccount === true} settings={shared.settings} onAgain={handleAgain} />
       </Frame>
     );
   }
@@ -885,7 +907,7 @@ export function AppointmentForm({ container, inPopup = false, choice = null, pre
   const summary = (title) => (
     <CartSummary
       title={title} cart={cartVal} services={servicesStore.services.value} employees={servicesStore.employees.value}
-      coupon={shownCoupon} settings={shared.settings}
+      locations={servicesStore.locations.value} coupon={shownCoupon} settings={shared.settings}
       onRemoveItem={handleRemove} onEditItem={handleEdit} onAdd={canAdd ? handleAdd : undefined}
     />
   );
@@ -903,7 +925,9 @@ export function AppointmentForm({ container, inPopup = false, choice = null, pre
         onPrev={handlePrev}
         onNext={handleNext}
         onStep={handleStep}
-        canProceed={canProceed.value}
+        canProceed={!isCouponWaiting}
+        missing={missing.value}
+        hint={hurried === store.currentStep.value ? missing.value : ''}
         isSubmitting={isSubmitting}
         contentRef={contentRef}
         note={note}

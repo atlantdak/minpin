@@ -31,6 +31,7 @@ import { formatReservationDate } from './reservationFormat';
 import { peopleText } from './PeopleField';
 import { ReservationEditor, type ReservationEditorDraft } from './ReservationEditor';
 import { __, sprintf } from '@wordpress/i18n';
+import { wallClock, wallRange } from '@core/time/siteClock';
 
 interface Props {
   booking: BookingEntity;
@@ -318,13 +319,16 @@ export function BookingReservations({ booking, siteTimeZone, locale, readOnly = 
         __('%1$s on %2$s at %3$s will be removed from booking #%4$d.', 'minpin'),
         r.service_name || `#${r.service_id}`,
         formatReservationDate(r.date, locale),
-        r.start_time.slice(0, 5),
+        wallClock(r.start_time),
         booking.id,
       ),
     ];
     const totalCents = parseMoneyToCents(booking.totals?.total);
     const priceCents = parseMoneyToCents(r.price);
-    if (totalCents !== null && priceCents !== null) {
+    if (parseMoneyToCents(booking.totals?.discount)) {
+      // How the discount spreads over the rest is the server's to say.
+      parts.push(__('The total and the discount are worked out again for the visits that stay.', 'minpin'));
+    } else if (totalCents !== null && priceCents !== null) {
       parts.push(sprintf(
         __('The total changes from %1$s to %2$s.', 'minpin'),
         money(centsToAmount(totalCents), booking.currency),
@@ -360,10 +364,8 @@ export function BookingReservations({ booking, siteTimeZone, locale, readOnly = 
       <div className="res-list" data-testid="booking-reservations">
         {saved.map((r, index) => {
           if (r.id === editingId) return <React.Fragment key={r.id}>{editor}</React.Fragment>;
-          const start = r.start_time.slice(0, 5);
-          const end = r.end_time.slice(0, 5);
           const minutes = reservationMinutes(r);
-          const timeLine = [`${start}–${end}`, minutes !== null ? formatMinutes(minutes) : null, reservationTimeZone(r, siteTimeZone)]
+          const timeLine = [wallRange(r.start_time, r.end_time), minutes !== null ? formatMinutes(minutes) : null, reservationTimeZone(r, siteTimeZone)]
             .filter(Boolean)
             .join(' · ');
           return (

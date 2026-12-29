@@ -15,7 +15,7 @@ final class AddonFeed
 {
     private const URL = 'https://minpin.kishkin.dev/wp-json/wpminpin/v1/addons';
 
-    private const KEPT = 'minpin_addon_feed';
+    public const KEPT = 'minpin_addon_feed';
 
     private const MAX_BYTES = 65536;
 

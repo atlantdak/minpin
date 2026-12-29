@@ -35,11 +35,11 @@ enum BookingStatus: string
      *   pending   → on-hold, confirmed, cancelled, failed
      *   on-hold   → confirmed, cancelled, failed
      *   confirmed → pending, completed, no-show, cancelled, refunded
-     *   completed → refunded
+     *   completed → confirmed (pressed too early), refunded
      *   no-show   → confirmed, completed, refunded
      *   cancelled → pending, refunded
      *   failed    → pending, cancelled
-     *   refunded  → (hard terminal)
+     *   refunded  → pending (the money went back, the visit stays)
      *
      * @return BookingStatus[]
      */
@@ -50,11 +50,11 @@ enum BookingStatus: string
             self::Pending   => [self::OnHold, self::Confirmed, self::Cancelled, self::Failed],
             self::OnHold    => [self::Confirmed, self::Cancelled, self::Failed],
             self::Confirmed => [self::Pending, self::Completed, self::NoShow, self::Cancelled, self::Refunded],
-            self::Completed => [self::Refunded],
+            self::Completed => [self::Confirmed, self::Refunded],
             self::NoShow    => [self::Confirmed, self::Completed, self::Refunded],
             self::Cancelled => [self::Pending, self::Refunded],
             self::Failed    => [self::Pending, self::Cancelled],
-            self::Refunded  => [],
+            self::Refunded  => [self::Pending],
         };
     }
 

@@ -17,6 +17,7 @@ import { useBuildHref, useSetRoute } from '@web/router/RouterProvider';
 import { useAddressState } from '@web/router/useAddressState';
 import { StatusTabs, STATUS_PARAM, statusFilterOf, type StatusFilter } from '@web/features/catalog/StatusTabs';
 import { useAppNotices } from '@web/providers/NoticesProvider';
+import { DeleteToTrashDialog } from '@web/features/catalog/DeleteToTrashDialog';
 import { useBootPayload } from '@web/providers/BootProvider';
 import { MoneyDisplay } from '@web/components/ui/MoneyDisplay';
 import type { ServiceEntity } from '@core/schemas/services.schema';
@@ -35,7 +36,7 @@ export function ServicesList() {
     updateService.mutate(
       { id: row.id, data: { status: 'draft' } },
       {
-        onSuccess: () => addNotice('success', sprintf(__('"%s" restored', 'minpin'), row.name)),
+        onSuccess: () => addNotice('success', sprintf(__('"%s" restored as inactive. Open it and turn it on when you are ready.', 'minpin'), row.name)),
         onError: (err) => addNotice('error', err.message),
       },
     );
@@ -170,16 +171,16 @@ export function ServicesList() {
         }
         rowActionsLabel={(row) => row.name}
       />
-      <ConfirmDialog
-        isOpen={!!deleteTarget}
-        title={__('Delete service', 'minpin')}
-        message={sprintf(__('"%s" moves to Trashed. Customers can no longer book it, and you can restore it later.', 'minpin'), deleteTarget?.name ?? '')}
-        warning={null}
-        confirmLabel={deleteService.isPending ? __('Deleting…', 'minpin') : __('Delete', 'minpin')}
-        destructive
-        onConfirm={handleDelete}
-        onCancel={() => setDeleteTarget(null)}
-      />
+      {deleteTarget && (
+        <DeleteToTrashDialog
+          of={{ service_id: deleteTarget.id }}
+          title={__('Delete service', 'minpin')}
+          message={sprintf(__('"%s" moves to Trashed. Customers can no longer book it, and you can restore it later.', 'minpin'), deleteTarget.name)}
+          isDeleting={deleteService.isPending}
+          onConfirm={handleDelete}
+          onCancel={() => setDeleteTarget(null)}
+        />
+      )}
       {managingCategories && <ServiceCategoriesDialog onClose={() => setManagingCategories(false)} />}
     </Page>
   );

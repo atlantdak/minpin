@@ -21,7 +21,7 @@ function TileContent({ item, linked }: { item: KpiTile; linked: boolean }) {
       {linked && <span className="ov-kpi__go"><IconChevronRight size={16} /></span>}
       {/* Вес 500, а не 700: крупные числа не жирные — работает размер. Не заголовок:
           число под h1 ломало порядок заголовков страницы. */}
-      <span className="ov-kpi__num">{item.value}</span>
+      <span className="ov-kpi__num" style={{ '--len': String(item.value).length } as React.CSSProperties}>{item.value}</span>
       {item.trend && <Sparkline values={item.trend} />}
       {item.note && <span className={`ov-kpi__note ${TONES[item.tone]}`}>{item.note}</span>}
     </>

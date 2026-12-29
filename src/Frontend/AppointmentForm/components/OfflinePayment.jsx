@@ -6,13 +6,19 @@ import { formatPrice } from '../core/price-calculator.js';
 import { Button } from './ui/Button.jsx';
 import appStyles from '../styles/appointment-form.module.css';
 
-/** Paying on site or by bank transfer: nothing is charged here, the booking waits for staff (OfflineGateway). */
-export function OfflinePayment({ apiClient, uid, due, settings, gateway, inFull = false, onDone, onPhase }) {
+/**
+ * Paying on site or by bank transfer: nothing is charged here, the booking waits for staff (OfflineGateway).
+ *
+ * @param {boolean} [props.isOnlyWay] there is nothing to choose or pay, so "Book now" was the last press:
+ *   a customer who does not see the second button would lose the booking when its time to pay is over
+ */
+export function OfflinePayment({ apiClient, uid, due, settings, gateway, inFull = false, isOnlyWay = false, onDone, onPhase }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const alive = useRef(true);
   useEffect(() => () => { alive.current = false; }, []);
   useEffect(() => { onPhase?.(busy ? 'paying' : 'ready'); }, [busy]);
+  useEffect(() => { if (isOnlyWay) finish(); }, []);
 
   async function finish() {
     if (busy) return;

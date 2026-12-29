@@ -6,10 +6,14 @@
  * which either invokes the callback immediately (no guard active) or defers to
  * the guard's Promise (which resolves true when user confirms discard, false to cancel).
  *
- * Kept intentionally small (<60 LOC). No external dependencies.
+ * The browser's Back button asks the same guard (router/leaveGuard).
+ * A page with a form needs only useUnsavedChanges(isDirty).
  */
 
-import React, { createContext, useContext, useRef } from 'react';
+import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { __ } from '@wordpress/i18n';
+import { ConfirmDialog } from '@web/components/feedback/ConfirmDialog';
+import { leaveGuard } from '@web/router/leaveGuard';
 
 /** Guard function: resolves true = ok to navigate, false = cancel navigation. */
 type GuardFn = () => Promise<boolean>;
@@ -28,24 +32,39 @@ interface DirtyNavCtx {
    * which the in-app `requestNavigation` guard cannot cover.
    */
   setDirty: (dirty: boolean) => void;
+  /** Asks in the shared "unsaved changes" dialog. */
+  askToLeave: GuardFn;
 }
 
 const Ctx = createContext<DirtyNavCtx | null>(null);
 
 export function DirtyNavigationProvider({ children }: { children: React.ReactNode }) {
-  const guardRef = useRef<GuardFn | null>(null);
+  // Several parts of a page may be unsaved at once; the newest one asks.
+  const guards = useRef<GuardFn[]>([]);
+  const [asking, setAsking] = useState(false);
+  const answer = useRef<(leave: boolean) => void>(() => {});
+
+  const askToLeave: GuardFn = () => new Promise<boolean>((resolve) => {
+    answer.current(false);
+    answer.current = resolve;
+    setAsking(true);
+  });
+  const reply = (leave: boolean) => {
+    setAsking(false);
+    answer.current(leave);
+  };
 
   const registerGuard: DirtyNavCtx['registerGuard'] = (fn) => {
-    guardRef.current = fn;
+    guards.current = [...guards.current, fn];
+    leaveGuard.current = requestNavigation;
     return () => {
-      if (guardRef.current === fn) {
-        guardRef.current = null;
-      }
+      guards.current = guards.current.filter((g) => g !== fn);
+      if (guards.current.length === 0) leaveGuard.current = null;
     };
   };
 
   const requestNavigation: DirtyNavCtx['requestNavigation'] = (proceed) => {
-    const guard = guardRef.current;
+    const guard = guards.current[guards.current.length - 1];
     if (!guard) {
       proceed();
       return;
@@ -70,8 +89,19 @@ export function DirtyNavigationProvider({ children }: { children: React.ReactNod
   };
 
   return (
-    <Ctx.Provider value={{ registerGuard, requestNavigation, setDirty }}>
+    <Ctx.Provider value={{ registerGuard, requestNavigation, setDirty, askToLeave }}>
       {children}
+      <ConfirmDialog
+        isOpen={asking}
+        title={__('Leave without saving?', 'minpin')}
+        message={__('The changes on this page are not saved.', 'minpin')}
+        warning={null}
+        confirmLabel={__('Leave', 'minpin')}
+        cancelLabel={__('Keep editing', 'minpin')}
+        destructive
+        onConfirm={() => reply(true)}
+        onCancel={() => reply(false)}
+      />
     </Ctx.Provider>
   );
 }
@@ -80,6 +110,7 @@ const NO_OP_CTX: DirtyNavCtx = {
   registerGuard: () => () => {},
   requestNavigation: (proceed) => proceed(),
   setDirty: () => {},
+  askToLeave: () => Promise.resolve(true),
 };
 
 /**
@@ -89,4 +120,25 @@ const NO_OP_CTX: DirtyNavCtx = {
  */
 export function useDirtyNavigation(): DirtyNavCtx {
   return useContext(Ctx) ?? NO_OP_CTX;
+}
+
+/** Asks before unsaved changes are lost: a link, the Back button, a closed or reloaded tab. */
+export function useUnsavedChanges(dirty: boolean): void {
+  const ctx = useDirtyNavigation();
+  const latest = useRef(ctx);
+  latest.current = ctx;
+
+  useEffect(() => {
+    if (!dirty) return undefined;
+    const unregister = latest.current.registerGuard(() => latest.current.askToLeave());
+    const onUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', onUnload);
+    return () => {
+      unregister();
+      window.removeEventListener('beforeunload', onUnload);
+    };
+  }, [dirty]);
 }

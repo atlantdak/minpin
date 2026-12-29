@@ -28,6 +28,7 @@ export function useTransitionStatus(bookingId: number) {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['bookings'] });
       qc.invalidateQueries({ queryKey: ['overview'] });
+      qc.invalidateQueries({ queryKey: ['customers'] });
       qc.invalidateQueries({ queryKey: ['bookings', bookingId] });
     },
   });

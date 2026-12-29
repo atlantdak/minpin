@@ -199,6 +199,17 @@ class RefundRepository
     }
 
     /**
+     * Whether the visit stays when everything paid has gone back. The last refund decides, also when
+     * the gateway confirms it, or an earlier one, much later.
+     */
+    public function lastKeepsBooking(int $bookingId): bool
+    {
+        $refunds = $this->findAll(['booking_id' => $bookingId, 'status' => ['completed', 'pending'], 'orderby' => 'id DESC', 'limit' => 1]);
+
+        return $refunds !== [] && $refunds[0]->keepsBooking();
+    }
+
+    /**
      * Count matching refunds.
      *
      * @param array<string, mixed> $criteria

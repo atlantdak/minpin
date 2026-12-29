@@ -6,6 +6,7 @@ import { useRestClient } from '@web/providers/RestClientProvider';
 import { EMPLOYEE_LOCATIONS_KEY } from '@/features/bookings/employee-locations';
 import { BLOCK_TYPE_LABELS, newBlock, type ScheduleBlock } from './schedule-schema';
 import type { LocationOption } from './schedule-queries';
+import { wallRange } from '@core/time/siteClock';
 
 export const EVERYONE = 0;
 const PATH = '/schedules/exceptions';
@@ -101,7 +102,7 @@ export function exceptionLabel(e: ScheduleException, locations: LocationOption[]
   }
   if (e.type === 'day_off') return __('Day off', 'minpin');
   return e.hours.map((h) => {
-    const time = hhmm(h.start_time) === '00:00' && hhmm(h.end_time) === '24:00' ? __('All day', 'minpin') : `${hhmm(h.start_time)}–${hhmm(h.end_time)}`;
+    const time = hhmm(h.start_time) === '00:00' && hhmm(h.end_time) === '24:00' ? __('All day', 'minpin') : wallRange(h.start_time, h.end_time);
     if (h.restricted) return h.type === 'work' ? `${__('Busy elsewhere', 'minpin')} ${time}` : `${BLOCK_TYPE_LABELS[h.type]} ${time}`;
     const place = locations.length > 1 ? locations.find((l) => l.id === h.location_id)?.name : undefined;
     return `${h.type === 'work' ? '' : `${BLOCK_TYPE_LABELS[h.type]} `}${time}${place ? ` (${place})` : ''}`;

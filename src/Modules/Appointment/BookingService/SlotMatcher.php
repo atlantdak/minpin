@@ -34,7 +34,7 @@ final class SlotMatcher
      *                $allowBreaks is ignored; a miss is SlotCheckResult(false) with no break.
      * WorkingPeriod: maps AvailabilityCalculator::checkWorkingPeriod(..., $allowBreaks):
      *                Fits → (true, break-or-null); OverlapsBreak → (false, break);
-     *                OutsideWorkingHours | NoCapacity → (false, null).
+     *                OutsideWorkingHours → (false, null, isOutsideHours); NoCapacity → (false, null).
      *
      * end_utc is the reservation's stored end. WorkingPeriod checks the window up to it (the
      * calculator never checks less than start + duration); OfferedSlot ignores it — an offered
@@ -72,7 +72,8 @@ final class SlotMatcher
             return match ($period->fit) {
                 WorkingPeriodFit::Fits => new SlotCheckResult(true, $period->break),
                 WorkingPeriodFit::OverlapsBreak => new SlotCheckResult(false, $period->break),
-                WorkingPeriodFit::OutsideWorkingHours, WorkingPeriodFit::NoCapacity => new SlotCheckResult(false),
+                WorkingPeriodFit::OutsideWorkingHours => new SlotCheckResult(false, isOutsideHours: true),
+                WorkingPeriodFit::NoCapacity => new SlotCheckResult(false),
             };
         }
 

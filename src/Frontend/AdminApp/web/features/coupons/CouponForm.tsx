@@ -6,11 +6,14 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Page } from '@web/components/layout/Page';
 import { FormSection } from '@web/components/patterns/FormSection';
 import { StickyActionBar } from '@web/components/patterns/StickyActionBar';
+import { SaveState } from '@web/components/patterns/SaveState';
 import { Checklist, FormColumns, InputField, SelectField } from '@web/features/catalog/fields';
 import { useCurrencySign } from '@web/features/catalog/useCurrencySign';
 import { couponCode } from '@core/catalog/facts';
 import { useSetRoute } from '@web/router/RouterProvider';
 import { useAppNotices } from '@web/providers/NoticesProvider';
+import { useUnsavedChanges } from '@web/providers/DirtyNavigationContext';
+import { ErrorState } from '@web/components/feedback/ErrorState';
 import { useRestClient } from '@web/providers/RestClientProvider';
 import { useServices } from '@core/queries/useServices';
 import { useCoupon, useCreateCoupon, useUpdateCoupon } from './coupon-queries';
@@ -103,7 +106,7 @@ export function CouponForm({ id: idStr }: Props) {
   const id = idStr != null ? Number(idStr) : undefined;
   const isEdit = !!id;
 
-  const { data: existing, isLoading } = useCoupon(id);
+  const { data: existing, isLoading, isError, error, refetch } = useCoupon(id);
   const createCoupon = useCreateCoupon();
   const updateCoupon = useUpdateCoupon();
 
@@ -153,6 +156,8 @@ export function CouponForm({ id: idStr }: Props) {
     }
   });
 
+  useUnsavedChanges(form.formState.isDirty && !createCoupon.isPending);
+
   const isSaving = createCoupon.isPending || updateCoupon.isPending;
   const title = isEdit ? existing?.code ?? __('Coupon', 'minpin') : __('New coupon', 'minpin');
 
@@ -164,6 +169,22 @@ export function CouponForm({ id: idStr }: Props) {
         { label: __('Coupon', 'minpin') },
       ]}>
         <FormSkeleton aside />
+      </Page>
+    );
+  }
+
+  if (isEdit && isError && !existing) {
+    return (
+      <Page title={__('Coupon', 'minpin')} breadcrumbs={[
+        { label: __('Overview', 'minpin'), to: { module: 'home' } },
+        { label: __('Coupons', 'minpin'), to: { module: 'coupons', view: 'list' } },
+        { label: __('Coupon', 'minpin') },
+      ]}>
+        <ErrorState
+          title={__('This coupon could not be opened.', 'minpin')}
+          message={error?.message}
+          onRetry={() => void refetch()}
+        />
       </Page>
     );
   }
@@ -187,7 +208,7 @@ export function CouponForm({ id: idStr }: Props) {
         <PageFooter>
           <StickyActionBar
             dirty={form.formState.isDirty}
-            info={form.formState.isDirty ? <strong>{__('Unsaved changes', 'minpin')}</strong> : __('All changes saved', 'minpin')}
+            info={<SaveState dirty={form.formState.isDirty} isNew={!isEdit} />}
             actions={[
               {
                 id: 'cancel',

@@ -17,6 +17,7 @@ final class AddonAccess
     /** Asked on plugins_loaded, so the filter has to be there earlier: from an mu-plugin. */
     public static function isAllowed(string $id): bool
     {
+        // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- The constant starts with minpin_.
         return apply_filters(self::FILTER, true, $id) !== false;
     }
 }

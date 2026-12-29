@@ -204,15 +204,15 @@ export function createAvailabilityStore(apiClient) {
    *   most one entry per unique local time (GET /availability returns one raw
    *   slot per (time, employee) pair, so when no specific employee/location is
    *   selected the same local time can appear multiple times — this collapses
-   *   those down to the first slot for that time, keeping its employeeId/
-   *   locationId/startGmt/endGmt/seatsAvailable). When a specific employee or
+   *   those down to the cheapest slot for that time (the first of equal ones), keeping its
+   *   employeeId/locationId/startGmt/endGmt/seatsAvailable). When a specific employee or
    *   location IS selected, fetchSlots already filters server-side, so there's
    *   normally nothing to collapse.
    */
   function getSlotsForDate(date, accept = () => true) {
     const forDate = slots.value
       .filter((s) => s.date === date && accept(s))
-      .sort((a, b) => a.time.localeCompare(b.time));
+      .sort((a, b) => a.time.localeCompare(b.time) || (Number(a.price) || 0) - (Number(b.price) || 0));
     const seen = new Set();
     const deduped = [];
     for (const s of forDate) {

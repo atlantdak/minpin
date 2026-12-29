@@ -9,7 +9,9 @@ import type { ReservationDraft } from '@core/schemas/booking.schema';
 import { useOptionalBootPayload } from '@web/providers/BootProvider';
 import { PICKABLE } from '@core/queries/pickable';
 import { termsFor } from '@core/catalog/terms';
+import type { ServiceEntity } from '@core/schemas/services.schema';
 import { useServices } from '@web/features/services/service-queries';
+import { useBookableServices } from '@web/features/bookings/hooks/useBookableEmployees';
 import { SkTiles, Skeleton } from '@web/components/feedback/Skeleton';
 import { Button } from '@web/components/ui/Button';
 import { useMoneyFormatter } from '@web/components/ui/MoneyDisplay';
@@ -17,12 +19,13 @@ import { IconPlus, IconTrash2 } from '@web/components/ui/Icons';
 import { formatMinutes } from './bookingRowFormat';
 import { EMPTY_DRAFT } from './emptyReservationDraft';
 import { peopleRange, visitPrice } from './PeopleField';
-import { StepCard } from './StepCard';
+import { StepCard, type Needs } from './StepCard';
 import { NO_TIME, VisitTime, type VisitDraft, type VisitWish } from './VisitTime';
 import { isVisitReady, visitWhen } from './visitText';
 
 /** Past this many services the list gets a search field. */
 const SEARCH_FROM = 9;
+const NO_SERVICES: ServiceEntity[] = [];
 
 interface Props {
   /** The full list, on every change and once on mount. */
@@ -32,11 +35,13 @@ interface Props {
   /** Which step of the page is open on a phone. */
   openStep?: number;
   onOpenStep?: (step: number) => void;
+  /** What is missing, when Create was pressed too early: the visit, its step (1 or 2) and the words. */
+  missing?: (Needs & { visit: number; step: number }) | null;
   /** What the first visit should become once its service is known. */
   wish?: VisitWish;
 }
 
-export function ReservationBuilder({ onChange, rowErrors, openStep = 1, onOpenStep = () => {}, wish }: Props) {
+export function ReservationBuilder({ onChange, rowErrors, openStep = 1, onOpenStep = () => {}, missing = null, wish }: Props) {
   const boot = useOptionalBootPayload();
   const siteTimeZone = boot?.env.timezone ?? 'UTC';
   const locale = boot?.env.localeBcp47 ?? 'en-US';
@@ -47,7 +52,7 @@ export function ReservationBuilder({ onChange, rowErrors, openStep = 1, onOpenSt
   const [active, setActive] = useState(0);
   const [search, setSearch] = useState('');
   const { data: servicesPage, isError: servicesFailed } = useServices(PICKABLE);
-  const services = servicesPage?.items ?? [];
+  const services = useBookableServices(servicesPage?.items ?? NO_SERVICES);
 
   useEffect(() => {
     onChange(visits);
@@ -62,6 +67,12 @@ export function ReservationBuilder({ onChange, rowErrors, openStep = 1, onOpenSt
     onOpenStep(2);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rowErrors]);
+
+  useEffect(() => {
+    if (missing) setActive(missing.visit);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [missing?.press]);
+  const needsOf = (step: number) => (missing?.step === step && missing.visit === active ? missing : null);
 
   const change = (next: VisitDraft[]) => {
     setVisits(next);
@@ -142,6 +153,7 @@ export function ReservationBuilder({ onChange, rowErrors, openStep = 1, onOpenSt
         done={visit.service_id > 0}
         open={openStep === 1}
         onOpen={() => onOpenStep(1)}
+        needs={needsOf(1)}
       >
         {services.length >= SEARCH_FROM && (
           <input
@@ -198,15 +210,18 @@ export function ReservationBuilder({ onChange, rowErrors, openStep = 1, onOpenSt
         done={isVisitReady(visit)}
         open={openStep === 2}
         onOpen={() => onOpenStep(2)}
+        needs={needsOf(2)}
       >
         {error && <p className="minpin-field-error" role="alert">{error.message}</p>}
         {visit.service_id > 0
           ? <VisitTime key={`${active}-${visit.service_id}`} draft={visit} service={service} siteTimeZone={siteTimeZone} locale={locale} wish={firstWish} onChange={patch} />
           : <p className="nb-note">{__('Pick a service first.', 'minpin')}</p>}
-        <Button variant="outline" size="control" className="nb-add" disabled={!isVisitReady(visit)} onClick={add}>
-          <IconPlus size={18} />
-          {__('Add another visit', 'minpin')}
-        </Button>
+        {isVisitReady(visit) && (
+          <Button variant="outline" size="control" className="nb-add" onClick={add}>
+            <IconPlus size={18} />
+            {__('Add another visit', 'minpin')}
+          </Button>
+        )}
       </StepCard>
     </div>
   );

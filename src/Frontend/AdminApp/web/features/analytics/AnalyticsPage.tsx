@@ -141,7 +141,7 @@ export function AnalyticsPage() {
           {select('period', __('Period', 'minpin'), period, PERIODS.map((p) => [p, periodName(p)]), choosePeriod)}
           {period === 'custom' && day('from', __('From', 'minpin'))}
           {period === 'custom' && day('to', __('To', 'minpin'))}
-          {select('group', __('Steps', 'minpin'), group, groups.map((g) => [g, groupName(g)]))}
+          {select('group', __('Group by', 'minpin'), group, groups.map((g) => [g, groupName(g)]))}
           {select('compare', __('Comparison', 'minpin'), compare ? '' : 'no', [['', __('With comparison', 'minpin')], ['no', __('No comparison', 'minpin')]])}
           {entity('service', __('Service', 'minpin'), __('All services', 'minpin'))}
           {entity('employee', __('Employee', 'minpin'), __('All employees', 'minpin'))}

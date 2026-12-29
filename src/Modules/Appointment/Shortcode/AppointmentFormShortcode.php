@@ -167,7 +167,7 @@ class AppointmentFormShortcode
             'restBase' => rest_url('minpin/v1'),
             'settings' => $this->getPublicSettings(),
             'locale' => str_replace('_', '-', determine_locale()),
-            'i18n' => (object) TextDomain::forModule('minpin-appointment-form'),
+            'i18n' => (object) TextDomain::forModule(FormTexts::all()),
         ];
 
         return sprintf(

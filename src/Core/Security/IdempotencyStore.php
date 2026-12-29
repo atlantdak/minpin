@@ -2,12 +2,14 @@
 
 declare(strict_types=1);
 
+// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- Our own tables, which WordPress has no functions for; joined to the text are only names of tables and conditions from the code.
 // phpcs:disable WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Values go through prepare(); what is joined to the text is names of tables and columns from the code.
 // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Messages for the log and for JSON answers, not HTML.
 
 namespace MinPin\Core\Security;
 
 use Closure;
+use MinPin\Core\Log;
 
 class IdempotencyStore
 {
@@ -275,7 +277,7 @@ class IdempotencyStore
 
         // wpdb reports a failed query by returning false, not by throwing.
         if ($deleted === false) {
-            error_log('MinPin idempotency release failed: ' . $wpdb->last_error);
+            Log::error('MinPin idempotency release failed: ' . $wpdb->last_error);
         }
     }
 

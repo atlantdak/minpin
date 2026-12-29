@@ -33,7 +33,7 @@ final class EmailSender
             => (bool) apply_filters('minpin_mailer', new Mailer())->send($to, $subject, $html, $attachments);
     }
 
-    public function isOn(EmailDefinition $definition): bool
+    public static function isOn(EmailDefinition $definition): bool
     {
         return (bool) get_option(EmailOptions::name($definition->optionName, 'enable'), !$definition->isOffByDefault())
             && !apply_filters('minpin_prevent_' . $definition->optionName, false);

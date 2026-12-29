@@ -2,6 +2,7 @@
 import { __, sprintf } from '@wordpress/i18n';
 import type { AnalyticsGroup } from '@core/schemas/analytics.schema';
 import { siteToday } from '@web/features/bookings/filters/bookingDateRange';
+import { wallClock } from '@core/time/siteClock';
 
 export const PERIODS = ['today', 'yesterday', '7d', 'last-week', '30d', 'month', 'last-month', 'last-quarter', 'year', 'last-year', 'custom'] as const;
 export type Period = (typeof PERIODS)[number];
@@ -76,7 +77,7 @@ export function formatDays({ from, to }: Days, locale: string): string {
 export function formatPart(part: Days, group: AnalyticsGroup, locale: string, long = false): string {
   const options = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale, { ...o, timeZone: 'UTC' }).format(utc(part.from));
   switch (group) {
-    case 'hour': return part.from.slice(11, 16);
+    case 'hour': return wallClock(part.from.slice(11, 16));
     case 'day': return options(long ? { weekday: 'short', day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short' });
     case 'week': return long
       ? new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', timeZone: 'UTC' }).formatRange(utc(part.from), utc(part.to))

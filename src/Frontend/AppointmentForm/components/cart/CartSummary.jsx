@@ -8,7 +8,7 @@ import { MAX_SERVICES, chosenItems, isComplete, overlappingPair, peopleLabel, pe
 import styles from '../../styles/cart.module.css';
 
 /** @param {{ onAdd?: () => void }} props onAdd — only when the site takes several services in one booking */
-export function CartSummary({ title = __('Booking Summary', 'minpin'), cart, services, employees = [], coupon, settings, onRemoveItem, onEditItem, onAdd }) {
+export function CartSummary({ title = __('Booking Summary', 'minpin'), cart, services, employees = [], locations = [], coupon, settings, onRemoveItem, onEditItem, onAdd }) {
   const serviceOf = (item) => (services || []).find((s) => s.id === item.serviceId);
   const online = paysOnline(settings);
   const nameOf = (item) => {
@@ -27,6 +27,7 @@ export function CartSummary({ title = __('Booking Summary', 'minpin'), cart, ser
             serviceName={nameOf(item)}
             people={peopleRange(serviceOf(item)).max > 1 || item.capacity > 1 ? peopleLabel(serviceOf(item), item.capacity) : null}
             who={employees.find((e) => e.id === (item.employeeId || item.slotEmployeeId))?.name}
+            where={locations.find((l) => l.id === (item.locationId || item.slotLocationId))?.name}
             onEdit={onEditItem && item.serviceId ? () => onEditItem(i) : null}
             deposit={online ? serviceOf(item)?.deposit : null}
             settings={settings}

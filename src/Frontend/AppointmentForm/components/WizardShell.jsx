@@ -11,14 +11,14 @@ import styles from '../styles/wizard.module.css';
  * present one open. aside — the booking so far, beside the step where there is room for it.
  */
 export function WizardShell({
-  steps, currentStep, onPrev, onNext, onStep, canProceed, isSubmitting, contentRef, top, note, aside, valueOf, layout = 'steps', children,
+  steps, currentStep, onPrev, onNext, onStep, canProceed, missing, hint, isSubmitting, contentRef, top, note, aside, valueOf, layout = 'steps', children,
 }) {
   const content = <div ref={contentRef} class={styles.stepContent} tabIndex={-1}>{children}</div>;
   const nav = (more) => (
     <StepNavigation
       currentStep={currentStep} totalSteps={steps.length}
       onPrev={onPrev} onNext={onNext}
-      canProceed={canProceed} isSubmitting={isSubmitting} {...more}
+      canProceed={canProceed} missing={missing} hint={hint} isSubmitting={isSubmitting} {...more}
     />
   );
 

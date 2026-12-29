@@ -36,20 +36,20 @@ $minpin_facts = array_filter(
 ?>
 <div class="minpin-customer__booking">
 	<ul class="minpin-customer__visits">
-		<?php foreach ( $visits as $visit ) : ?>
+		<?php foreach ( $visits as $minpin_visit ) : ?>
 			<li>
 				<?php require __DIR__ . '/visit.php'; ?>
-				<?php if ( $visit['calendar'] ) : ?>
+				<?php if ( $minpin_visit['calendar'] ) : ?>
 					<?php
 					/* translators: 1: service, 2: date */
-					$minpin_calendar_label = sprintf( __( 'Add to calendar: %1$s, %2$s', 'minpin' ), $visit['service'], $visit['date'] );
+					$minpin_calendar_label = sprintf( __( 'Add to calendar: %1$s, %2$s', 'minpin' ), $minpin_visit['service'], $minpin_visit['date'] );
 					?>
 					<p aria-hidden="true"><?php esc_html_e( 'Add to calendar', 'minpin' ); ?></p>
 					<ul class="minpin-customer__links" aria-label="<?php echo esc_attr( $minpin_calendar_label ); ?>">
-						<li><a href="<?php echo esc_url( $visit['calendar']['google'] ); ?>" target="_blank" rel="noopener noreferrer">Google</a></li>
-						<li><a href="<?php echo esc_url( $visit['calendar']['file'] ); ?>" rel="nofollow">Apple</a></li>
-						<li><a href="<?php echo esc_url( $visit['calendar']['file'] ); ?>" rel="nofollow">Outlook</a></li>
-						<li><a href="<?php echo esc_url( $visit['calendar']['yahoo'] ); ?>" target="_blank" rel="noopener noreferrer">Yahoo</a></li>
+						<li><a href="<?php echo esc_url( $minpin_visit['calendar']['google'] ); ?>" target="_blank" rel="noopener noreferrer">Google</a></li>
+						<li><a href="<?php echo esc_url( $minpin_visit['calendar']['file'] ); ?>" rel="nofollow">Apple</a></li>
+						<li><a href="<?php echo esc_url( $minpin_visit['calendar']['file'] ); ?>" rel="nofollow">Outlook</a></li>
+						<li><a href="<?php echo esc_url( $minpin_visit['calendar']['yahoo'] ); ?>" target="_blank" rel="noopener noreferrer">Yahoo</a></li>
 					</ul>
 				<?php endif; ?>
 			</li>
@@ -76,10 +76,10 @@ $minpin_facts = array_filter(
 		?>
 	</h2>
 	<dl class="minpin-customer__facts">
-		<?php foreach ( $minpin_facts as $label => $value ) : ?>
+		<?php foreach ( $minpin_facts as $minpin_label => $minpin_value ) : ?>
 			<div>
-				<dt><?php echo esc_html( $label ); ?></dt>
-				<dd><?php echo $value; // phpcs:ignore WordPress.Security.EscapeOutput -- escaped above ?></dd>
+				<dt><?php echo esc_html( $minpin_label ); ?></dt>
+				<dd><?php echo wp_kses_post( $minpin_value ); ?></dd>
 			</div>
 		<?php endforeach; ?>
 	</dl>

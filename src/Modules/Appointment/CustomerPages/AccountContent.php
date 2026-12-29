@@ -27,7 +27,8 @@ final class AccountContent
         if ($userId === 0) {
             return Template::render('login', [
                 'account_url' => $this->addresses->account(),
-                'is_failed'   => isset($_GET[AccountAddresses::LOGIN_FAILED]),
+                // phpcs:ignore WordPress.Security.NonceVerification -- Only shows a message.
+            'is_failed'   => isset($_GET[AccountAddresses::LOGIN_FAILED]),
             ]);
         }
 

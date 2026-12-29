@@ -137,6 +137,7 @@ class SettingsController extends WP_REST_Controller
         }
         if (!$handler instanceof AbstractFieldGroupHandler) {
             // An add-on's own handler does not say which fields it changed.
+            // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- The constant starts with minpin_.
             do_action(AuditTrail::SETTINGS_CHANGED, $handler->groupId(), []);
         }
         return new WP_REST_Response($result, 200);
@@ -182,6 +183,7 @@ class SettingsController extends WP_REST_Controller
         if ($result instanceof WP_Error) {
             return $result;
         }
+        // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- The constant starts with minpin_.
         do_action(AuditTrail::SETTINGS_CHANGED, $handler->groupId() . '/' . $request->get_param('child'), []);
         return new WP_REST_Response($result, 200);
     }

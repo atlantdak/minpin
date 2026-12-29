@@ -1,6 +1,7 @@
 /* admin-calendar.css — the bookings calendar: day, week, month. */
 
-.minpin-app .cal { --hour: 88px; }
+/* --off: nobody works here. The same hatching in the day, the week, the month and the legend. */
+.minpin-app .cal { --hour: 88px; --off: repeating-linear-gradient(135deg, var(--line) 0 1px, transparent 1px 7px), color-mix(in srgb, var(--surface-sunken) 55%, transparent); }
 /* Narrow: List / Calendar takes its own row above the toolbar. */
 .minpin-app .cal-switch { margin-bottom: var(--s-3); }
 
@@ -79,7 +80,7 @@
 
 /* ── Time axis ────────────────────────────────────────────── */
 .minpin-app .cal-grid {
-  --axis: 64px;
+  --axis: 72px;
   overflow: auto;
   max-height: max(360px, calc(100dvh - var(--host-bar) - 210px));
   border: 1px solid var(--line);
@@ -94,12 +95,12 @@
 .minpin-app .cal-grid__corner { position: sticky; inset-inline-start: 0; z-index: 1; background: var(--surface); }
 .minpin-app .cal-grid__head { display: flex; align-items: center; gap: var(--s-2); min-width: 0; padding: var(--s-2); border-inline-start: 1px solid var(--line-soft); }
 .minpin-app .cal-who { display: grid; min-width: 0; line-height: 1.3; }
-.minpin-app .cal-who > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.minpin-app .cal-who > b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .minpin-app .cal-who b { color: var(--text); font-size: var(--t-body); font-weight: 600; }
 .minpin-app .cal-who small { color: var(--text-subtle); font-size: var(--t-meta); }
 .minpin-app .cal-grid__body { height: calc(var(--hour) * var(--hours)); }
 .minpin-app .cal-grid__axis { position: sticky; inset-inline-start: 0; z-index: 7; background: var(--surface); }
-.minpin-app .cal-grid__axis span { position: absolute; inset-inline: 0; padding: 2px var(--s-2) 0 0; color: var(--text-subtle); font-size: var(--t-meta); font-variant-numeric: tabular-nums; text-align: end; }
+.minpin-app .cal-grid__axis span { position: absolute; inset-inline: 0; padding: 2px var(--s-2) 0 0; color: var(--text-subtle); font-size: var(--t-meta); font-variant-numeric: tabular-nums; text-align: end; white-space: nowrap; }
 .minpin-app .cal-col {
   position: relative;
   overflow: hidden;
@@ -108,9 +109,9 @@
   background-size: 100% var(--hour);
 }
 .minpin-app :is(.cal-col__off, .cal-col__rest) { position: absolute; inset-inline: 0; }
-.minpin-app .cal-col__off { background: repeating-linear-gradient(135deg, var(--line-soft) 0 1px, transparent 1px 7px), color-mix(in srgb, var(--surface-sunken) 45%, transparent); }
+.minpin-app .cal-col__off { overflow: hidden; padding: 3px var(--s-2); background: var(--off); color: var(--text-subtle); font-size: var(--t-meta); }
 .minpin-app .cal-col__rest { padding: 3px var(--s-2); border-block: 1px dashed var(--line-strong); background: var(--surface-muted); color: var(--text-subtle); font-size: var(--t-meta); }
-.minpin-app .cal-col__now { position: absolute; z-index: 5; inset-inline: 0; border-top: 2px solid var(--error-mark); pointer-events: none; }
+.minpin-app .cal-col__now { position: absolute; z-index: 1; inset-inline: 0; border-top: 2px solid var(--error-mark); pointer-events: none; }
 .minpin-app .cal-col__now::before { content: ""; position: absolute; top: -5px; inset-inline-start: 0; width: 8px; height: 8px; border-radius: var(--radius-pill); background: var(--error-mark); }
 .minpin-app .cal-free { position: absolute; z-index: 1; inset: 0; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
 .minpin-app .cal .cal-free:focus-visible { outline-offset: -2px; }
@@ -176,11 +177,10 @@
 .minpin-app .cal-week tbody th { border-top: 1px solid var(--line-soft); }
 .minpin-app .cal-week__who { display: flex; align-items: center; gap: var(--s-2); padding: var(--s-3) var(--s-2); color: var(--text); font-size: var(--t-body); line-height: 1.3; overflow-wrap: anywhere; }
 .minpin-app .cal-week__who b { min-width: 0; font-weight: 600; }
-.minpin-app td[data-off] { background: color-mix(in srgb, var(--surface-sunken) 45%, transparent); }
+.minpin-app td[data-off] { background: var(--off); }
 .minpin-app .cal-cell { display: flex; flex-direction: column; gap: 3px; height: 100%; min-height: 108px; padding: var(--s-1); }
-.minpin-app .cal-cell__hours { overflow: hidden; padding: 0 3px; color: var(--text-subtle); font-size: var(--t-label); text-overflow: ellipsis; white-space: nowrap; }
+.minpin-app .cal-cell__hours { padding: 0 3px; color: var(--text-subtle); font-size: var(--t-label); line-height: 1.3; }
 .minpin-app .cal-cell__note { padding: 0 6px; color: var(--text-subtle); font-size: var(--t-meta); overflow-wrap: anywhere; }
-.minpin-app .cal-month td[data-closed] { background: repeating-linear-gradient(135deg, var(--line-soft) 0 1px, transparent 1px 7px), color-mix(in srgb, var(--surface-sunken) 45%, transparent); }
 .minpin-app .cal-dates { display: grid; gap: var(--s-2); margin: var(--s-3) 0 0; padding: 0; color: var(--text-subtle); font-size: var(--t-body); list-style: none; }
 .minpin-app .cal-dates li { margin: 0; overflow-wrap: anywhere; }
 .minpin-app .cal-dates b { color: var(--text); font-weight: 600; }
@@ -205,7 +205,10 @@
 .minpin-app .cal-days .cal-more { min-height: var(--tap); }
 
 .minpin-app .cal-month thead th { padding: var(--s-2); color: var(--text-subtle); font-size: var(--t-meta); font-weight: 600; }
-.minpin-app .cal-month td[data-other] { background: color-mix(in srgb, var(--surface-sunken) 45%, transparent); }
+/* A day of the next month is pale, not grey: grey means that nobody works. */
+.minpin-app .cal-month td[data-other] .cal-date b { color: var(--text-muted); font-weight: 400; }
+.minpin-app .cal-month td[data-other] .cal-date__load { visibility: hidden; }
+.minpin-app .cal-month td[data-other] .cal-chip { --tint: none; }
 .minpin-app .cal-date { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px; width: 100%; min-height: 32px; padding: 3px 6px; border: 0; border-radius: var(--radius-control); background: none; color: var(--text); font: inherit; font-size: var(--t-body); cursor: pointer; }
 .minpin-app .cal-date:hover { background: var(--surface-muted); }
 .minpin-app .cal-date b { font-weight: 600; }
@@ -213,6 +216,14 @@
 .minpin-app .cal-date[data-today] b { min-width: 24px; padding: 2px 5px; border-radius: var(--radius-pill); background: var(--brand-fill); color: #fff; text-align: center; }
 .minpin-app .cal-date__load { flex: 0 0 100%; height: 4px; overflow: hidden; border-radius: 2px; }
 .minpin-app .cal-date__load i { display: block; height: 100%; border-radius: 2px; background: var(--brand-mark); }
+
+/* ── Legend ───────────────────────────────────────────────── */
+.minpin-app .cal-legend { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-4); margin: var(--s-3) 0 0; padding: 0; color: var(--text-subtle); font-size: var(--t-body); list-style: none; }
+.minpin-app .cal-legend li { display: inline-flex; align-items: center; gap: var(--s-2); margin: 0; }
+.minpin-app .cal-legend i { flex: none; width: 24px; min-height: 16px; height: 16px; padding: 0; cursor: default; }
+.minpin-app .cal-legend i:hover { box-shadow: none; }
+.minpin-app .cal-legend .cal-legend__off { border: 1px solid var(--line-strong); border-radius: var(--radius-control); background: var(--off); }
+.minpin-app .cal-legend .cal-legend__load { min-height: 0; height: 4px; border-radius: 2px; background: var(--brand-mark); }
 
 /* ── Card, filters, move ──────────────────────────────────── */
 .minpin-app .cal-card { display: grid; gap: var(--s-3); width: 300px; max-width: 100%; padding: var(--s-4); font-size: var(--t-body); }

@@ -87,6 +87,7 @@ final class WpSettingsEnvironment implements SettingsEnvironmentInterface
         return self::decode(Currencies::shared()->symbol($code));
     }
 
+    // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound, WordPress.WP.I18n.TextDomainMismatch -- The same lists, hooks and translations as on the General settings screen of WordPress.
     public function dateFormatPresets(): array
     {
         return self::formatList(apply_filters(
@@ -99,6 +100,7 @@ final class WpSettingsEnvironment implements SettingsEnvironmentInterface
     {
         return self::formatList(apply_filters('time_formats', [__('g:i a', 'default'), 'g:i A', 'H:i']));
     }
+    // phpcs:enable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound, WordPress.WP.I18n.TextDomainMismatch
 
     public function formatNow(string $format): string
     {

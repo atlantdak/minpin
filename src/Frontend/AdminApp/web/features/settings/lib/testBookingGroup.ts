@@ -57,7 +57,7 @@ export function bookingGroup({ withPayment = false, paymentWorks = false, siteRe
             key: 'user_can_cancel_booking',
             type: 'toggle',
             label: 'Customers can cancel online',
-            help: 'Standard emails to customers get a cancel link. Customers can cancel until the appointment starts.',
+            help: 'Emails to customers get a Cancel booking button.',
             default: false,
           }),
         ],

@@ -24,12 +24,12 @@ export function freeSlotsByDay(slots: readonly AvailabilitySlot[], zone: string)
 /** The visit has begun: staff may still record it. */
 export const hasStarted = (slot: AvailabilitySlot, now: number = Date.now()): boolean => Date.parse(slot.start_gmt) < now;
 
-/** "Sat" and "Dec 26" of a calendar day. */
-export function dayNames(day: string, locale: string): { weekday: string; date: string } {
+/** "Sat" and "Dec 26" of a calendar day; "Dec 26, 2025" when it is not of this year. */
+export function dayNames(day: string, locale: string, thisYear: number = new Date().getFullYear()): { weekday: string; date: string } {
   const at = Date.parse(`${day}T12:00:00Z`);
   const format = (options: Intl.DateTimeFormatOptions) =>
     new Intl.DateTimeFormat(locale, { ...options, timeZone: 'UTC' }).format(at);
-  return { weekday: format({ weekday: 'short' }), date: format({ month: 'short', day: 'numeric' }) };
+  return { weekday: format({ weekday: 'short' }), date: format({ month: 'short', day: 'numeric', ...(day.startsWith(`${thisYear}-`) ? {} : { year: 'numeric' as const }) }) };
 }
 
 /** "HH:MM" plus minutes, on a 24-hour clock; '' for no time. */

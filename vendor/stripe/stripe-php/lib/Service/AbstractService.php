@@ -2,11 +2,18 @@
 
 namespace Stripe\Service;
 
+use Stripe\ApiRequestor;
+use Stripe\BaseStripeClient;
+use Stripe\StripeClient;
+use Stripe\Util\RequestOptions;
+
 /**
  * Abstract base class for all services.
  */
 abstract class AbstractService
 {
+    use SdkNamespaceTrait;
+
     /**
      * @var \Stripe\StripeClientInterface
      */
@@ -49,19 +56,26 @@ abstract class AbstractService
     }
 
     /**
-     * Translate null values to empty strings. For service methods,
-     * we interpret null as a request to unset the field, which
-     * corresponds to sending an empty string for the field to the
-     * API.
+     * Translate null values to empty strings for v1 API requests.
+     * For v1, we interpret null as a request to unset the field,
+     * which corresponds to sending an empty string in the
+     * form-encoded body.
+     *
+     * For v2, null values are preserved as-is so they serialize
+     * to JSON null, which is the v2 mechanism for clearing fields.
      *
      * @param null|array $params
+     * @param 'v1'|'v2' $apiMode
      */
-    private static function formatParams($params)
+    private static function formatParams($params, $apiMode)
     {
         if (null === $params) {
             return null;
         }
-        \array_walk_recursive($params, function (&$value, $key) {
+        if ('v2' === $apiMode) {
+            return $params;
+        }
+        \array_walk_recursive($params, static function (&$value, $key) {
             if (null === $value) {
                 $value = '';
             }
@@ -70,24 +84,101 @@ abstract class AbstractService
         return $params;
     }
 
-    protected function request($method, $path, $params, $opts)
-    {
-        return $this->getClient()->request($method, $path, static::formatParams($params), $opts);
+    protected function request(
+        $method,
+        $path,
+        #[\SensitiveParameter]
+        $params,
+        #[\SensitiveParameter]
+        $opts,
+        $schemas = null
+    ) {
+        $opts = RequestOptions::protect($opts);
+        $params = ApiRequestor::protectOAuthParams($path, $params);
+        $apiMode = \Stripe\Util\Util::getApiMode($path);
+        $params = self::formatParams($params, $apiMode);
+        if (null !== $schemas && isset($schemas['request_schema'])) {
+            $params = \Stripe\Util\Int64::coerceRequestParams($params, $schemas['request_schema']);
+        }
+
+        $client = $this->getClient();
+        if (!self::usesInternalClient($client)) {
+            return $client->request($method, $path, ApiRequestor::forExternalClientParams($params), RequestOptions::forExternalClient($opts));
+        }
+
+        return $this->scoped($client)->request($method, $path, $params, $opts);
     }
 
-    protected function requestStream($method, $path, $readBodyChunkCallable, $params, $opts)
-    {
-        return $this->getStreamingClient()->requestStream($method, $path, $readBodyChunkCallable, static::formatParams($params), $opts);
+    protected function requestStream(
+        $method,
+        $path,
+        $readBodyChunkCallable,
+        #[\SensitiveParameter]
+        $params,
+        #[\SensitiveParameter]
+        $opts
+    ) {
+        $opts = RequestOptions::protect($opts);
+        $params = ApiRequestor::protectOAuthParams($path, $params);
+        $apiMode = \Stripe\Util\Util::getApiMode($path);
+
+        $params = self::formatParams($params, $apiMode);
+        $client = $this->getStreamingClient();
+        if (!self::usesInternalClient($client)) {
+            return $client->requestStream($method, $path, $readBodyChunkCallable, ApiRequestor::forExternalClientParams($params), RequestOptions::forExternalClient($opts));
+        }
+
+        return $this->scoped($client)->requestStream($method, $path, $readBodyChunkCallable, $params, $opts);
     }
 
-    protected function requestCollection($method, $path, $params, $opts)
-    {
-        return $this->getClient()->requestCollection($method, $path, static::formatParams($params), $opts);
+    protected function requestCollection(
+        $method,
+        $path,
+        #[\SensitiveParameter]
+        $params,
+        #[\SensitiveParameter]
+        $opts,
+        $schemas = null
+    ) {
+        $opts = RequestOptions::protect($opts);
+        $params = ApiRequestor::protectOAuthParams($path, $params);
+        $apiMode = \Stripe\Util\Util::getApiMode($path);
+        $params = self::formatParams($params, $apiMode);
+        if (null !== $schemas && isset($schemas['request_schema'])) {
+            $params = \Stripe\Util\Int64::coerceRequestParams($params, $schemas['request_schema']);
+        }
+
+        $client = $this->getClient();
+        if (!self::usesInternalClient($client)) {
+            return $client->requestCollection($method, $path, ApiRequestor::forExternalClientParams($params), RequestOptions::forExternalClient($opts));
+        }
+
+        return $this->scoped($client)->requestCollection($method, $path, $params, $opts);
     }
 
-    protected function requestSearchResult($method, $path, $params, $opts)
-    {
-        return $this->getClient()->requestSearchResult($method, $path, static::formatParams($params), $opts);
+    protected function requestSearchResult(
+        $method,
+        $path,
+        #[\SensitiveParameter]
+        $params,
+        #[\SensitiveParameter]
+        $opts,
+        $schemas = null
+    ) {
+        $opts = RequestOptions::protect($opts);
+        $params = ApiRequestor::protectOAuthParams($path, $params);
+        $apiMode = \Stripe\Util\Util::getApiMode($path);
+        $params = self::formatParams($params, $apiMode);
+        if (null !== $schemas && isset($schemas['request_schema'])) {
+            $params = \Stripe\Util\Int64::coerceRequestParams($params, $schemas['request_schema']);
+        }
+
+        $client = $this->getClient();
+        if (!self::usesInternalClient($client)) {
+            return $client->requestSearchResult($method, $path, ApiRequestor::forExternalClientParams($params), RequestOptions::forExternalClient($opts));
+        }
+
+        return $this->scoped($client)->requestSearchResult($method, $path, $params, $opts);
     }
 
     protected function buildPath($basePath, ...$ids)
@@ -101,5 +192,20 @@ abstract class AbstractService
         }
 
         return \sprintf($basePath, ...\array_map('\urlencode', $ids));
+    }
+
+    /**
+     * Returns the client, tagged with the namespace this service was accessed through.
+     *
+     * @param mixed $client
+     */
+    private function scoped($client)
+    {
+        return $client->withSdkNamespace($this->sdkNamespace ?: 'not_applicable');
+    }
+
+    private static function usesInternalClient($client): bool
+    {
+        return \in_array(\get_class($client), [BaseStripeClient::class, StripeClient::class], true);
     }
 }

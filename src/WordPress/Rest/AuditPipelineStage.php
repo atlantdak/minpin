@@ -38,7 +38,7 @@ class AuditPipelineStage
             moduleType: AuditFields::MODULE,
             actorType: $actorType,
             diff: AuditFields::withoutPrivateValues($entityType, AuditDiff::diff($before, $after)),
-            userAgent: (string) ($_SERVER['HTTP_USER_AGENT'] ?? ''),
+            userAgent: sanitize_text_field(wp_unslash($_SERVER['HTTP_USER_AGENT'] ?? '')),
         );
     }
 }

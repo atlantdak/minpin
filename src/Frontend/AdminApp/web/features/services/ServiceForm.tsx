@@ -6,6 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Page } from '@web/components/layout/Page';
 import { FormSection } from '@web/components/patterns/FormSection';
 import { StickyActionBar } from '@web/components/patterns/StickyActionBar';
+import { SaveState } from '@web/components/patterns/SaveState';
 import { ColorPicker } from '@web/components/ui/ColorPicker';
 import { useMoneyFormatter } from '@web/components/ui/MoneyDisplay';
 import { useOptionalBootPayload } from '@web/providers/BootProvider';
@@ -16,6 +17,8 @@ import { useCurrencySign } from '@web/features/catalog/useCurrencySign';
 import { durationLabel } from '@core/catalog/facts';
 import { useSetRoute } from '@web/router/RouterProvider';
 import { useAppNotices } from '@web/providers/NoticesProvider';
+import { useUnsavedChanges } from '@web/providers/DirtyNavigationContext';
+import { ErrorState } from '@web/components/feedback/ErrorState';
 import {
   useService,
   useCreateService,
@@ -213,7 +216,7 @@ export function ServiceForm({ id: idStr }: Props) {
   const id = idStr != null ? Number(idStr) : undefined;
   const isEdit = !!id;
 
-  const { data: existing, isLoading } = useService(id);
+  const { data: existing, isLoading, isError, error, refetch } = useService(id);
   const createService = useCreateService();
   const updateService = useUpdateService();
 
@@ -282,6 +285,8 @@ export function ServiceForm({ id: idStr }: Props) {
     }
   });
 
+  useUnsavedChanges(form.formState.isDirty && !createService.isPending);
+
   const isSaving = createService.isPending || updateService.isPending;
   const title = isEdit ? existing?.name ?? __('Service', 'minpin') : __('New service', 'minpin');
 
@@ -293,6 +298,22 @@ export function ServiceForm({ id: idStr }: Props) {
         { label: __('Service', 'minpin') },
       ]}>
         <FormSkeleton aside />
+      </Page>
+    );
+  }
+
+  if (isEdit && isError && !existing) {
+    return (
+      <Page title={__('Service', 'minpin')} breadcrumbs={[
+        { label: __('Overview', 'minpin'), to: { module: 'home' } },
+        { label: __('Services', 'minpin'), to: { module: 'services', view: 'list' } },
+        { label: __('Service', 'minpin') },
+      ]}>
+        <ErrorState
+          title={__('This service could not be opened.', 'minpin')}
+          message={error?.message}
+          onRetry={() => void refetch()}
+        />
       </Page>
     );
   }
@@ -332,7 +353,7 @@ export function ServiceForm({ id: idStr }: Props) {
         <PageFooter>
           <StickyActionBar
             dirty={form.formState.isDirty}
-            info={form.formState.isDirty ? <strong>{__('Unsaved changes', 'minpin')}</strong> : __('All changes saved', 'minpin')}
+            info={<SaveState dirty={form.formState.isDirty} isNew={!isEdit} />}
             actions={[
               {
                 id: 'cancel',

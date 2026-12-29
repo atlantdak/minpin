@@ -17,6 +17,7 @@ use MinPin\Modules\Appointment\Rest\Payments\WebhookController;
 use MinPin\WordPress\Admin\Standalone\AppAddress;
 use MinPin\WordPress\Admin\Standalone\WordPressAccess;
 use MinPin\WordPress\Audit\AuditLogCleanup;
+use MinPin\WordPress\Addons\AddonFeed;
 use MinPin\WordPress\BotCheck\Turnstile;
 use MinPin\WordPress\Maintenance\ExpiredRowsCleanup;
 use MinPin\WordPress\Emails\Design\EmailDesignOption;
@@ -41,7 +42,7 @@ final class StoredData
         // Booking
         'minpin_default_time_step', 'minpin_time_step_alignment', 'minpin_confirmation_mode',
         'minpin_terms_page_id_for_acceptance', 'minpin_allow_multibooking', 'minpin_allow_coupons',
-        'minpin_user_can_cancel_booking', 'minpin_booking_cancellation_page', 'minpin_booking_cancelled_page',
+        'minpin_user_can_cancel_booking', 'minpin_cancel_notice_hours', 'minpin_booking_cancellation_page', 'minpin_booking_cancelled_page',
         'minpin_customer_account_creation_mode', 'minpin_customer_account_page',
         'minpin_country', 'minpin_currency', 'minpin_currency_position',
         'minpin_decimal_separator', 'minpin_thousand_separator', 'minpin_number_of_decimals',
@@ -123,7 +124,7 @@ final class StoredData
     /** @return list<string> */
     public static function transients(): array
     {
-        $names = [Turnstile::PROBLEM];
+        $names = [Turnstile::PROBLEM, AddonFeed::KEPT];
         foreach (PaymentMethods::core() as $method) {
             array_push($names, ...$method->transients());
             $names[] = WebhookController::REJECTION_TRANSIENT . md5($method->id());

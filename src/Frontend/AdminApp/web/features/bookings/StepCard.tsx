@@ -11,6 +11,12 @@ import { IconCheck } from '@web/components/ui/Icons';
 
 export const PHONE_STEPS_QUERY = '(max-width: 700px)';
 
+export interface Needs {
+  text: string;
+  /** Grows with every press: the page comes back to the step each time. */
+  press: number;
+}
+
 interface Props {
   number: number;
   title: string;
@@ -19,10 +25,12 @@ interface Props {
   done?: boolean;
   open: boolean;
   onOpen: () => void;
+  /** Create was pressed too early and this step is the first one missing: what it needs. */
+  needs?: Needs | null;
   children: React.ReactNode;
 }
 
-export function StepCard({ number, title, hint, done = false, open, onOpen, children }: Props) {
+export function StepCard({ number, title, hint, done = false, open, onOpen, needs = null, children }: Props) {
   const isPhone = useMediaQuery(PHONE_STEPS_QUERY);
   const id = useId();
   const heading = useRef<HTMLHeadingElement>(null);
@@ -38,8 +46,15 @@ export function StepCard({ number, title, hint, done = false, open, onOpen, chil
     wasOpen.current = open;
   }, [open, isPhone]);
 
+  const press = needs?.press;
+  useEffect(() => {
+    if (press === undefined) return;
+    heading.current?.focus({ preventScroll: true });
+    heading.current?.closest('section')?.scrollIntoView?.({ block: 'start' });
+  }, [press]);
+
   return (
-    <section className="nb-step" aria-labelledby={id} data-done={done ? 'true' : undefined}>
+    <section className="nb-step" aria-labelledby={id} data-done={done ? 'true' : undefined} data-needs={needs ? 'true' : undefined}>
       <div className="nb-step__hd">
         <span className="nb-step__no" aria-hidden="true">{done ? <IconCheck size={16} /> : number}</span>
         <div className="nb-step__names">
@@ -57,7 +72,10 @@ export function StepCard({ number, title, hint, done = false, open, onOpen, chil
           </Button>
         )}
       </div>
-      <div className="nb-step__bd" hidden={!shown}>{children}</div>
+      <div className="nb-step__bd" hidden={!shown}>
+        {needs && <p className="nb-step__needs" role="alert">{needs.text}</p>}
+        {children}
+      </div>
     </section>
   );
 }

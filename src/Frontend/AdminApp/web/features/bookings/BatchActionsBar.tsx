@@ -41,7 +41,8 @@ export function eligibleForStatus(
 ): number[] {
   return ids.filter((id) => {
     const status = statusById.get(id);
-    return status !== undefined && BOOKING_TRANSITIONS[status].includes(target);
+    // A finished visit goes back to Confirmed one at a time, on its own page.
+    return status !== undefined && !(status === 'completed' && target === 'confirmed') && BOOKING_TRANSITIONS[status].includes(target);
   });
 }
 

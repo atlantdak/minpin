@@ -7,22 +7,18 @@ namespace MinPin\Modules\Appointment\Reports;
 /**
  * What counts as revenue, and of which day. Every amount in the analytics comes from lines().
  *
- * Today it is the rule of the Overview (OverviewReportService::revenue()): the completed payments
- * of a booking less its completed refunds, all on the day the booking was made.
- *
- * To count money on the day it moved, change the two constants below to
- *   COALESCE(p.date_processed_gmt, p.date_created_gmt)
- *   COALESCE(f.date_completed_gmt, f.date_created_gmt)
- * and the sentence in definition().
+ * Money counts on the day it moved: a payment on the day it was received, a refund on the day it
+ * was given back. The Overview (RevenueByDay) and the Payments totals (PaymentListQuery) use the
+ * same two dates.
  */
 final class RevenueRule
 {
-    private const PAID_ON     = 'b.date_created_gmt';
-    private const REFUNDED_ON = 'b.date_created_gmt';
+    private const PAID_ON     = 'p.list_date_gmt';
+    private const REFUNDED_ON = 'COALESCE(f.date_completed_gmt, f.date_created_gmt)';
 
     public static function definition(): string
     {
-        return __('Completed payments less refunds. All the money of a booking counts on the day the booking was made, not on the day it was paid.', 'minpin');
+        return __('Completed payments less refunds. A payment counts on the day it was received, a refund on the day it was given back.', 'minpin');
     }
 
     /**

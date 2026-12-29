@@ -52,6 +52,7 @@ final class BrandIcons
 
     public function printFavicon(): void
     {
+        // phpcs:ignore WordPress.Security.NonceVerification -- Reads which screen this is, changes nothing.
         if (!ThemeAttribute::isMinPinScreen($_GET)) {
             return;
         }
@@ -73,6 +74,7 @@ final class BrandIcons
 
     public function filterViewport(string $viewport): string
     {
+        // phpcs:ignore WordPress.Security.NonceVerification -- Reads which screen this is, changes nothing.
         if (!ThemeAttribute::isMinPinScreen($_GET) || \str_contains($viewport, 'viewport-fit')) {
             return $viewport;
         }

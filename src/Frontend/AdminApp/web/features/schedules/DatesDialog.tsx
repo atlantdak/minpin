@@ -10,7 +10,7 @@ import { useAppNotices } from '@web/providers/NoticesProvider';
 import { useOptionalBootPayload } from '@web/providers/BootProvider';
 import { siteToday } from '@web/features/bookings/filters/bookingDateRange';
 import { formatSiteTime, formatWhenPrimary } from '@web/features/bookings/bookingRowFormat';
-import { TimeBlockRow } from './TimeBlockRow';
+import { TimeBlockRow, lacksPlace } from './TimeBlockRow';
 import { newBlock, type ScheduleBlock } from './schedule-schema';
 import { affectedBy, blocksToHours, EVERYONE, hoursToBlocks, useSaveException, type Affected, type ScheduleException } from './exceptions';
 import type { LocationOption } from './schedule-queries';
@@ -45,6 +45,7 @@ export function DatesDialog({ initial, employee, allLocations, locations, defaul
   const [to, setTo] = useState(initial?.end_date ?? today);
   const [blocks, setBlocks] = useState<ScheduleBlock[]>(initial?.type === 'hours' ? hoursToBlocks(initial.hours) : [newBlock(defaultLocationId)]);
   const [error, setError] = useState<string | null>(null);
+  const [showMissing, setShowMissing] = useState(false);
   const [affected, setAffected] = useState<Affected | null>(null);
 
   // The answer was about the dates as they were sent.
@@ -54,6 +55,10 @@ export function DatesDialog({ initial, employee, allLocations, locations, defaul
 
   const submit = () => {
     setError(null);
+    if (kind === 'hours' && blocks.some((b) => lacksPlace(b, locations))) {
+      setShowMissing(true);
+      return;
+    }
     save.mutate({
       id: initial?.id,
       employee_id: everyone ? EVERYONE : employee.id,
@@ -85,7 +90,7 @@ export function DatesDialog({ initial, employee, allLocations, locations, defaul
       description={everyone ? undefined : employee.name}
       footer={(
         <>
-          <button type="button" className="btn" onClick={onClose}>{__('Cancel', 'minpin')}</button>
+          <button type="button" className="btn btn--outline" onClick={onClose}>{__('Cancel', 'minpin')}</button>
           <button type="button" className="btn btn--primary" disabled={save.isPending || !from || !to} onClick={submit}>
             {save.isPending ? __('Saving…', 'minpin') : affected ? __('Save anyway', 'minpin') : __('Save', 'minpin')}
           </button>
@@ -147,6 +152,7 @@ export function DatesDialog({ initial, employee, allLocations, locations, defaul
                 block={block}
                 locations={locations}
                 timedOnly
+                showMissing={showMissing}
                 onChange={(updated) => edit(setBlocks)(blocks.map((b) => (b.key === block.key ? updated : b)))}
                 onRemove={() => edit(setBlocks)(blocks.filter((b) => b.key !== block.key))}
               />

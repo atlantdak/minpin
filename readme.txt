@@ -101,7 +101,7 @@ They sign in, but work in the MinPin panel and see only what their role allows.
 
 = Which languages are there? =
 
-The booking form, the emails and the panel are in English, German, Spanish, French, Italian, Greek, Ukrainian and Russian.
+The booking form, the emails and the panel are written in English and translated into German, Spanish, French, Italian, Greek, Ukrainian and Russian. WordPress installs a translation by itself as soon as the team of your language has approved it on translate.wordpress.org. There you can also help with another language.
 
 = Which shortcodes are there? =
 
@@ -141,12 +141,12 @@ MinPin connects to other services only after an administrator turns them on and 
 = List of add-ons on the website of MinPin =
 
 When an administrator opens Settings > Add-ons, your site reads a public file with the names, versions and prices of the add-ons from minpin.kishkin.dev and keeps it for half a day. Nothing about your site, bookings or customers is in the request, only the version of MinPin; like any request, it comes from the IP address of your server.
-Purchases and refunds: https://minpin.kishkin.dev/refund-policy/ Privacy: https://minpin.kishkin.dev/privacy-policy/
+Terms: https://minpin.kishkin.dev/terms/ Refunds: https://minpin.kishkin.dev/refund-policy/ Privacy: https://minpin.kishkin.dev/privacy-policy/
 
 = Stripe =
 
 Off by default. Takes payments by card. When a customer pays online, the payment form loads a script from js.stripe.com, and Stripe gets the card details, the IP address and technical data about the browser. Your site sends Stripe the amount, the currency and the number of the booking, and asks it about payments and refunds.
-Terms: https://stripe.com/legal/consumer Privacy: https://stripe.com/privacy
+Terms: https://stripe.com/legal/ssa Privacy: https://stripe.com/privacy
 
 = PayPal =
 
@@ -165,7 +165,7 @@ Terms: https://www.cloudflare.com/website-terms/ Privacy: https://www.cloudflare
 
 == Source code ==
 
-The scripts in `assets/js` are built from the sources in `src/Frontend`, which are in the plugin. To build them: `npm ci --legacy-peer-deps`, then `npm run build`. The same code is on GitHub: https://github.com/atlantdak/minpin
+The scripts in `assets/js/admin-spa` and `assets/js/appointment-form` are built from the sources in `src/Frontend`, which are in the plugin. To build them: `npm ci --legacy-peer-deps`, then `npm run build`. The scripts in `assets/js/blocks` are sources themselves. The libraries inside the built scripts and their licenses are listed in `licenses.md` next to each script; the PHP libraries in `vendor` keep their license files. The same code is on GitHub: https://github.com/atlantdak/minpin
 
 == Copyright ==
 

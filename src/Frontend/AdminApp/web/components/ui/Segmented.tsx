@@ -1,5 +1,5 @@
 // src/Frontend/AdminApp/web/components/ui/Segmented.tsx
-import React from 'react';
+import React, { useLayoutEffect, useRef } from 'react';
 
 export interface SegmentedOption {
   id: string;
@@ -16,10 +16,39 @@ interface Props {
   ariaLabel?: string;
 }
 
-/** One choice out of a few, all in sight. On phone the segments share the full width equally. */
+/** True when a name of a segment is wider than the segment or takes a second line. */
+const isCut = (seg: HTMLElement): boolean =>
+  [...seg.children].some((item) => item.scrollWidth > item.clientWidth + 1 || [...item.children].some((part) => {
+    const { offsetWidth, offsetHeight } = part as HTMLElement;
+    return offsetWidth > item.clientWidth - 4 || offsetHeight > parseFloat(getComputedStyle(part).lineHeight) * 1.6;
+  }));
+
+/**
+ * One choice out of a few, all in sight. On phone the segments share the full width equally; in a
+ * language with longer words they take even rows (`data-rows` holds how many segments there are).
+ */
 export function Segmented({ options, value, onChange, ariaLabel }: Props) {
+  const ref = useRef<HTMLDivElement>(null);
+  const words = options.map((option) => `${option.label} ${option.count ?? ''}`).join('|');
+
+  useLayoutEffect(() => {
+    const seg = ref.current;
+    if (!seg || typeof ResizeObserver === 'undefined') return;
+    let width = -1;
+    const fit = () => {
+      if (seg.clientWidth === width) return;
+      width = seg.clientWidth;
+      seg.removeAttribute('data-rows');
+      if (isCut(seg)) seg.setAttribute('data-rows', String(seg.children.length));
+    };
+    const observer = new ResizeObserver(fit);
+    observer.observe(seg);
+    fit();
+    return () => observer.disconnect();
+  }, [words]);
+
   return (
-    <div className="seg" role="group" aria-label={ariaLabel}>
+    <div ref={ref} className="seg" role="group" aria-label={ariaLabel}>
       {options.map((option) => (
         <button
           key={option.id}

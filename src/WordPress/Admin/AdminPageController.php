@@ -27,6 +27,7 @@ final class AdminPageController
      */
     public function renderPage(): void
     {
+        // phpcs:ignore WordPress.Security.NonceVerification -- Reads which screen this is, changes nothing.
         $resolution = $this->resolver->resolve($_GET);
         $payload = $this->builder->build(
             contributors: $this->contributors,

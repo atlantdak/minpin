@@ -15,6 +15,7 @@ import type { AuditLogFilters as Filters, AuditLogItem } from '@core/schemas/aud
 import { formatSiteLongDate, utcIsoToSiteWallTime } from '@core/time/siteTime';
 import { AuditLogFilters } from './AuditLogFilters';
 import { actionName, authorName, changeLines, recordName, recordRoute, recordTitle } from './auditLogText';
+import { wallClock } from '@core/time/siteClock';
 
 /** filter => its name in the address */
 const PARAMS: Record<keyof Filters, string> = { author: 'author', entity_type: 'record', action: 'act', from: 'from', to: 'to' };
@@ -100,7 +101,7 @@ export function AuditLogPage() {
     if (days[days.length - 1]?.day !== date) {
       days.push({ day: date, title: formatSiteLongDate(item.created_at_gmt, timeZone, locale), rows: [] });
     }
-    days[days.length - 1].rows.push({ item, time });
+    days[days.length - 1].rows.push({ item, time: wallClock(time) });
   }
 
   return (

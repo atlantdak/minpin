@@ -20,7 +20,7 @@ const RETRIES = 3;
 function useRefreshMoney() {
   const queryClient = useQueryClient();
   return () => {
-    for (const key of ['bookings', 'payments', 'overview']) void queryClient.invalidateQueries({ queryKey: [key] });
+    for (const key of ['bookings', 'payments', 'overview', 'customers']) void queryClient.invalidateQueries({ queryKey: [key] });
   };
 }
 

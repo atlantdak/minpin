@@ -37,9 +37,10 @@ export function HardDeleteDialog({ bookingId, onDelete, onClose }: Props) {
       size="sm"
       footer={
         <>
-          <button type="button" onClick={onClose}>{__('Cancel', 'minpin')}</button>
+          <button type="button" className="btn btn--outline" onClick={onClose}>{__('Cancel', 'minpin')}</button>
           <button
             type="button"
+            className="btn btn--danger"
             disabled={!checked}
             onClick={() => void handleSubmit()}
           >

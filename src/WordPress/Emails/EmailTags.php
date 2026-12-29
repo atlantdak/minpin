@@ -9,6 +9,7 @@ use MinPin\Core\Payments\OfflinePayments;
 use MinPin\Core\Payments\Payment;
 use MinPin\Modules\Appointment\Entities\Booking;
 use MinPin\Modules\Appointment\Entities\Reservation;
+use MinPin\Modules\Appointment\Enums\CancelReason;
 use MinPin\WordPress\Admin\AdminAppUrl;
 use MinPin\WordPress\Emails\Design\BookingDetailsCard;
 use MinPin\WordPress\Emails\Design\EmailRenderEnvironmentInterface;
@@ -92,11 +93,23 @@ final class EmailTags
             'booking_edit_link'       => $isStaff ? $this->adminLink($email, __('Open in admin', 'minpin')) : null,
             'booking_payments'        => in_array($email->definition->key, self::WITH_PAYMENTS, true) ? $this->payments($email, $isAdmin) : null,
             'payment_instructions'    => $email->definition->key === 'customer_pending_booking' ? $this->instructions($email) : null,
+            'cancellation_reason'     => $email->definition->key === 'admin_cancelled_booking' ? self::reason($email) : null,
             'reservations_details'    => $this->details->items($email->visits),
             'cancelation_details'     => $email->definition->hasButton() ? ($email->hasCancelLink() ? $this->cancellation($email) : '') : null,
             'booking_cancel_link'     => $email->definition->hasButton() ? ($email->hasCancelLink() ? esc_url($this->cancelUrl($email)) : '') : null,
             default                   => null,
         };
+    }
+
+    /** What the customer chose and wrote on the cancellation page; '' when they said nothing. */
+    private static function reason(Email $email): string
+    {
+        $reason = $email->isSample
+            ? CancelReason::forCustomer()[0]->label()
+            : (string) $email->booking->getCancellation()?->reasonText();
+
+        /* translators: %s: why the booking was cancelled. */
+        return $reason === '' ? '' : nl2br(esc_html(sprintf(__('Reason: %s', 'minpin'), $reason)), false);
     }
 
     /** With several visits: the values of all, each once. */
@@ -180,7 +193,8 @@ final class EmailTags
             if (OfflinePayments::isPromise($payment)) {
                 $method = $this->lookups->paymentMethod($payment->getGateway());
 
-                return esc_html(__('Payment method', 'minpin') . ': ' . $method . ', ' . $payment->getAmount()->format())
+                return esc_html(__('Payment method', 'minpin') . ': ' . $method . ', ')
+                    . $this->format->price((float) $payment->getAmount()->getAmount(), $payment->getAmount()->getCurrency())
                     . '<br>' . nl2br(esc_html($this->lookups->instructions($payment->getGateway())));
             }
         }
@@ -190,7 +204,8 @@ final class EmailTags
 
     private function cancellation(Email $email): string
     {
-        return $this->cancelLink->isOn()
+        // Booked, or written about, later than customers may cancel: the page behind the link would refuse.
+        return $this->cancelLink->isOn() && ($email->isSample || $this->cancelLink->worksFor($email->booking))
             ? esc_html(__('Click the link below to cancel your booking.', 'minpin')) . '<br>'
                 . self::link($this->cancelUrl($email), __('Cancel your booking', 'minpin'))
             : '';

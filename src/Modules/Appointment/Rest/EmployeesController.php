@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace MinPin\Modules\Appointment\Rest;
 
 use MinPin\Core\DateTime\SiteClock;
+use MinPin\Core\Log;
 use MinPin\Modules\Appointment\Employees\EmployeeAccountLinkService;
 use MinPin\Modules\Appointment\Employees\LinkableAccounts;
 use MinPin\Modules\Appointment\Entities\Employee;
@@ -371,7 +372,7 @@ class EmployeesController extends AbstractWcStyleController
                     function_exists('get_current_user_id') ? (int) get_current_user_id() : 0,
                 );
             } catch (\Throwable $e) {
-                error_log('MinPin scoped employee save failed: ' . $e->getMessage());
+                Log::error('MinPin scoped employee save failed: ' . $e->getMessage());
                 return ErrorFactory::custom('minpin_employee_not_saved', __('The employee was not saved.', 'minpin'), 500);
             }
             if (!$written) {

@@ -110,7 +110,9 @@ final class CapabilityRegistry
             'minpin_read_customers_pii'      => ['roles' => $withReceptionist, 'boot' => true],
             'minpin_read_employee_contacts'  => ['roles' => $adminAndManager, 'boot' => true],
             'minpin_manage_payments'         => ['roles' => $adminAndManager, 'boot' => true],
-            'minpin_read_payments'           => ['roles' => [...$withScopedStaff, self::ROLE_ACCOUNTANT], 'boot' => true],
+            // The receptionist sees who has paid; taking and giving back money stays with the manager
+            // (owner decision, 2026-12-29).
+            'minpin_read_payments'           => ['roles' => [...$withScopedStaff, self::ROLE_RECEPTIONIST, self::ROLE_ACCOUNTANT], 'boot' => true],
             'minpin_manage_coupons'          => ['roles' => $adminAndManager, 'boot' => true],
             'minpin_view_activity_log'       => ['roles' => $adminAndManager, 'boot' => true],
             // Who did what, access and settings changes included: the whole log, which no scope can

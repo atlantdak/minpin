@@ -11,6 +11,7 @@ use MinPin\Core\Customers\CustomerEraseService;
 use MinPin\Core\Database\TransactionRunner;
 use MinPin\Core\Enums\PaymentStatus;
 use MinPin\Core\Exceptions\InvalidTransitionException;
+use MinPin\Core\Log;
 use MinPin\Core\Payments\OfflinePayments;
 use MinPin\Core\Payments\Payment;
 use MinPin\Core\Payments\PaymentRepository;
@@ -248,7 +249,7 @@ class PaymentsController extends WP_REST_Controller
                 'next_cursor' => count($items) === self::EXPORT_PORTION ? (int) end($items)['id'] : null,
             ], 200);
         } catch (\Throwable $e) {
-            error_log('MinPin payments export error: ' . $e->getMessage());
+            Log::error('MinPin payments export error: ' . $e->getMessage());
 
             return ErrorFactory::custom('minpin_export_failed', __('The payments could not be exported. Try again.', 'minpin'), 500);
         }

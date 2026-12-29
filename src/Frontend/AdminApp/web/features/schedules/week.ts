@@ -2,6 +2,7 @@
 import { __, sprintf } from '@wordpress/i18n';
 import { durationLabel } from '@core/catalog/facts';
 import { BLOCK_TYPE_LABELS, DAYS_ORDER, newBlock, type ScheduleBlock, type WeekData } from './schedule-schema';
+import { wallRange } from '@core/time/siteClock';
 
 export const DAY_FULL: Record<number, string> = {
   0: __('Sunday', 'minpin'), 1: __('Monday', 'minpin'), 2: __('Tuesday', 'minpin'), 3: __('Wednesday', 'minpin'), 4: __('Thursday', 'minpin'), 5: __('Friday', 'minpin'), 6: __('Saturday', 'minpin'),
@@ -24,7 +25,7 @@ export interface DayFacts {
 }
 
 const byStart = (a: ScheduleBlock, b: ScheduleBlock) => a.start_time.localeCompare(b.start_time);
-const range = (b: ScheduleBlock) => `${b.start_time}–${b.end_time}`;
+const range = (b: ScheduleBlock) => wallRange(b.start_time, b.end_time);
 
 export function dayFacts(blocks: ScheduleBlock[]): DayFacts {
   const work = blocks.filter((b) => b.type === 'work' && !b.restricted).sort(byStart);

@@ -8,6 +8,7 @@ use MinPin\Modules\Appointment\CustomerPages\DirectLink;
 use MinPin\Modules\Appointment\Entities\Booking;
 use MinPin\Modules\Appointment\Entities\Reservation;
 use MinPin\Modules\Appointment\Payments\BookingPayability;
+use MinPin\WordPress\Emails\BookingEmails;
 
 /**
  * The one public booking response shape. No booking id, no
@@ -61,6 +62,7 @@ final class PublicBookingShape
                 'due_gmt'    => self::toGmtString($booking->getPaymentDueGmt()),
             ],
             'received_url' => self::receivedUrl($booking),
+            'sends_email'  => BookingEmails::reachCustomer($booking),
         ];
     }
 

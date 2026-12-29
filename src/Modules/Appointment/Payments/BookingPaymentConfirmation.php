@@ -9,6 +9,7 @@ use MinPin\Core\ActivityLog\ActivityNote;
 use MinPin\Core\Contracts\EventDispatcherInterface;
 use MinPin\Core\Database\TransactionRunner;
 use MinPin\Core\Enums\PaymentStatus;
+use MinPin\Core\Log;
 use MinPin\Core\Payments\OfflinePayments;
 use MinPin\Core\Payments\Payment;
 use MinPin\Core\Payments\PaymentAggregationService;
@@ -182,7 +183,7 @@ class BookingPaymentConfirmation
                 ]);
             } catch (\Throwable $e) {
                 // The booking is confirmed; a broken email must not make the gateway repeat the event.
-                error_log('MinPin: a listener failed after a paid booking was confirmed: ' . $e->getMessage());
+                Log::error('MinPin: a listener failed after a paid booking was confirmed: ' . $e->getMessage());
             }
         });
     }

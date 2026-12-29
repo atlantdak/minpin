@@ -82,11 +82,11 @@ export const BOOKING_TRANSITIONS: Record<BookingStatus, BookingStatus[]> = {
   pending:   ['on-hold', 'confirmed', 'cancelled', 'failed'],
   'on-hold': ['confirmed', 'cancelled', 'failed'],
   confirmed: ['pending', 'completed', 'no-show', 'cancelled', 'refunded'],
-  completed: ['refunded'],
+  completed: ['confirmed', 'refunded'],
   'no-show': ['confirmed', 'completed', 'refunded'],
   cancelled: ['pending', 'refunded'],
   failed:    ['pending', 'cancelled'],
-  refunded:  [],
+  refunded:  ['pending'],
 };
 
 /**

@@ -4,7 +4,7 @@
 // - Explicit "Apply" button instead of on-blur validation.
 // - Success state shows a tag with discount info + "Remove" button.
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Button } from '@web/components/ui/Button';
 import { __, sprintf } from '@wordpress/i18n';
 
@@ -24,6 +24,8 @@ export interface CouponValidationResult {
   percent_off?: string;
   /** Services the coupon is for, of those asked about. */
   applies_to?: number[];
+  /** For each visit asked about, whether the coupon discounts it. */
+  covers?: boolean[];
   error_code?: string;
   error_message?: string;
 }
@@ -42,6 +44,8 @@ export interface CouponFieldProps {
    * Async function that hits POST /coupons/validate.
    */
   onApplyValidate?: (code: string) => Promise<CouponValidationResult>;
+  /** What the coupon was checked against: when it changes, an applied coupon is checked again. */
+  checkedFor?: string;
 }
 
 /**
@@ -53,13 +57,16 @@ export interface CouponFieldProps {
  *  - applied: success tag shown with discount info + Remove button
  *  - invalid: inline error message shown
  */
-export function CouponField({ value, onChange, onValidated, onApplyValidate }: CouponFieldProps) {
+export function CouponField({ value, onChange, onValidated, onApplyValidate, checkedFor = '' }: CouponFieldProps) {
   const [error, setError] = useState<string | null>(null);
   const [appliedInfo, setAppliedInfo] = useState<CouponValidationResult | null>(null);
   const [loading, setLoading] = useState(false);
 
+  const lastCheck = useRef(0);
+
   const handleApply = async () => {
     if (!value.trim() || !onApplyValidate) return;
+    const check = ++lastCheck.current;
 
     setLoading(true);
     setError(null);
@@ -67,18 +74,30 @@ export function CouponField({ value, onChange, onValidated, onApplyValidate }: C
 
     try {
       const result = await onApplyValidate(value.trim());
+      if (check !== lastCheck.current) return;
       if (result.valid) {
         setAppliedInfo(result);
         onValidated(result);
       } else {
         setError(result.error_message ?? __('Invalid coupon code.', 'minpin'));
+        onValidated({ valid: false });
       }
     } catch {
+      if (check !== lastCheck.current) return;
       setError(__('Failed to validate coupon. Please try again.', 'minpin'));
+      onValidated({ valid: false });
     } finally {
-      setLoading(false);
+      if (check === lastCheck.current) setLoading(false);
     }
   };
+
+  // Another service or day: the discount shown was worked out for the old ones.
+  const isChecked = appliedInfo !== null || loading;
+  useEffect(() => {
+    if (isChecked) void handleApply();
+    // Only the visits start it again, not the state of the check itself.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [checkedFor]);
 
   const handleRemove = () => {
     setAppliedInfo(null);

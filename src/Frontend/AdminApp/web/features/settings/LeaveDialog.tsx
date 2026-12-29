@@ -46,7 +46,7 @@ export function LeaveDialog({ open, groupLabel, changed, fields, onStay, onDisca
       )}
       footer={
         <>
-          <button type="button" className="btn btn--ghost" onClick={onStay}>
+          <button type="button" className="btn btn--outline" onClick={onStay}>
             {__('Stay here', 'minpin')}
           </button>
           <button type="button" className="btn btn--outline" onClick={onDiscard}>

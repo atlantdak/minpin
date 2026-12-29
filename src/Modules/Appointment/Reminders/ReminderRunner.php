@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace MinPin\Modules\Appointment\Reminders;
 
+use MinPin\Core\Log;
 /**
  * One cron run: sends the emails before and after visits whose moment has come, until the time is
  * up. The next run continues; what is later than ReminderTiming::maxDelay() by then is left out.
@@ -89,7 +90,7 @@ final class ReminderRunner
             $accepted = ($this->send)($email, $bookingId, $reservationId);
         } catch (\Throwable $e) {
             // The email may have left before the error: the record stays "sending", never repeated.
-            error_log('MinPin: ' . $email->key . ' about visit ' . $reservationId . ' stopped: ' . $e->getMessage());
+            Log::error('MinPin: ' . $email->key . ' about visit ' . $reservationId . ' stopped: ' . $e->getMessage());
 
             return false;
         }

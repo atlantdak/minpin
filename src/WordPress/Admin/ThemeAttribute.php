@@ -35,6 +35,7 @@ final class ThemeAttribute
 
     public function filterLanguageAttributes(string $output): string
     {
+        // phpcs:ignore WordPress.Security.NonceVerification -- Reads which screen this is, changes nothing.
         if (!self::isMinPinScreen($_GET)) {
             return $output;
         }

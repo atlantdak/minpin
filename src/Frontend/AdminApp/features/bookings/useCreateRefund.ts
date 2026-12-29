@@ -15,6 +15,8 @@ export interface CreateRefundInput {
   amount: string;
   reason?: string;
   gateway_refund_id?: string | null;
+  /** Everything paid goes back, and the visit still takes place. */
+  keep_booking?: boolean;
 }
 
 /** Maximum number of retry attempts for minpin_idempotency_in_progress. */
@@ -75,6 +77,7 @@ export function useCreateRefund(bookingId: number) {
       queryClient.invalidateQueries({ queryKey: ['bookings', bookingId] });
       queryClient.invalidateQueries({ queryKey: ['bookings'] });
       queryClient.invalidateQueries({ queryKey: ['overview'] });
+      queryClient.invalidateQueries({ queryKey: ['customers'] });
     },
   });
 }

@@ -12,14 +12,16 @@ import { ORIGIN_LABELS } from '../bookingCancellation';
 import type { BookingFilterParams } from '../descriptor';
 import type { BookingWhen } from './bookingDateRange';
 
-/**
- * Statuses of a visit that is still going to happen: what "today's" counts mean
- * everywhere — the "Today's schedule" view, the Overview "Scheduled today" tile
- * (server: OverviewReportService::SCHEDULED_STATUSES) and the "N today" in the
- * Bookings header. Cancelled visits are left out: a day with ten cancellations
- * and no visits is an empty day.
- */
+/** Statuses of a visit that is still going to happen. */
 export const SCHEDULED_STATUSES: BookingStatus[] = ['confirmed', 'pending', 'on-hold'];
+
+/**
+ * The visits of a day, those already over included: what "today" counts everywhere — the "Today's
+ * schedule" view, the Overview tile (server: OverviewReportService::ON_THE_DAY) and the "N today"
+ * in the Bookings header. Cancelled visits are left out: a day with ten cancellations and no
+ * visits is an empty day.
+ */
+export const ON_THE_DAY_STATUSES: BookingStatus[] = [...SCHEDULED_STATUSES, 'completed', 'no-show'];
 
 /** Bookings that wait for the staff (server: OverviewReportService::TO_CONFIRM); on hold: to be paid without the site. */
 export const TO_CONFIRM_STATUSES: BookingStatus[] = ['pending', 'on-hold'];
@@ -124,7 +126,7 @@ export function builtinPresets(): BookingPreset[] {
       id: 'today',
       label: __("Today's schedule", 'minpin'),
       description: __('Today, without cancelled', 'minpin'),
-      fields: { when: 'today', status: SCHEDULED_STATUSES },
+      fields: { when: 'today', status: ON_THE_DAY_STATUSES },
     },
     {
       id: 'tomorrow',

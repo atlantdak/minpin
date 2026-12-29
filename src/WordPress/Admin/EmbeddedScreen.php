@@ -18,12 +18,14 @@ final class EmbeddedScreen
 
     public function register(): void
     {
+        // phpcs:ignore WordPress.Security.NonceVerification -- Reads which screen this is, changes nothing.
         \add_filter('admin_body_class', static fn (mixed $classes): string => self::bodyClassFor($_GET, (string) $classes));
         \add_action('admin_head', [$this, 'printCss']);
     }
 
     public function printCss(): void
     {
+        // phpcs:ignore WordPress.Security.NonceVerification -- Reads which screen this is, changes nothing.
         if (!ThemeAttribute::isMinPinScreen($_GET)) {
             return;
         }

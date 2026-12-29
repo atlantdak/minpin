@@ -4,52 +4,29 @@ declare(strict_types=1);
 
 namespace MinPin\WordPress\I18n;
 
-/** The translations shipped in languages/. */
+/**
+ * Translations of the plugin. WordPress loads the texts of PHP by itself: from the language packs of
+ * translate.wordpress.org, and in the repository from languages/, which the archive does not have.
+ */
 final class TextDomain
 {
-    public static function register(): void
-    {
-        // Before post types, roles and settings, which put translated names into their labels.
-        add_action('init', static function (): void {
-            load_plugin_textdomain('minpin', false, self::relativeDir());
-        }, -1);
-    }
-
-    /** The language files for a script that uses wp.i18n: minpin-{locale}-{handle}.json. */
+    /** For a script that uses wp.i18n. Without a file in languages/ WordPress takes the language pack. */
     public static function forScript(string $handle): void
     {
-        wp_set_script_translations($handle, 'minpin', self::absoluteDir());
+        wp_set_script_translations($handle, 'minpin', dirname(\MinPin\PLUGIN_FILE) . '/languages/');
     }
 
     /**
-     * The same file as an array, for a script module, which WordPress cannot translate itself.
-     * Language packs of the site come second, like they do for the .mo files.
+     * For a script module, which WordPress cannot translate itself: only the texts that have a translation.
      *
-     * @return array<string, list<string>> translations by the English text
+     * @param array<string, string> $texts translations by the English text
+     *
+     * @return array<string, list<string>>
      */
-    public static function forModule(string $handle): array
+    public static function forModule(array $texts): array
     {
-        $name = sprintf('minpin-%s-%s.json', determine_locale(), $handle);
-        foreach ([self::absoluteDir(), WP_LANG_DIR . '/plugins/'] as $dir) {
-            if (is_readable($dir . $name)) {
-                $texts = json_decode((string) file_get_contents($dir . $name), true)['locale_data']['messages'] ?? [];
-                unset($texts['']);
+        $translated = array_filter($texts, static fn (string $text, string $english): bool => $text !== $english, ARRAY_FILTER_USE_BOTH);
 
-                return $texts;
-            }
-        }
-
-        return [];
-    }
-
-    /** From the plugins directory, as load_plugin_textdomain() wants it: "minpin/languages/". */
-    public static function relativeDir(): string
-    {
-        return trailingslashit(plugin_basename(dirname(\MinPin\PLUGIN_FILE))) . 'languages/';
-    }
-
-    public static function absoluteDir(): string
-    {
-        return trailingslashit(dirname(\MinPin\PLUGIN_FILE)) . 'languages/';
+        return array_map(static fn (string $text): array => [$text], $translated);
     }
 }

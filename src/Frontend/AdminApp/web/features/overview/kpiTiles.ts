@@ -3,7 +3,7 @@
 import { __, _n, sprintf } from '@wordpress/i18n';
 import type { AppRoutePatch } from '@core/routing/AppRoute';
 import type { OverviewData } from '@core/schemas/overview.schema';
-import { SCHEDULED_STATUSES, TO_CONFIRM_STATUSES } from '@web/features/bookings/filters/bookingPresets';
+import { ON_THE_DAY_STATUSES, TO_CONFIRM_STATUSES } from '@web/features/bookings/filters/bookingPresets';
 import { formatMinutes } from '@web/features/bookings/bookingRowFormat';
 
 export interface KpiTile {
@@ -57,7 +57,7 @@ export function buildKpiTiles(data: OverviewData, now: number = Date.now()): Kpi
       note: kpi.delta?.text,
       tone: kpi.delta?.kind === 'up' ? 'up' : kpi.delta?.kind === 'down' ? 'down' : 'plain',
     };
-    if (kpi.id === 'bookings-today') tile.to = bookings({ when: 'today', status: SCHEDULED_STATUSES.join(',') });
+    if (kpi.id === 'bookings-today') tile.to = bookings({ when: 'today', status: ON_THE_DAY_STATUSES.join(',') });
     if (kpi.id === 'pending') {
       // The same words as the tab of the list it opens.
       tile.label = __('To confirm', 'minpin');
@@ -98,7 +98,7 @@ export function buildKpiTiles(data: OverviewData, now: number = Date.now()): Kpi
         : __('Everything is paid', 'minpin'),
       tone: count > 0 ? 'warn' : 'plain',
       // Free bookings count as unpaid in the list; the amount leaves them out.
-      to: bookings({ when: 'today', status: 'confirmed,on-hold,completed', payment_status: 'unpaid,partial', min_total: '0.01' }),
+      to: bookings({ when: 'today', status: 'confirmed,completed', payment_status: 'unpaid,partial', min_total: '0.01' }),
     });
   }
   if (board?.missed7d) {

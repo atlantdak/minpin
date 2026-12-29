@@ -10,15 +10,21 @@ namespace Stripe\ApiOperations;
 trait NestedResource
 {
     /**
-     * @param string $method
+     * @param 'delete'|'get'|'post' $method
      * @param string $url
      * @param null|array $params
      * @param null|array|string $options
      *
      * @return \Stripe\StripeObject
      */
-    protected static function _nestedResourceOperation($method, $url, $params = null, $options = null)
-    {
+    protected static function _nestedResourceOperation(
+        $method,
+        $url,
+        $params = null,
+        #[\SensitiveParameter]
+        $options = null
+    ) {
+        $options = \Stripe\Util\RequestOptions::protect($options);
         self::_validateParams($params);
 
         list($response, $opts) = static::_staticRequest($method, $url, $params, $options);
@@ -39,7 +45,7 @@ trait NestedResource
     {
         $url = static::resourceUrl($id) . $nestedPath;
         if (null !== $nestedId) {
-            $url .= "/{$nestedId}";
+            $url .= '/' . \urlencode(\Stripe\Util\Util::utf8($nestedId));
         }
 
         return $url;
@@ -51,12 +57,18 @@ trait NestedResource
      * @param null|array $params
      * @param null|array|string $options
      *
-     * @throws \Stripe\Exception\ApiErrorException if the request fails
-     *
      * @return \Stripe\StripeObject
+     *
+     * @throws \Stripe\Exception\ApiErrorException if the request fails
      */
-    protected static function _createNestedResource($id, $nestedPath, $params = null, $options = null)
-    {
+    protected static function _createNestedResource(
+        $id,
+        $nestedPath,
+        $params = null,
+        #[\SensitiveParameter]
+        $options = null
+    ) {
+        $options = \Stripe\Util\RequestOptions::protect($options);
         $url = static::_nestedResourceUrl($id, $nestedPath);
 
         return self::_nestedResourceOperation('post', $url, $params, $options);
@@ -69,12 +81,19 @@ trait NestedResource
      * @param null|array $params
      * @param null|array|string $options
      *
-     * @throws \Stripe\Exception\ApiErrorException if the request fails
-     *
      * @return \Stripe\StripeObject
+     *
+     * @throws \Stripe\Exception\ApiErrorException if the request fails
      */
-    protected static function _retrieveNestedResource($id, $nestedPath, $nestedId, $params = null, $options = null)
-    {
+    protected static function _retrieveNestedResource(
+        $id,
+        $nestedPath,
+        $nestedId,
+        $params = null,
+        #[\SensitiveParameter]
+        $options = null
+    ) {
+        $options = \Stripe\Util\RequestOptions::protect($options);
         $url = static::_nestedResourceUrl($id, $nestedPath, $nestedId);
 
         return self::_nestedResourceOperation('get', $url, $params, $options);
@@ -87,12 +106,19 @@ trait NestedResource
      * @param null|array $params
      * @param null|array|string $options
      *
-     * @throws \Stripe\Exception\ApiErrorException if the request fails
-     *
      * @return \Stripe\StripeObject
+     *
+     * @throws \Stripe\Exception\ApiErrorException if the request fails
      */
-    protected static function _updateNestedResource($id, $nestedPath, $nestedId, $params = null, $options = null)
-    {
+    protected static function _updateNestedResource(
+        $id,
+        $nestedPath,
+        $nestedId,
+        $params = null,
+        #[\SensitiveParameter]
+        $options = null
+    ) {
+        $options = \Stripe\Util\RequestOptions::protect($options);
         $url = static::_nestedResourceUrl($id, $nestedPath, $nestedId);
 
         return self::_nestedResourceOperation('post', $url, $params, $options);
@@ -105,12 +131,19 @@ trait NestedResource
      * @param null|array $params
      * @param null|array|string $options
      *
-     * @throws \Stripe\Exception\ApiErrorException if the request fails
-     *
      * @return \Stripe\StripeObject
+     *
+     * @throws \Stripe\Exception\ApiErrorException if the request fails
      */
-    protected static function _deleteNestedResource($id, $nestedPath, $nestedId, $params = null, $options = null)
-    {
+    protected static function _deleteNestedResource(
+        $id,
+        $nestedPath,
+        $nestedId,
+        $params = null,
+        #[\SensitiveParameter]
+        $options = null
+    ) {
+        $options = \Stripe\Util\RequestOptions::protect($options);
         $url = static::_nestedResourceUrl($id, $nestedPath, $nestedId);
 
         return self::_nestedResourceOperation('delete', $url, $params, $options);
@@ -122,12 +155,18 @@ trait NestedResource
      * @param null|array $params
      * @param null|array|string $options
      *
-     * @throws \Stripe\Exception\ApiErrorException if the request fails
-     *
      * @return \Stripe\StripeObject
+     *
+     * @throws \Stripe\Exception\ApiErrorException if the request fails
      */
-    protected static function _allNestedResources($id, $nestedPath, $params = null, $options = null)
-    {
+    protected static function _allNestedResources(
+        $id,
+        $nestedPath,
+        $params = null,
+        #[\SensitiveParameter]
+        $options = null
+    ) {
+        $options = \Stripe\Util\RequestOptions::protect($options);
         $url = static::_nestedResourceUrl($id, $nestedPath);
 
         return self::_nestedResourceOperation('get', $url, $params, $options);

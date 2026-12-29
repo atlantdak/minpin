@@ -14,6 +14,7 @@ import { ConfirmDialog } from '@web/components/feedback/ConfirmDialog';
 import { Sk, Skeleton } from '@web/components/feedback/Skeleton';
 import { Dialog } from '@web/components/overlay/Dialog';
 import { StickyActionBar } from '@web/components/patterns/StickyActionBar';
+import { SaveState } from '@web/components/patterns/SaveState';
 import { CATALOG_NARROW } from '@web/components/patterns/EntityListView';
 import { FormSection } from '@web/components/patterns/FormSection';
 import { PageFooter } from '@web/shell/PageFooterSlot';
@@ -21,6 +22,7 @@ import { useMediaQuery } from '@web/hooks/useMediaQuery';
 import { CopyWeekDialog } from './CopyWeekDialog';
 import { DatesSection } from './DatesSection';
 import { DayEditor } from './DayEditor';
+import { lacksPlace } from './TimeBlockRow';
 import { useSchedule, useSaveSchedule, useEmployeesForPicker, useLocationsForPicker } from './schedule-queries';
 import {
   createEmptyWeek, entriesToWeekData, weekDataToEntries, DAYS_ORDER, type WeekData, type ScheduleBlock,
@@ -75,6 +77,7 @@ export function ScheduleEditor({ initialEmployeeId = null, onEmployeeChange }: P
   const [sheetOpen, setSheetOpen] = useState(false);
   const [asking, setAsking] = useState(false);
   const [copying, setCopying] = useState(false);
+  const [showMissing, setShowMissing] = useState(false);
   const answer = useRef<(leave: boolean) => void>(() => {});
 
   const { data: employeesData, isLoading: loadingEmployees, isError: employeesFailed, error: employeesError, isFetching: fetchingEmployees, refetch: refetchEmployees } = useEmployeesForPicker(scoped);
@@ -99,6 +102,7 @@ export function ScheduleEditor({ initialEmployeeId = null, onEmployeeChange }: P
   const reset = () => {
     setWeekData(scheduleEntries ? entriesToWeekData(scheduleEntries) : createEmptyWeek());
     setDirty(false);
+    setShowMissing(false);
   };
   useEffect(reset, [scheduleEntries]);
 
@@ -131,6 +135,14 @@ export function ScheduleEditor({ initialEmployeeId = null, onEmployeeChange }: P
 
   const handleSave = (emptyConfirmed = false) => {
     if (employeeId == null) return;
+    const placeless = DAYS_ORDER.find((d) => weekData[d].some((b) => lacksPlace(b, locations)));
+    if (placeless !== undefined) {
+      setShowMissing(true);
+      setDay(placeless);
+      if (narrow) setSheetOpen(true);
+      addNotice('error', sprintf(/* translators: %s: day of the week. */ __('%s: choose a location for every shift.', 'minpin'), DAY_FULL[placeless]));
+      return;
+    }
     const entries = weekDataToEntries(weekData);
     const leaving = colleague && entries.length === 0;
     if (leaving && !emptyConfirmed) {
@@ -202,6 +214,7 @@ export function ScheduleEditor({ initialEmployeeId = null, onEmployeeChange }: P
       locations={locations}
       defaultLocationId={defaultLocationId}
       colleague={colleague}
+      showMissing={showMissing}
       onBlocksChange={(blocks) => change({ ...weekData, [day]: blocks })}
       onCopyToWeekdays={() => {
         change(copyToWeekdays(weekData, day));
@@ -346,7 +359,7 @@ export function ScheduleEditor({ initialEmployeeId = null, onEmployeeChange }: P
       <PageFooter>
         <StickyActionBar
           dirty={dirty}
-          info={dirty ? <strong>{__('Unsaved changes', 'minpin')}</strong> : __('All changes saved', 'minpin')}
+          info={<SaveState dirty={dirty} />}
           actions={[
             { id: 'cancel', label: __('Cancel', 'minpin'), variant: 'subtle', onClick: reset, disabled: !dirty || saveSchedule.isPending },
             {

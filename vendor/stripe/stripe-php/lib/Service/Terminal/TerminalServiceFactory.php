@@ -7,8 +7,14 @@ namespace Stripe\Service\Terminal;
 /**
  * Service factory class for API resources in the Terminal namespace.
  *
+ * @property ConfigurationService $configurations
  * @property ConnectionTokenService $connectionTokens
+ * @property DeployPlanService $deployPlans
+ * @property DeviceAssetService $deviceAssets
+ * @property DeviceAssetVersionService $deviceAssetVersions
+ * @property DeviceDeployGroupService $deviceDeployGroups
  * @property LocationService $locations
+ * @property OnboardingLinkService $onboardingLinks
  * @property ReaderService $readers
  */
 class TerminalServiceFactory extends \Stripe\Service\AbstractServiceFactory
@@ -17,8 +23,14 @@ class TerminalServiceFactory extends \Stripe\Service\AbstractServiceFactory
      * @var array<string, string>
      */
     private static $classMap = [
+        'configurations' => ConfigurationService::class,
         'connectionTokens' => ConnectionTokenService::class,
+        'deployPlans' => DeployPlanService::class,
+        'deviceAssets' => DeviceAssetService::class,
+        'deviceAssetVersions' => DeviceAssetVersionService::class,
+        'deviceDeployGroups' => DeviceDeployGroupService::class,
         'locations' => LocationService::class,
+        'onboardingLinks' => OnboardingLinkService::class,
         'readers' => ReaderService::class,
     ];
 

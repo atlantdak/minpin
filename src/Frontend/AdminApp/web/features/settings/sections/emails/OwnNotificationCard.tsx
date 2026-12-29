@@ -86,7 +86,7 @@ export function OwnNotificationCard({ own, email, catalog, ctx }: OwnNotificatio
         isOpen={deleting}
         /* translators: %s: the name of a notification. */
         title={sprintf(__('Delete “%s”?', 'minpin'), own.name)}
-        message={ctx.draft[email.key] === true ? __('It is on now. Nobody gets it any more.', 'minpin') : __('Its text goes too.', 'minpin')}
+        message={ctx.draft[email.key] === true ? __('It is on now. After that nobody gets it.', 'minpin') : __('Its text goes too.', 'minpin')}
         confirmLabel={__('Delete', 'minpin')}
         destructive
         onConfirm={() => void remove()}

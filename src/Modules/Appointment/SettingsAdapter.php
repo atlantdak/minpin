@@ -68,6 +68,12 @@ class SettingsAdapter
         return (bool) $this->getOption('minpin_user_can_cancel_booking', false);
     }
 
+    /** Hours before the visit when online cancelling ends; 0 → when the visit starts. */
+    public function getCancelNoticeHours(): int
+    {
+        return max(0, (int) $this->getOption('minpin_cancel_notice_hours', 0));
+    }
+
     public function getCancellationPageId(): int
     {
         return (int) $this->getOption('minpin_booking_cancellation_page', 0);

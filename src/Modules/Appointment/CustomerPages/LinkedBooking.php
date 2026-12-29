@@ -54,7 +54,8 @@ final class LinkedBooking
     public function current(): ?Booking
     {
         if (!$this->isFound) {
-            $link          = DirectLink::fromQuery(wp_unslash($_GET));
+            // phpcs:ignore WordPress.Security.NonceVerification -- A link from an email: its token is checked instead.
+        $link          = DirectLink::fromQuery(wp_unslash($_GET));
             $booking       = $link !== null ? $this->of($link) : null;
             $this->booking = $booking !== null && !$this->isExpired($booking) ? $booking : null;
             $this->isFound = true;

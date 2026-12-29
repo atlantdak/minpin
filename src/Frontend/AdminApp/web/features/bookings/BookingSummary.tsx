@@ -15,8 +15,8 @@ import type { ValidationIssue } from './hooks/useCreateBookingValidation';
 import { __ } from '@wordpress/i18n';
 
 export interface BookingSummaryProps {
-  /** What was chosen, one row each; a row without a value says what to do (`missing`). */
-  lines?: Array<{ label: string; value: string | null; missing: string }>;
+  /** What was chosen, one row each; a row without a value says what to do (`missing`) and leads there. */
+  lines?: Array<{ label: string; value: string | null; missing: string; onMissing?: () => void }>;
   /** Current list of reservation drafts to sum prices from. */
   reservations: ReservationDraft[];
   /** ISO 4217 currency code (e.g. "USD"). Used when a draft lacks its own currency. */
@@ -79,7 +79,9 @@ export function BookingSummary({
           {lines?.map((line, index) => (
             <tr key={index}>
               <td>{line.label}</td>
-              <td className={line.value === null ? 'nb-missing' : undefined}>{line.value ?? line.missing}</td>
+              <td className={line.value === null ? 'nb-missing' : undefined}>{line.value ?? (line.onMissing
+                ? <button type="button" className="nb-link" onClick={line.onMissing}>{line.missing}</button>
+                : line.missing)}</td>
             </tr>
           ))}
           {/* Reservations count row */}

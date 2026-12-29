@@ -9,6 +9,7 @@ namespace MinPin\Core\Payments;
 use MinPin\Core\Entity\AbstractEntity;
 use MinPin\Core\Enums\PaymentStatus;
 use MinPin\Core\Exceptions\InvalidTransitionException;
+use MinPin\Core\Log;
 use MinPin\Core\ValueObjects\Money;
 
 class Payment extends AbstractEntity
@@ -370,7 +371,7 @@ class Payment extends AbstractEntity
         } catch (\ValueError) {
             $payment->status = PaymentStatus::Pending;
             $paymentId = $row['id'] ?? 'unknown';
-            error_log(sprintf(
+            Log::error(sprintf(
                 '[MinPin WARNING] Payment::fromRow(): unknown status "%s" for payment id=%s, falling back to pending.',
                 $row['status'] ?? '',
                 $paymentId,

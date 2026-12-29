@@ -229,6 +229,7 @@ final class CalendarController
             }
             $this->connection->connect($id, $state['busy'], $text('code'), $text('state'));
             if ($id === CalendarAccounts::SHARED) {
+                // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- The constant starts with minpin_.
                 do_action(\MinPin\WordPress\Audit\AuditTrail::SETTINGS_CHANGED, CalendarSettingsHandler::GROUP, ['google_account']);
             } else {
                 $this->audit->record('employee', $id, 'google_calendar_connected');
@@ -248,6 +249,7 @@ final class CalendarController
         nocache_headers();
         // The address has the code in it.
         header('Referrer-Policy: no-referrer');
+        // phpcs:ignore WordPress.Security.NonceVerification -- The answer of Google: finish() checks its state, our one-time code.
         $id = $this->finish(wp_unslash($_GET));
         if ($id === null) {
             wp_die(esc_html(GoogleError::describe('state')), '', ['response' => 403, 'link_url' => esc_url(admin_url('admin.php?page=minpin')), 'link_text' => esc_html(Brand::name())]);

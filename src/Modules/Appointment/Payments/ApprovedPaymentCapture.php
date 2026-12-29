@@ -7,6 +7,7 @@ namespace MinPin\Modules\Appointment\Payments;
 use MinPin\Core\Contracts\CapturesOnServer;
 use MinPin\Core\Database\TransactionRunner;
 use MinPin\Core\Enums\PaymentStatus;
+use MinPin\Core\Log;
 use MinPin\Core\Payments\GatewayRegistry;
 use MinPin\Core\Payments\GatewayRejectedException;
 use MinPin\Core\Payments\Payment;
@@ -203,6 +204,6 @@ class ApprovedPaymentCapture
 
     private static function note(Payment $payment, \Throwable $e): void
     {
-        error_log(sprintf('MinPin: capture of payment %d: %s', (int) $payment->getId(), $e->getMessage()));
+        Log::error(sprintf('MinPin: capture of payment %d: %s', (int) $payment->getId(), $e->getMessage()));
     }
 }

@@ -1,6 +1,6 @@
 // The nonce of the REST API lives for 12 to 24 hours, and a screen may stay open longer. An
 // expired one is replaced and the request sent again: the server refuses it before doing anything.
-import { __ } from '../i18n';
+import { __ } from '@core/i18n';
 
 const EXPIRED = 'rest_cookie_invalid_nonce';
 
@@ -22,8 +22,15 @@ export function createSession(firstNonce: string, userId: number, nonceUrl = '',
     return true;
   }
 
-  const send = (input: RequestInfo | URL, init: RequestInit = {}) =>
-    request(input, { ...init, headers: { ...(init.headers as Record<string, string>), 'X-WP-Nonce': nonce } });
+  async function send(input: RequestInfo | URL, init: RequestInit = {}): Promise<Response> {
+    try {
+      return await request(input, { ...init, headers: { ...(init.headers as Record<string, string>), 'X-WP-Nonce': nonce } });
+    } catch (error) {
+      if ((error as Error | null)?.name === 'AbortError') throw error;
+      // The browser says it in English and in its own words ("Failed to fetch"), and screens show it as it is.
+      throw new TypeError(__('Could not reach the server. Please check your connection and try again.', 'minpin'));
+    }
+  }
 
   async function sessionFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
     const res = await send(input, init);

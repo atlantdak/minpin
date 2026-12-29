@@ -59,6 +59,7 @@ const ACTIONS: Record<string, string> = {
   payment_partial_on_hold: __('Partly paid, on hold', 'minpin'),
   payment_for_closed_booking: __('Payment for a closed booking', 'minpin'),
   payment_exceeds_total: __('Paid more than the total', 'minpin'),
+  payment_refunded: __('Refunded', 'minpin'),
   payment_refunded_at_gateway: __('Refunded at the gateway', 'minpin'),
   payment_refund_failed: __('Refund failed at the gateway', 'minpin'),
   payment_mismatch: __('Payment does not match', 'minpin'),

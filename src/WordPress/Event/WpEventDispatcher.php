@@ -17,6 +17,7 @@ class WpEventDispatcher implements EventDispatcherInterface
 
     public function dispatch(string $eventName, object $event): void
     {
+        // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- The prefix starts with minpin_.
         do_action($this->prefix . $eventName, $event);
     }
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace MinPin\Modules\Appointment\Rest\Refunds;
 
+use MinPin\Core\Log;
 use MinPin\Core\Payments\GatewayRegistry;
 use MinPin\Core\Payments\Payment;
 use MinPin\Core\Payments\PaymentRepository;
@@ -220,7 +221,7 @@ class RefundsController extends WP_REST_Controller
         $key  = hash('sha256', 'refund:' . get_current_user_id() . ':' . $header);
         $hash = IdempotencyStore::buildFingerprint('POST', '/minpin/v1/refunds', (string) json_encode(array_map(
             static fn (string $name): ?string => $request->get_param($name) === null ? null : (string) $request->get_param($name),
-            ['payment_id', 'amount', 'reason', 'gateway_refund_id'],
+            ['payment_id', 'amount', 'reason', 'gateway_refund_id', 'keep_booking'],
         )));
         $claim = $this->idempotency->claim($key, $hash, IdempotencyStore::LEASE_SECONDS);
         if ($claim->kind === IdempotencyClaim::CONFLICT) {
@@ -274,6 +275,7 @@ class RefundsController extends WP_REST_Controller
                 gatewayRefundId: $gatewayRefundId,
                 gateway:         ($gatewayRefundId ?? '') === '' ? $this->gateways?->refunding($payment) : null,
                 createdBy:       $createdBy,
+                keepBooking:     (bool) $request->get_param('keep_booking'),
             );
         } catch (RefundInvalidAmountException $e) {
             return ErrorFactory::custom(
@@ -309,7 +311,7 @@ class RefundsController extends WP_REST_Controller
                 ['gateway_error' => $e->getMessage(), 'outcome_unknown' => $e->outcomeUnknown],
             );
         } catch (\Throwable $e) {
-            error_log('MinPin: a refund failed: ' . $e->getMessage());
+            Log::error('MinPin: a refund failed: ' . $e->getMessage());
             return ErrorFactory::custom(
                 'minpin_refund_internal_error',
                 __('Refund could not be processed.', 'minpin'),
@@ -466,6 +468,8 @@ class RefundsController extends WP_REST_Controller
             'amount'           => ['type' => 'string',  'required' => true],
             'reason'           => ['type' => 'string',  'default' => ''],
             'gateway_refund_id' => ['type' => 'string'],
+            // Everything paid goes back, and the visit still takes place.
+            'keep_booking'     => ['type' => 'boolean', 'default' => false],
             'context'          => ['type' => 'string', 'enum' => ['view', 'edit', 'embed'], 'default' => 'edit'],
         ];
     }

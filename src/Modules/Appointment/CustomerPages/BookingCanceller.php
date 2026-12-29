@@ -8,6 +8,7 @@ use MinPin\Core\ActivityLog\ActivityLogger;
 use MinPin\Core\ActivityLog\ActivityNote;
 use MinPin\Core\Contracts\EventDispatcherInterface;
 use MinPin\Core\Database\TransactionRunner;
+use MinPin\Core\Log;
 use MinPin\Modules\Appointment\BookingService\BookingBefore;
 use MinPin\Modules\Appointment\Entities\Booking;
 use MinPin\Modules\Appointment\Entities\Cancellation;
@@ -42,7 +43,7 @@ final class BookingCanceller
         try {
             $cancelled = $this->tx->run(fn (): ?array => $this->cancelLocked($id, $uid, new Cancellation(CancelledBy::Customer, reason: $reason, note: $note)));
         } catch (\Throwable $e) {
-            error_log('MinPin cancel link: cancelling booking ' . $id . ' failed: ' . $e->getMessage());
+            Log::error('MinPin cancel link: cancelling booking ' . $id . ' failed: ' . $e->getMessage());
 
             return false;
         }
@@ -63,7 +64,7 @@ final class BookingCanceller
             ]);
         } catch (\Throwable $e) {
             // The booking is cancelled: a failed email is not an error page for the customer.
-            error_log('MinPin cancel link: booking.cancelled listeners failed: ' . $e->getMessage());
+            Log::error('MinPin cancel link: booking.cancelled listeners failed: ' . $e->getMessage());
         }
 
         return true;

@@ -35,6 +35,7 @@ final class GoogleClient
     /** @return array{client: string, secret: string}|null */
     public static function keys(): ?array
     {
+        // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- The constant starts with minpin_.
         $keys = self::own() ?? apply_filters(self::FILTER, null);
 
         return is_string($keys['client'] ?? null) && is_string($keys['secret'] ?? null) && $keys['client'] !== '' && $keys['secret'] !== ''

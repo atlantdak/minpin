@@ -109,10 +109,7 @@ class ActivityLogger
         if ($this->clientIp !== null) {
             return ($this->clientIp)();
         }
-        $ip = $_SERVER['REMOTE_ADDR'] ?? '';
-        if (function_exists('sanitize_text_field')) {
-            return sanitize_text_field($ip);
-        }
-        return (string) $ip;
+
+        return sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'] ?? ''));
     }
 }

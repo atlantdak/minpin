@@ -7,6 +7,7 @@ namespace MinPin\Modules\Appointment\Rest\Bookings;
 use MinPin\Core\Contracts\EventDispatcherInterface;
 use MinPin\Core\Customers\CustomerRepository;
 use MinPin\Core\Database\TransactionRunner;
+use MinPin\Core\Log;
 use MinPin\Core\Payments\GatewayRegistry;
 use MinPin\Core\Payments\Payment;
 use MinPin\Core\Payments\PaymentAggregationService;
@@ -382,7 +383,7 @@ class BookingsController extends WP_REST_Controller
         try {
             return new WP_REST_Response($this->exportPortion($request, $cursor), 200);
         } catch (\Throwable $e) {
-            error_log('MinPin bookings export error: ' . $e->getMessage());
+            Log::error('MinPin bookings export error: ' . $e->getMessage());
 
             return ErrorFactory::custom(
                 'minpin_export_failed',
@@ -740,7 +741,7 @@ class BookingsController extends WP_REST_Controller
                 $event->status = $bookingStatus;
                 $this->eventDispatcher->dispatch('booking.deleted', $event);
             } catch (\Throwable $e) {
-                error_log('MinPin post-commit booking.deleted event error: ' . $e->getMessage());
+                Log::error('MinPin post-commit booking.deleted event error: ' . $e->getMessage());
             }
         });
 

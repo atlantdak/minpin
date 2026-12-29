@@ -36,8 +36,15 @@ interface Props {
   methodLabel: string;
   /** "15 May 2026" in the site time zone, or null when the payment carries no date. */
   paidOn: string | null;
+  /** The rest of this payment is all the money the booking still has. */
+  isLastMoney?: boolean;
+  /** Decides what giving everything back does to the booking. */
+  bookingStatus: string;
   onClose: () => void;
 }
+
+/** These become Refunded with the last money, unless the visit is to stay. */
+const KEEPABLE = ['confirmed', 'completed', 'no_show'];
 
 type AmountCheck = { cents: number; error: null } | { cents: null; error: string };
 
@@ -54,7 +61,7 @@ export function currencyPrefix(locale: string, currency: string): string {
   }
 }
 
-export function RefundDialog({ bookingId, payment, remainderCents, methodLabel, paidOn, onClose }: Props) {
+export function RefundDialog({ bookingId, payment, remainderCents, methodLabel, paidOn, isLastMoney = false, bookingStatus, onClose }: Props) {
   const boot = useOptionalBootPayload();
   const locale = boot?.env.localeBcp47 ?? 'en-US';
   const formatMoney = useMoneyFormatter();
@@ -64,6 +71,7 @@ export function RefundDialog({ bookingId, payment, remainderCents, methodLabel, 
 
   const [amount, setAmount] = useState(() => centsToAmount(remainderCents));
   const [reason, setReason] = useState('');
+  const [keepBooking, setKeepBooking] = useState(false);
   const [amountError, setAmountError] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const amountRef = useRef<HTMLInputElement>(null);
@@ -97,6 +105,8 @@ export function RefundDialog({ bookingId, payment, remainderCents, methodLabel, 
   }
 
   const current = checkAmount(amount);
+  const givesBackAll = isLastMoney && current.cents === remainderCents;
+  const asksAboutBooking = givesBackAll && KEEPABLE.includes(bookingStatus);
   /** Shown whenever the field doesn't already read the full remainder — empty and invalid amounts
    * included, since neither of those equals it either. */
   const showRefundInFull = current.cents !== remainderCents;
@@ -135,6 +145,7 @@ export function RefundDialog({ bookingId, payment, remainderCents, methodLabel, 
         payment_id: payment.id,
         amount: centsToAmount(checked.cents),
         reason: reason.trim() || undefined,
+        ...(asksAboutBooking && keepBooking ? { keep_booking: true } : {}),
       });
       inFlightRef.current = false;
       addNotice({
@@ -250,6 +261,27 @@ export function RefundDialog({ bookingId, payment, remainderCents, methodLabel, 
             )}
           </div>
         </div>
+
+        {asksAboutBooking && (
+          <fieldset className="refund-dialog__booking" disabled={isPending}>
+            <legend className="field__label">{__('This is everything the customer paid. What about the booking?', 'minpin')}</legend>
+            <div className="rcards">
+              {[
+                { keep: false, title: __('Close the booking', 'minpin'), text: __('It becomes Refunded and its time is free for others.', 'minpin') },
+                { keep: true, title: __('Keep the booking', 'minpin'), text: __('Nothing changes in the calendar, only the money goes back.', 'minpin') },
+              ].map(({ keep, title, text }) => (
+                <label className="rcard" key={String(keep)}>
+                  <input type="radio" name={`${formId}-booking`} checked={keepBooking === keep} onChange={() => setKeepBooking(keep)} />
+                  <span className="rcard__dot" aria-hidden="true" />
+                  <span className="rcard__txt"><b>{title}</b><small>{text}</small></span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        )}
+        {givesBackAll && bookingStatus === 'cancelled' && (
+          <p className="refund-dialog__note">{__('This is everything the customer paid, so the booking becomes Refunded.', 'minpin')}</p>
+        )}
 
         <div className="field">
           <label className="field__label" htmlFor={reasonId}>{__('Reason (optional)', 'minpin')}</label>

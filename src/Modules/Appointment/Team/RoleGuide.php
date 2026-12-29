@@ -75,7 +75,7 @@ final class RoleGuide
             CapabilityRegistry::ROLE_ADMIN          => __('The site administrator of WordPress. Full access, including settings.', 'minpin'),
             CapabilityRegistry::ROLE_MANAGER        => __('Runs the business: every booking, customer, payment, service and employee. Can also edit the site’s pages and posts, but not settings.', 'minpin'),
             CapabilityRegistry::ROLE_EMPLOYEE       => __('Sees and changes only their own bookings and schedule. Needs a linked employee.', 'minpin'),
-            CapabilityRegistry::ROLE_RECEPTIONIST   => __('Works at the front desk with every booking and customer. No payments, services or employees.', 'minpin'),
+            CapabilityRegistry::ROLE_RECEPTIONIST   => __('Works at the front desk with every booking and customer. Sees payments, but cannot record or refund them. No services or employees.', 'minpin'),
             CapabilityRegistry::ROLE_BRANCH_MANAGER => __('Manages bookings and shifts at the locations from their own weekly schedule. Needs a linked employee.', 'minpin'),
             CapabilityRegistry::ROLE_ACCOUNTANT     => __('Reads every booking, payment and report. Changes nothing.', 'minpin'),
         };

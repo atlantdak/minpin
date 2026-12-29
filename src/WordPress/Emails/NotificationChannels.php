@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace MinPin\WordPress\Emails;
 
 use MinPin\Core\Addons\AddonHook;
+use MinPin\Core\Log;
 
 /**
  * What a notification can be sent with. Email is built in; an add-on brings one more channel (SMS, a
@@ -34,7 +35,7 @@ final class NotificationChannels
                 $id === self::EMAIL || !AddonHook::isName($id) || !is_array($channel)
                 || !is_string($channel['label'] ?? null) || !is_callable($channel['send'] ?? null)
             ) {
-                error_log('MinPin: ' . self::FILTER . ' has a wrong channel: ' . $id);
+                Log::error('MinPin: ' . self::FILTER . ' has a wrong channel: ' . $id);
                 continue;
             }
             $out[$id] = [

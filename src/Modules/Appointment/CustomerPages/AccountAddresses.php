@@ -130,7 +130,8 @@ final class AccountAddresses
     /** wp-login.php would leave the customer on the login screen of the administrator. */
     private function returnAfterFailedLogin(): void
     {
-        if (AppAddress::match((string) ($_SERVER['REQUEST_URI'] ?? ''), $_GET) !== null) {
+        // phpcs:ignore WordPress.Security.NonceVerification -- Reads which page this is, changes nothing.
+        if (AppAddress::match(esc_url_raw(wp_unslash($_SERVER['REQUEST_URI'] ?? '')), $_GET) !== null) {
             // With the account on the front page every address of the site starts like it.
             return;
         }
@@ -149,6 +150,7 @@ final class AccountAddresses
     {
         $value = get_query_var($name);
         if ($value === '') {
+            // phpcs:ignore WordPress.Security.NonceVerification, WordPress.Security.ValidatedSanitizedInput -- A page number to show: a number below.
             $value = $_GET[$name] ?? 0;
         }
 

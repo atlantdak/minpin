@@ -51,6 +51,7 @@ export function timelineActionLabel(action: string): string {
     staff_note: __('Entry by staff', 'minpin'),
     payment_promised: __('Will pay without the site', 'minpin'),
     payment_recorded: __('Payment recorded', 'minpin'),
+    payment_refunded: __('Refunded', 'minpin'),
     payment_corrected: __('Payment corrected', 'minpin'),
     payment_record_cancelled: __('Payment record cancelled', 'minpin'),
     payment_confirmed_booking: __('Paid and confirmed', 'minpin'),

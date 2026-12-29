@@ -16,6 +16,7 @@ import { __, sprintf } from '@wordpress/i18n';
 import type { RouteEntry } from '@core/types/boot-payload';
 import type { AppRoutePatch } from '@core/routing/AppRoute';
 import { buildMenuItems } from '@web/shell/menuItems';
+import { siteClock } from '@core/time/siteClock';
 
 export type CommandItemGroup = 'pages' | 'actions' | 'bookings' | 'customers';
 export type CommandItemKind = 'page' | 'tab' | 'action' | 'booking' | 'customer';
@@ -213,15 +214,8 @@ export function formatBookingWhen(
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return undefined;
   try {
-    return new Intl.DateTimeFormat(locale, {
-      weekday: 'short',
-      day: 'numeric',
-      month: 'short',
-      hour: '2-digit',
-      minute: '2-digit',
-      hourCycle: 'h23',
-      timeZone: timezone,
-    }).format(date);
+    const day = new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short', timeZone: timezone }).format(date);
+    return `${day}, ${siteClock(iso, timezone) ?? ''}`;
   } catch {
     return undefined;
   }

@@ -12,6 +12,8 @@
 .nav > * { flex-shrink: 0; }
 .nav > .next { width: var(--baf-button-width, auto); margin-inline-start: auto; flex-shrink: 1; }
 .note { flex: 1 1 0; display: grid; min-width: 0; font-size: calc(var(--baf-rem) * 0.8125); line-height: 1.35; }
+/* Why "Next" does not go on yet. */
+.hint { color: var(--baf-error, #b42318); font-weight: 600; }
 .noteTitle { font-weight: 600; font-size: calc(var(--baf-rem) * 0.9375); }
 .noteTitle, .noteWhen { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .noteWhen { color: var(--baf-text-muted); }

@@ -1,6 +1,6 @@
 /* Payments: filters, totals of the period, the list. */
 .minpin-app .pay-filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--s-3); }
-.minpin-app .pay-filters .bookings-search { flex: 1 1 200px; }
+.minpin-app .pay-filters .bookings-search { flex: 1 1 270px; }
 .minpin-app .pay-filter { display: grid; flex: 0 1 auto; gap: var(--s-1); min-width: min(156px, 100%); max-width: 240px; }
 .minpin-app .pay-filter__label { color: var(--text-muted); font-size: var(--t-meta); }
 .minpin-app .pay-filter :is(.bk-select, .bk-input) { width: 100%; min-width: 0; }
@@ -28,9 +28,10 @@
 @media (max-width: 767px) {
   .minpin-app .pay-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .minpin-app .pay-filters .bookings-search { grid-column: 1 / -1; width: 100%; }
+  /* The period is the one people read first: its name is always whole. */
+  .minpin-app .pay-filters > .pay-filter:first-of-type { grid-column: 1 / -1; }
+  .minpin-app .pay-filter { max-width: none; }
   .minpin-app .pay-filter :is(.bk-select, .bk-input) { height: var(--tap); font-size: var(--t-input); }
-  .minpin-app .pay-list .pagination__controls { flex-wrap: wrap; }
-  .minpin-app .pay-list .pagination__pages { display: contents; }
 }
 /* Three amounts do not fit side by side: what is left comes first, the other two under it. */
 @media (max-width: 560px) {
@@ -41,3 +42,6 @@
   .minpin-app .pay-totals__cell--net .pay-totals__note { display: none; }
   .minpin-app .pay-totals__cell:not(.pay-totals__cell--net) strong { font-size: var(--t-title); }
 }
+
+/* Two columns would cut the names of the filters here. */
+@media (max-width: 360px) { .minpin-app .pay-filters { grid-template-columns: minmax(0, 1fr); } }

@@ -6,6 +6,7 @@ namespace MinPin\WordPress\Audit;
 
 use MinPin\Core\ActivityLog\AuditFields;
 use MinPin\Core\Contracts\DataStoreInterface;
+use MinPin\Core\Log;
 use MinPin\WordPress\Rest\AuditPipelineStage;
 use WP_Error;
 use WP_REST_Request;
@@ -219,7 +220,7 @@ final class AuditTrail
         try {
             $do();
         } catch (\Throwable $e) {
-            error_log('MinPin: the audit log missed an action: ' . $e->getMessage());
+            Log::error('MinPin: the audit log missed an action: ' . $e->getMessage());
         }
     }
 }

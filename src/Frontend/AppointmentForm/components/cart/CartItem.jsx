@@ -14,7 +14,7 @@ export function whenOf(item, settings) {
   return sprintf(/* translators: 1: date, 2: time. */ __('%1$s at %2$s', 'minpin'), day.format(new Date(`${item.date}T00:00:00Z`)), timeLabel(item.time, item.endTime, settings));
 }
 
-export function CartItem({ item, serviceName, deposit, people, who, settings, onEdit, onRemove }) {
+export function CartItem({ item, serviceName, deposit, people, who, where, settings, onEdit, onRemove }) {
   return (
     <li class={styles.item}>
       <div class={styles.itemInfo}>
@@ -23,6 +23,7 @@ export function CartItem({ item, serviceName, deposit, people, who, settings, on
           {whenOf(item, settings)}
         </div>
         {who && <div class={styles.itemMeta}>{who}</div>}
+        {where && <div class={styles.itemMeta}>{where}</div>}
         {people && <div class={styles.itemMeta}>{people}</div>}
         {deposit && <div class={styles.itemMeta}>{depositLabel(deposit, settings)}</div>}
         {onEdit && <button class={styles.itemEdit} onClick={onEdit} type="button" aria-label={sprintf(/* translators: %s: name of the service. */ __('Edit “%s”', 'minpin'), serviceName)}>{__('Edit', 'minpin')}</button>}

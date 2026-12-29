@@ -38,6 +38,12 @@
 .tiles .price { justify-items: start; margin-top: auto; }
 .tiles .mark { position: absolute; inset-block-end: calc(var(--baf-rem) * 0.75); inset-inline-end: calc(var(--baf-rem) * 0.75); }
 
+/* A narrow form: the price goes under the text, which gets the whole width. */
+@container minpin-form (max-width: 360px) {
+  .list .service { flex-wrap: wrap; row-gap: calc(var(--baf-rem) * 0.25); }
+  .list .price { order: 1; flex-basis: 100%; justify-items: start; }
+}
+
 :global(.minpin-appointment-form[data-density='compact']) .service { padding: calc(var(--baf-rem) * 0.375) calc(var(--baf-rem) * 0.625); }
 :global(.minpin-appointment-form[data-density='compact']) .about { display: none; }
 :global(.minpin-appointment-form[data-density='compact']) .name { font-size: calc(var(--baf-rem) * 0.9375); }

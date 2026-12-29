@@ -26,6 +26,12 @@ class CustomerMatchService
     ) {
     }
 
+    /** The form of a number customers are matched by; null for one that is not a phone number. */
+    public function normalizePhone(?string $phone): ?string
+    {
+        return $this->phoneNormalizer->normalize($phone);
+    }
+
     /**
      * @param array{email?: ?string, phone?: ?string, phone_region?: string} $input
      */

@@ -32,7 +32,7 @@ interface BookingsSearchFieldProps {
 export function BookingsSearchField({
   value: externalValue,
   label = __('Search bookings', 'minpin'),
-  placeholder = __('Search bookings…', 'minpin'),
+  placeholder = __('Search…', 'minpin'),
   onChange,
   onFocusChange,
   _debounceMs = 300,

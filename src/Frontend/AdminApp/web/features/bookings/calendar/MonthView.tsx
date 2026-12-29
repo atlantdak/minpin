@@ -43,9 +43,11 @@ export function MonthView({ days, month, narrow, ...view }: Props) {
               {week.map(({ day, blocks, count }) => {
                 const title = formatDay(day, locale, { weekday: 'long', day: 'numeric', month: 'long' });
                 const special = datesOn(data.dates, day);
-                const notes = datesText(special);
+                const off = closedForAll(special) || data.nobody_works.includes(day);
+                const said = datesText(special);
+                const notes = off && said.length === 0 ? [__('Not working', 'minpin')] : said;
                 return (
-                  <td key={day} data-other={!day.startsWith(month) || undefined} data-closed={closedForAll(special) || undefined}>
+                  <td key={day} data-other={!day.startsWith(month) || undefined} data-off={off || undefined}>
                     <div className="cal-cell">
                       <button
                         type="button"

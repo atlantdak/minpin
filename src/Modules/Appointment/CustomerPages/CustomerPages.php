@@ -76,21 +76,24 @@ final class CustomerPages
 
     private function answerLink(): void
     {
+        // phpcs:disable WordPress.Security.NonceVerification -- A link from an email has no nonce: DirectLink checks the token of the booking, and only a POST changes anything.
         $link = DirectLink::fromQuery(wp_unslash($_GET));
         if ($link === null) {
             return;
         }
 
         LinkPageRenderer::protect();
-        $visit = $_GET['visit'] ?? 0;
+        $visit = is_scalar($_GET['visit'] ?? 0) ? absint($_GET['visit'] ?? 0) : 0;
+        // phpcs:enable WordPress.Security.NonceVerification
         LinkPageRenderer::send(
             (new DirectLinks($this->linked, $this->policy, $this->cancel(...), $this->settings, $this->view()))
-                ->answer($link, (string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'), is_scalar($visit) ? absint($visit) : 0),
+                ->answer($link, sanitize_key(wp_unslash($_SERVER['REQUEST_METHOD'] ?? 'GET')) === 'post' ? 'POST' : 'GET', $visit),
         );
     }
 
     private function cancel(int $id, string $uid): bool
     {
+        // phpcs:ignore WordPress.Security.NonceVerification -- The token of the booking was checked before: DirectLinks calls this for its own customer only.
         $sent   = wp_unslash($_POST);
         $reason = CancelReason::tryFrom(is_string($sent['reason'] ?? null) ? $sent['reason'] : '');
         $note   = is_string($sent['note'] ?? null) ? $sent['note'] : '';
@@ -121,6 +124,7 @@ final class CustomerPages
                 $this->bookings(),
             ))->aggregate($id)->netPaid,
             siteTimezone: static fn (): \DateTimeZone => new \DateTimeZone(SiteTimezone::name()),
+            locationAddress: fn (int $id): string => $id > 0 ? (string) ($this->findLocation)($id)?->getAddress() : '',
         );
     }
 

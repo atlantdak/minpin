@@ -26,6 +26,7 @@ final class BookingView
      * @param \Closure(int): float        $netPaid      booking id → paid minus refunded
      * @param \Closure(): \DateTimeZone   $siteTimezone
      * @param (\Closure(): \DateTimeImmutable)|null $now null → the current moment
+     * @param (\Closure(int): string)|null $locationAddress '' = none
      */
     public function __construct(
         private readonly \Closure $serviceName,
@@ -34,6 +35,7 @@ final class BookingView
         private readonly \Closure $netPaid,
         private readonly \Closure $siteTimezone,
         private readonly ?\Closure $now = null,
+        private readonly ?\Closure $locationAddress = null,
     ) {
     }
 
@@ -51,6 +53,14 @@ final class BookingView
             'cancel_reason' => (string) $booking->getCancellation()?->reasonForCustomer(),
             'extras'        => $this->extras($booking),
         ];
+    }
+
+    /** "1 July 2026, 09:00" on the clock of the site. */
+    public function moment(\DateTimeImmutable $moment): string
+    {
+        $local = $moment->setTimezone(($this->siteTimezone)());
+
+        return DateTimeFormatter::date($local) . ', ' . DateTimeFormatter::time($local);
     }
 
     /**
@@ -116,7 +126,7 @@ final class BookingView
                     : DateTimeFormatter::time($start) . ' – ' . DateTimeFormatter::time($end),
                 'service'  => ($this->serviceName)($visit->getServiceId()),
                 'employee' => ($this->employeeName)($visit->getEmployeeId()),
-                'location' => ($this->locationName)((int) $visit->getLocationId()),
+                'location' => $this->place($visit),
                 'clients'  => $visit->getCapacity(),
                 'calendar' => $links === null ? null : [
                     'google' => $links->google(),
@@ -144,8 +154,16 @@ final class BookingView
             $end,
             ($this->serviceName)($visit->getServiceId()),
             implode('. ', array_filter([($this->employeeName)($visit->getEmployeeId()), $clients])),
-            ($this->locationName)((int) $visit->getLocationId()),
+            $this->place($visit),
         );
+    }
+
+    /** "Downtown, 5 Main Street" */
+    private function place(Reservation $visit): string
+    {
+        $id = (int) $visit->getLocationId();
+
+        return implode(', ', array_filter([($this->locationName)($id), $this->locationAddress !== null ? ($this->locationAddress)($id) : ''], 'strlen'));
     }
 
     /** @return array{\DateTimeImmutable, \DateTimeImmutable} on the clock of the site */

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace MinPin\Core\Customers;
 
 use MinPin\Core\Contracts\DataStoreInterface;
+use MinPin\Core\Log;
 
 /** A customer outlives their WordPress account: only the link to it goes. */
 final class DeletedAccountUnlinker
@@ -33,7 +34,7 @@ final class DeletedAccountUnlinker
             }
         } catch (\RuntimeException $e) {
             // The user is already gone; an error page here would help nobody.
-            error_log('MinPin could not unlink the customer of a deleted user: ' . $e->getMessage());
+            Log::error('MinPin could not unlink the customer of a deleted user: ' . $e->getMessage());
         }
     }
 }

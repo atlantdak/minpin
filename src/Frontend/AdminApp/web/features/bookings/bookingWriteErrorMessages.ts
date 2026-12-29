@@ -20,6 +20,7 @@ function breakMessage(brk: BreakInfo | undefined): string {
 function refusalMessage(reason: ReservationRefusal, brk: BreakInfo | undefined): string {
   if (reason === 'schedule_break') return breakMessage(brk);
   if (reason === 'employee_not_for_service') return __('The chosen employee does not do this service. Choose another employee or service.', 'minpin');
+  if (reason === 'outside_hours') return __('The employee does not work at this time or at this location. Choose another time, or change the working hours first.', 'minpin');
   return __('This time is no longer available.', 'minpin');
 }
 

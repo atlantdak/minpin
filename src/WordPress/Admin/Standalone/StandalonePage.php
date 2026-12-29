@@ -32,7 +32,7 @@ final class StandalonePage
         $withNonce = fn (mixed $attributes): array => ['nonce' => $this->nonce] + (array) $attributes;
         add_filter('wp_script_attributes', $withNonce);
         add_filter('wp_inline_script_attributes', $withNonce);
-        $here = static fn (mixed $src): mixed => is_string($src) ? self::onThisOrigin($src, (string) ($_SERVER['HTTP_HOST'] ?? '')) : $src;
+        $here = static fn (mixed $src): mixed => is_string($src) ? self::onThisOrigin($src, sanitize_text_field(wp_unslash($_SERVER['HTTP_HOST'] ?? ''))) : $src;
         add_filter('style_loader_src', $here, 100);
         add_filter('script_loader_src', $here, 100);
 

@@ -315,6 +315,8 @@ export function PaymentCard({ booking, capabilities }: Props) {
           remainderCents={refundableCents(refundTarget, refunds)}
           methodLabel={paymentMethodLabel(refundTarget.gateway)}
           paidOn={formatDate(paymentInstant(refundTarget), timeZone, locale)}
+          isLastMoney={summary.paidCents - summary.refundedCents <= refundableCents(refundTarget, refunds)}
+          bookingStatus={booking.status}
           onClose={() => setRefundPaymentId(null)}
         />
       )}

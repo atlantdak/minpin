@@ -15,7 +15,7 @@ import React, { useRef } from 'react';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import type { AvailabilitySlot } from '@/features/bookings/availability-queries';
 import { hasStarted } from './visitWeek';
-import { utcIsoToSiteWallTime } from '@core/time/siteTime';
+import { siteClock, wallClock } from '@core/time/siteClock';
 
 interface Props {
   slots: AvailabilitySlot[];
@@ -33,17 +33,12 @@ function extractHHMM(isoUtc: string): string {
 }
 
 /**
- * Slot label: "HH:MM" of start_gmt in `timeZone` (the row's time zone). Without a zone, or when the
+ * Slot label: the time of start_gmt in `timeZone` (the row's time zone). Without a zone, or when the
  * conversion throws (a zone Intl rejects), the UTC "HH:MM" of the instant — a RangeError must not
  * escape render, where it would replace the whole admin with the error boundary's state.
  */
 function slotLabel(isoUtc: string, timeZone: string | undefined): string {
-  if (!timeZone) return extractHHMM(isoUtc);
-  try {
-    return utcIsoToSiteWallTime(isoUtc, timeZone).time;
-  } catch {
-    return extractHHMM(isoUtc);
-  }
+  return (timeZone && siteClock(isoUtc, timeZone)) || wallClock(extractHHMM(isoUtc));
 }
 
 export function AvailabilityPicker({ slots, selectedSlot, onSelect, timeZone }: Props) {

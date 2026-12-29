@@ -9,6 +9,7 @@ use MinPin\Core\ActivityLog\ActivityNote;
 use MinPin\Core\Contracts\HoldsMoney;
 use MinPin\Core\Database\TransactionRunner;
 use MinPin\Core\Enums\PaymentStatus;
+use MinPin\Core\Log;
 use MinPin\Core\Payments\GatewayRegistry;
 use MinPin\Core\Payments\GatewayRejectedException;
 use MinPin\Core\Payments\Payment;
@@ -97,7 +98,7 @@ class HeldPayments
                     ($this->warn)($fresh, $until);
                 }
             } catch (\Throwable $e) {
-                error_log(sprintf('MinPin: could not warn about the hold of payment %d: %s', (int) $payment->getId(), $e->getMessage()));
+                Log::error(sprintf('MinPin: could not warn about the hold of payment %d: %s', (int) $payment->getId(), $e->getMessage()));
             }
         }
     }
@@ -146,7 +147,7 @@ class HeldPayments
         try {
             $event = $call($gateway, $payment);
         } catch (GatewayRejectedException $e) {
-            error_log(sprintf('MinPin: the hold of payment %d was not changed: %s', $paymentId, $e->getMessage()));
+            Log::error(sprintf('MinPin: the hold of payment %d was not changed: %s', $paymentId, $e->getMessage()));
             $this->forgetRequest($payment);
 
             return ErrorFactory::custom(
@@ -155,7 +156,7 @@ class HeldPayments
                 502,
             );
         } catch (\Throwable $e) {
-            error_log(sprintf('MinPin: no answer about the hold of payment %d: %s', $paymentId, $e->getMessage()));
+            Log::error(sprintf('MinPin: no answer about the hold of payment %d: %s', $paymentId, $e->getMessage()));
 
             return ErrorFactory::custom('minpin_hold_unknown', __('The bank did not answer. Check this payment again in a few minutes before you repeat.', 'minpin'), 502, ['outcome_unknown' => true]);
         }

@@ -32,7 +32,7 @@ final class AddonList
                 ],
             ],
             'twilio_sms' => [
-                'name'        => __('Twilio SMS', 'minpin'),
+                'name'        => __('SMS with Twilio', 'minpin'),
                 'description' => __('Text messages that remind customers to come.', 'minpin'),
                 'points'      => [
                     __('Confirmations, reminders and cancellations', 'minpin'),
@@ -41,7 +41,7 @@ final class AddonList
                 ],
             ],
             'google_analytics' => [
-                'name'        => __('Google Analytics', 'minpin'),
+                'name'        => __('Booking tracking for Google Analytics', 'minpin'),
                 'description' => __('See where visitors leave the booking form.', 'minpin'),
                 'points'      => [
                     __('Every step of the form and the value of bookings', 'minpin'),
@@ -50,7 +50,7 @@ final class AddonList
                 ],
             ],
             'woocommerce' => [
-                'name'        => __('WooCommerce', 'minpin'),
+                'name'        => __('Checkout for WooCommerce', 'minpin'),
                 'description' => __('Take payments the way your store already does.', 'minpin'),
                 'points'      => [
                     __('Any online payment method of your store', 'minpin'),
@@ -68,7 +68,7 @@ final class AddonList
                 ],
             ],
             'square_payments' => [
-                'name'        => __('Square Payments', 'minpin'),
+                'name'        => __('Payments with Square', 'minpin'),
                 'description' => __('Card payments through Square, right in the booking form.', 'minpin'),
                 'points'      => [
                     __('Customers do not leave your website', 'minpin'),
@@ -77,7 +77,7 @@ final class AddonList
                 ],
             ],
             'monobank' => [
-                'name'        => __('Monobank', 'minpin'),
+                'name'        => __('Payments with monobank', 'minpin'),
                 'description' => __('Payments in hryvnia through plata by mono.', 'minpin'),
                 'points'      => [
                     __('Card, Apple Pay and Google Pay', 'minpin'),

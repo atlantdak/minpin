@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+// phpcs:disable WordPress.DB.DirectDatabaseQuery -- Our own tables, or the database server itself: WordPress has no functions for them.
+
 namespace MinPin;
 
 use MinPin\Core\ActivityLog\ActivityLogger;
@@ -64,7 +66,6 @@ use MinPin\WordPress\Capabilities\CoreCapabilitiesProvider;
 use MinPin\WordPress\Capabilities\CustomerAdminBar;
 use MinPin\WordPress\DataStore\WpDataStore;
 use MinPin\WordPress\Event\WpEventDispatcher;
-use MinPin\WordPress\I18n\TextDomain;
 use MinPin\WordPress\Preferences\UserPreferencesRepository;
 use MinPin\WordPress\Rest\EmbedResolver;
 use MinPin\WordPress\Rest\FieldsTrimmer;
@@ -218,7 +219,6 @@ class Plugin
 
         $this->booted = true;
 
-        TextDomain::register();
         add_action('deleted_user', (new DeletedAccountUnlinker($this->dataStore))->unlink(...));
 
         // Lazy schema upgrade on plugins_loaded (supports Multisite per-site upgrades)
@@ -365,6 +365,10 @@ class Plugin
      */
     public function onNewSite(\WP_Site $site): void
     {
+        // Active only on some sites of the network: the new one gets its tables when it is switched on there.
+        if (!isset(((array) get_site_option('active_sitewide_plugins', []))[plugin_basename(PLUGIN_FILE)])) {
+            return;
+        }
         switch_to_blog((int) $site->blog_id);
         $this->activateSite();
         restore_current_blog();

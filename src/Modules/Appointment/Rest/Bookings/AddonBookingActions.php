@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace MinPin\Modules\Appointment\Rest\Bookings;
 
 use MinPin\Core\Addons\AddonHook;
+use MinPin\Core\Log;
 use MinPin\Modules\Appointment\Entities\Booking;
 
 /**
@@ -32,7 +33,7 @@ final class AddonBookingActions
         foreach (AddonHook::read(self::FILTER) ?? [] as $name => $entry) {
             $title = is_array($entry) ? ($entry['title'] ?? null) : null;
             if (!is_string($title) || !is_callable($entry['items'] ?? null)) {
-                error_log('MinPin: ' . self::FILTER . " has a wrong entry \"{$name}\"");
+                Log::error('MinPin: ' . self::FILTER . " has a wrong entry \"{$name}\"");
                 continue;
             }
             try {

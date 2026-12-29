@@ -174,7 +174,7 @@ export function EmployeeAccountPanel({ employeeId, linkedUserId }: EmployeeAccou
         description={dialogText}
         footer={
           <>
-            <button type="button" className="btn btn--ghost" onClick={() => setPending(null)}>
+            <button type="button" className="btn btn--outline" onClick={() => setPending(null)}>
               {__('Cancel', 'minpin')}
             </button>
             <button type="button" className="btn btn--primary" onClick={confirm}>

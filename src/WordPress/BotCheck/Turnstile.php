@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace MinPin\WordPress\BotCheck;
 
 use MinPin\Core\Contracts\BotCheck;
+use MinPin\Core\Log;
 use MinPin\Core\Security\StoredSecret;
 
 /** Cloudflare Turnstile. Off until both keys are saved. */
@@ -87,7 +88,7 @@ final class Turnstile implements BotCheck
 
     private function letThrough(string $problem): bool
     {
-        error_log('MinPin: a booking was accepted without the Turnstile check: ' . $problem . '.');
+        Log::error('MinPin: a booking was accepted without the Turnstile check: ' . $problem . '.');
         set_transient(self::PROBLEM, $problem, DAY_IN_SECONDS);
 
         return true;

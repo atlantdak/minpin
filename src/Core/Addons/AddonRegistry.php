@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace MinPin\Core\Addons;
 
+use MinPin\Core\Log;
 use MinPin\WordPress\Brand\Brand;
 
 /** The add-ons that are switched on. Read when asked: they may be loaded before MinPin or after it. */
@@ -18,7 +19,7 @@ final class AddonRegistry
         foreach (AddonHook::read(self::FILTER) ?? [] as $id => $entry) {
             $addon = AddonHook::isName($id) && is_array($entry) ? self::addon((string) $id, $entry) : null;
             if ($addon === null) {
-                error_log(sprintf('MinPin: the add-on "%s" is described wrong in %s', $id, self::FILTER));
+                Log::error(sprintf('MinPin: the add-on "%s" is described wrong in %s', $id, self::FILTER));
                 continue;
             }
             $addons[$addon->id] = $addon;

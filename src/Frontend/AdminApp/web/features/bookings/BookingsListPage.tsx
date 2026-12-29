@@ -36,7 +36,7 @@ import {
   describeNoResults,
   isFilterSet,
   presetPatch,
-  SCHEDULED_STATUSES,
+  ON_THE_DAY_STATUSES,
   viewMatchesExactly,
   viewSummaryGroups,
   type AppliedChipsCtx,
@@ -323,12 +323,12 @@ export function BookingsListPage() {
   // Header subtitle counts: the total is a separate,
   // always-unfiltered count (never listData.totalItems, which reflects the active filters),
   // and "today" is the site-zone today range — both per_page:1 so we don't pay for rows.
-  // "Today" counts only visits still on the schedule (SCHEDULED_STATUSES), like the
+  // "Today" counts the visits of the day (ON_THE_DAY_STATUSES), like the
   // "Today's schedule" view and the Overview tile: cancellations are not visits.
   const totalCountQuery = useBookings({ per_page: 1 });
   // Memoized with `now`: the range is the same object until the day or the filters change.
   const todayRange = React.useMemo(() => whenRange('today', siteTimezone, now), [siteTimezone, now]);
-  const todayCountQuery = useBookings({ ...todayRange, status: SCHEDULED_STATUSES, per_page: 1 });
+  const todayCountQuery = useBookings({ ...todayRange, status: ON_THE_DAY_STATUSES, per_page: 1 });
 
   // The tabs' numbers come after the list, not before it. They describe the whole site, so they are
   // shown (and asked for) only while nothing else narrows the list. "Upcoming" is in the subtitle too.

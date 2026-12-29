@@ -15,8 +15,31 @@ final class ActivityStateRepository
 {
     private const META_KEY = 'minpin_activity_state';
 
-    /** @return array{read_before_gmt: ?string, read_keys: string[]} */
+    /**
+     * What a person has read. Until they mark everything read, the count starts on the day their
+     * account was made: a new colleague is not greeted by a month of somebody else's news.
+     *
+     * @return array{read_before_gmt: ?string, read_keys: string[]}
+     */
     public function getState(int $userId): array
+    {
+        $state = $this->storedState($userId);
+        $state['read_before_gmt'] ??= self::joinedGmt($userId);
+
+        return $state;
+    }
+
+    private static function joinedGmt(int $userId): ?string
+    {
+        $registered = \get_userdata($userId)->user_registered ?? '';
+
+        return is_string($registered) && preg_match('/^[1-9]\d{3}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/', $registered) === 1
+            ? str_replace(' ', 'T', $registered) . 'Z'
+            : null;
+    }
+
+    /** @return array{read_before_gmt: ?string, read_keys: string[]} */
+    private function storedState(int $userId): array
     {
         $raw = \get_user_meta($userId, self::META_KEY, true);
 

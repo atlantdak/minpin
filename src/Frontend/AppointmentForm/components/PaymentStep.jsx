@@ -117,6 +117,7 @@ export function PaymentStep({ settings, due, events, ...props }) {
               due={dueFor(gateway.id)}
               inFull={inFull}
               gateway={gateway}
+              isOnlyWay={gateways.length === 1 && amountChosen}
               onPhase={(next) => handlePhase(gateway, next)}
             />
           </div>

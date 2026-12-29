@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace MinPin\WordPress\Emails\Design;
 
-use MinPin\Modules\Appointment\Entities\Reservation;
 use MinPin\Modules\Appointment\Enums\BookingStatus;
 use MinPin\WordPress\Emails\CancelLinkInterface;
 use MinPin\WordPress\Emails\Email;
@@ -71,15 +70,14 @@ final class EmailRenderer
             && $this->cancelLink->worksFor($email->booking);
     }
 
-    /** The visit that starts first ends online cancelling. */
     private function cancelUntil(Email $email): ?string
     {
-        $starts = array_map(static fn (Reservation $visit): \DateTimeImmutable => $visit->getStart()->getLocal(), $email->visits);
+        $until = $this->cancelLink->until($email->visits);
 
-        return $starts === [] ? null : sprintf(
+        return $until === null ? null : sprintf(
             /* translators: %s: date and time. */
             __('Plans changed? You can cancel until %s.', 'minpin'),
-            html_entity_decode($this->format->dateTime(min($starts)), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
+            html_entity_decode($this->format->dateTime($until), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
         );
     }
 

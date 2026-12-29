@@ -22,6 +22,7 @@ import { useRoute, useSetRoute } from '@web/router/RouterProvider';
 import { SHELL_PHONE } from '@web/shell/breakpoints';
 import { BookingStatusEnum } from '@core/schemas/booking.schema';
 import { BookingsViewSwitch } from './BookingsViewSwitch';
+import { CalendarLegend } from './CalendarLegend';
 import { CalendarChips, CalendarFilters } from './CalendarFilters';
 import { daysOf, formatDay, isDay, minuteOf, spanTitle, step, wallTime, type CalendarSpan } from './calendarDates';
 import type { Block } from './calendarLayout';
@@ -150,6 +151,7 @@ export function CalendarPage() {
         {span === 'day' && <DayView {...view} day={day} phone={phone} who={who} onWho={(id) => go({ who: id ? String(id) : undefined })} />}
         {span === 'week' && <WeekView {...view} days={days} narrow={!wide} />}
         {span === 'month' && <MonthView {...view} days={days} month={day.slice(0, 7)} narrow={!wide} />}
+        <CalendarLegend visits={span === 'month' && !wide ? [] : data.visits} month={span === 'month'} hours={span === 'month' || (span === 'week' ? wide : !phone || who !== null)} />
         {opened && (
           <VisitCard
             block={opened.block}
@@ -196,7 +198,7 @@ export function CalendarPage() {
               </label>
               <Button variant="outline" size="control" iconOnly aria-label={__('Later', 'minpin')} onClick={() => go({ date: step(span, day, 1) })}><IconChevronRight size={18} /></Button>
             </div>
-            <Button variant="outline" size="control" className="cal-today" disabled={days.includes(today) && day === today} onClick={() => go({ date: undefined })}>{__('Today', 'minpin')}</Button>
+            <Button variant="outline" size="control" className="cal-today" onClick={() => go({ date: undefined })}>{__('Today', 'minpin')}</Button>
             <div className="cal-span">
               <Segmented
                 ariaLabel={__('Calendar view', 'minpin')}

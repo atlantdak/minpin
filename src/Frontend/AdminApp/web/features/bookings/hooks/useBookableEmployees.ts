@@ -6,6 +6,7 @@
 import { useMemo } from 'react';
 import type { EmployeeEntity } from '@core/schemas/employees.schema';
 import { PICKABLE } from '@core/queries/pickable';
+import type { ServiceEntity } from '@core/schemas/services.schema';
 import { useEmployees } from '@web/features/employees/employee-queries';
 import { useOptionalBootPayload } from '@web/providers/BootProvider';
 
@@ -27,4 +28,16 @@ export function useBookableEmployees(serviceId: number): {
     const items = scoped ? service.filter((e) => mine.some((m) => m.id === e.id)) : service;
     return { items, outOfReach: service.length > 0 && items.length === 0 };
   }, [service, mine, scoped]);
+}
+
+/** The services the viewer may book: for a scoped one, those their own people do. */
+export function useBookableServices(services: ServiceEntity[]): ServiceEntity[] {
+  const viewer = useOptionalBootPayload()?.viewer;
+  const scoped = viewer !== undefined && viewer.scoped !== false;
+  const mine = useEmployees({ context: 'edit', ...PICKABLE }, { enabled: scoped }).data?.items;
+
+  return useMemo(() => {
+    const done = new Set((scoped && mine ? mine : []).flatMap((e) => e.services ?? []));
+    return done.size > 0 ? services.filter((s) => done.has(s.id)) : services;
+  }, [services, mine, scoped]);
 }

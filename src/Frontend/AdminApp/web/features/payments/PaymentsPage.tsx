@@ -22,9 +22,10 @@ import { moneyToCents } from '@core/format/money';
 import { paymentQuery, usePayments, usePaymentSummary } from '@/features/payments/usePayments';
 import { PaymentStatusEnum } from '@core/schemas/payment.schema';
 import type { PaymentFilters, PaymentListItem } from '@core/schemas/paymentList.schema';
-import { formatSiteLongDate, utcIsoToSiteWallTime } from '@core/time/siteTime';
+import { formatSiteLongDate } from '@core/time/siteTime';
 import { PaymentTotals } from './PaymentTotals';
 import { DEFAULT_PERIOD, isPeriod, periodRange, PERIODS, type Period } from './paymentPeriod';
+import { siteClock } from '@core/time/siteClock';
 
 const SORTS = ['date-desc', 'date-asc', 'amount-desc', 'amount-asc', 'refunded-desc', 'customer-asc'] as const;
 type Sort = (typeof SORTS)[number];
@@ -97,7 +98,7 @@ export function PaymentsPage() {
     return at ? (
       <time dateTime={at} className="pay-when">
         <span>{formatSiteLongDate(at, timeZone, locale)}</span>
-        <span className="pay-when__time">{utcIsoToSiteWallTime(at, timeZone).time}</span>
+        <span className="pay-when__time">{siteClock(at, timeZone)}</span>
       </time>
     ) : '—';
   };

@@ -15,6 +15,7 @@ class BotChecks
 
     public function current(): ?BotCheck
     {
+        // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- The constant starts with minpin_.
         $check = apply_filters(self::FILTER, Turnstile::fromOptions());
 
         return $check instanceof BotCheck ? $check : null;

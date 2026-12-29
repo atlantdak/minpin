@@ -7,6 +7,7 @@ namespace MinPin\Core\ActivityLog;
 use MinPin\Modules\Appointment\Enums\BookingStatus;
 use MinPin\Modules\Appointment\Payments\Methods\PaymentMethods;
 use MinPin\WordPress\Emails\EmailCatalog;
+use MinPin\WordPress\Format\PriceFormatter;
 
 /**
  * What happened, as a code and its values. The log keeps these, and the words are chosen when the
@@ -123,6 +124,12 @@ final class ActivityNote implements \Stringable
             'payment_for_closed'        => $this->fill(__('Payment #%1$s of %2$s was received for a booking that is already closed (%3$s). Refund it, or restore the booking by hand.', 'minpin'), 'payment', 'amount', 'status'),
             /* translators: %1$s: payment gateway, %2$s: kind of the event, %3$s: amount, %4$s: payment number, %5$s: fields that differ. */
             'payment_mismatch'          => $this->fill(__('%1$s reported %2$s (%3$s) for payment #%4$s, but it does not match this payment (%5$s). Nothing was changed: check it at the gateway.', 'minpin'), 'gateway', 'event', 'amount', 'payment', 'fields'),
+            /* translators: %1$s: amount with the currency, %2$s: payment number. */
+            'refund_issued'             => $this->fill(__('%1$s of payment #%2$s was refunded.', 'minpin'), 'amount', 'payment'),
+            /* translators: %1$s: amount with the currency, %2$s: payment number. */
+            'refund_closed_booking'     => $this->fill(__('%1$s of payment #%2$s was refunded. Everything paid went back, so the booking became Refunded and its time is free.', 'minpin'), 'amount', 'payment'),
+            /* translators: %1$s: amount with the currency, %2$s: payment number. */
+            'refund_kept_booking'       => $this->fill(__('%1$s of payment #%2$s was refunded. Everything paid went back, but the booking was kept.', 'minpin'), 'amount', 'payment'),
             /* translators: %1$s: amount, %2$s: payment gateway. */
             'refunded_at_gateway'       => $this->fill(__('%1$s was refunded at %2$s, outside this site.', 'minpin'), 'amount', 'gateway'),
             /* translators: %1$s: amount, %2$s: payment gateway. */
@@ -152,15 +159,24 @@ final class ActivityNote implements \Stringable
         return vsprintf($text, array_map($this->value(...), $names));
     }
 
+    /** "25.00 EUR" of the log as the site writes prices. */
+    private static function price(string $amount): string
+    {
+        return preg_match('/^(-?\d+(?:\.\d+)?) ([A-Z]{3})$/D', $amount, $parts) === 1
+            ? PriceFormatter::text((float) $parts[1], PriceFormatter::inCurrency($parts[2]))
+            : $amount;
+    }
+
     private function value(string $name): string
     {
         $value = (string) ($this->params[$name] ?? '');
 
         return match ($name) {
             'email'  => (new EmailCatalog())->get($value)->label ?? $value,
-            'method' => PaymentMethods::nameOf($value),
+            'method', 'gateway' => PaymentMethods::nameOf($value),
             'status' => BookingStatus::tryFrom($value)?->label() ?? $value,
             'ends'   => $value !== '' ? (new \DateTimeImmutable($value, new \DateTimeZone('UTC')))->setTimezone(new \DateTimeZone(wp_timezone_string()))->format('Y-m-d H:i') : '',
+            'amount', 'held' => self::price($value),
             default  => $value,
         };
     }

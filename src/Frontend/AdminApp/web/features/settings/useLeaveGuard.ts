@@ -1,10 +1,8 @@
 // Leaving the settings screen with unsaved changes. While any section has
 // edits, the browser asks on tab close (`beforeunload`) and in-app navigation
-// (links, crumbs, the menu, ⌘K, the bell, section items) waits for the
+// (links, crumbs, the menu, ⌘K, the bell, section items, Back) waits for the
 // "Save your changes to …?" dialog. Moving between sections while the open
 // one is clean skips the guard (SettingsNav) — the other drafts stay in memory.
-// Known limit: the browser's Back/Forward (`popstate`) is not guarded — the
-// router has no hook for it; drafts survive it, and leaving the screen still asks.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useDirtyNavigation } from '@web/providers/DirtyNavigationContext';
 

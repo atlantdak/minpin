@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace MinPin\Modules\Appointment\Rest;
 
+use MinPin\Core\Exceptions\DuplicateKeyException;
+use MinPin\Modules\Appointment\Customers\UpcomingContacts;
 use MinPin\Core\Customers\Customer;
 use MinPin\Core\Customers\CustomerEraseServiceInterface;
 use MinPin\Core\Customers\CustomerExportServiceInterface;
@@ -53,6 +55,7 @@ class CustomersController extends AbstractWcStyleController
         /** Both serve a viewer who reads customers by location; without them such a viewer sees none. */
         private readonly ?BookingScopeSource $scope = null,
         private readonly ?ScopedCustomerRepository $scopedCustomers = null,
+        private readonly ?UpcomingContacts $upcomingContacts = null,
     ) {
         parent::__construct($pipeline, $capChecker);
     }
@@ -381,6 +384,10 @@ class CustomersController extends AbstractWcStyleController
         if ($refused !== null) {
             return $refused;
         }
+        $refused = self::refuseEmail($payload);
+        if ($refused !== null) {
+            return $refused;
+        }
         $email = isset($payload['email']) ? (string) $payload['email'] : null;
         $phone = isset($payload['phone']) ? (string) $payload['phone'] : null;
 
@@ -396,7 +403,11 @@ class CustomersController extends AbstractWcStyleController
         } else {
             $row = $this->buildCreatePayload($payload, $match);
             $customer = Customer::fromRow($row);
-            $this->innerRepo->save($customer);
+            try {
+                $this->innerRepo->save($customer);
+            } catch (DuplicateKeyException) {
+                return self::contactTaken();
+            }
         }
 
         $items = $this->pipeline([$this->serializer->toArray($customer, 'edit')], $request);
@@ -420,8 +431,22 @@ class CustomersController extends AbstractWcStyleController
         if ($refused !== null) {
             return $refused;
         }
+        $refused = self::refuseEmail($payload, (string) $customer->getEmail());
+        if ($refused !== null) {
+            return $refused;
+        }
+        $before = clone $customer;
         $this->applyWhitelistedUpdates($customer, $payload);
-        $this->innerRepo->save($customer);
+        if ($customer->getPhone() !== $before->getPhone() && $this->matchService !== null) {
+            // Bookings are matched by this form of the number: the old one must not stay behind.
+            $customer->setPhoneE164($this->matchService->normalizePhone($customer->getPhone()));
+        }
+        try {
+            $this->innerRepo->save($customer);
+        } catch (DuplicateKeyException) {
+            return self::contactTaken();
+        }
+        $this->upcomingContacts?->follow($before, $customer);
 
         $items = $this->pipeline([$this->serializer->toArray($customer, 'edit')], $request);
         return new WP_REST_Response($items[0] ?? [], 200);
@@ -510,6 +535,7 @@ class CustomersController extends AbstractWcStyleController
             'per_page' => ['type' => 'integer', 'default' => 10, 'minimum' => 1, 'maximum' => 100],
             'search'   => ['type' => 'string'],
             'include'  => ['type' => ['array', 'string'], 'items' => ['type' => 'integer']],
+            // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- Our own REST argument, not get_posts().
             'exclude'  => ['type' => ['array', 'string'], 'items' => ['type' => 'integer']],
             'orderby'  => ['type' => 'string', 'enum' => ['id', 'date_created_gmt', 'last_name']],
             'order'    => ['type' => 'string', 'enum' => ['asc', 'desc']],
@@ -543,6 +569,29 @@ class CustomersController extends AbstractWcStyleController
             'created_at'              => gmdate('Y-m-d H:i:s'),
             'updated_at'              => gmdate('Y-m-d H:i:s'),
         ];
+    }
+
+    /**
+     * An address nobody can write to is refused; one that was already there does not block the rest.
+     *
+     * @param array<string, mixed> $payload
+     */
+    private static function refuseEmail(array $payload, string $current = ''): ?\WP_Error
+    {
+        $email = trim((string) ($payload['email'] ?? ''));
+
+        return $email === '' || $email === $current || is_email($email)
+            ? null
+            : ErrorFactory::custom('minpin_invalid_email', __('Enter a valid email address.', 'minpin'), 400);
+    }
+
+    private static function contactTaken(): \WP_Error
+    {
+        return ErrorFactory::custom(
+            'minpin_customer_contact_taken',
+            __('Another customer already has this email or phone number.', 'minpin'),
+            409,
+        );
     }
 
     /** @param array<string, mixed> $payload */

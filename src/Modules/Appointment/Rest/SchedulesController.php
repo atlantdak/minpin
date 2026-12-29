@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace MinPin\Modules\Appointment\Rest;
 
 use MinPin\Core\DateTime\SiteClock;
+use MinPin\Core\Log;
 use MinPin\Modules\Appointment\Employees\ScheduleLockReadiness;
 use MinPin\Modules\Appointment\Entities\ScheduleEntry;
 use MinPin\Modules\Appointment\Repositories\ScheduleRepository;
@@ -261,7 +262,7 @@ class SchedulesController extends WP_REST_Controller
                 : $this->saveColleague($employeeId, $entries);
         } catch (\Throwable $e) {
             // A failed lock or delete rolled the transaction back.
-            error_log('MinPin schedule save failed: ' . $e->getMessage());
+            Log::error('MinPin schedule save failed: ' . $e->getMessage());
             return ScheduleAccess::notSaved();
         }
         if ($verdict instanceof WP_Error) {

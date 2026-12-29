@@ -10,6 +10,7 @@ use MinPin\Core\Contracts\DataStoreInterface;
 use MinPin\Core\Contracts\EntityInterface;
 use MinPin\Core\Contracts\RepositoryInterface;
 use MinPin\Core\Database\TransactionRunner;
+use MinPin\Core\Log;
 use MinPin\Modules\Appointment\Entities\Employee;
 use MinPin\Modules\Appointment\Entities\FormPreset;
 use MinPin\Modules\Appointment\Entities\Location;
@@ -110,7 +111,7 @@ final class SiteSetup
                 return $plan;
             });
         } catch (\Throwable $e) {
-            error_log('MinPin setup: ' . $e->getMessage());
+            Log::error('MinPin setup: ' . $e->getMessage());
             // The options were rolled back in the database, but not in the cache.
             foreach (['alloptions', 'notoptions', self::CURRENCY, self::PRESET] as $key) {
                 wp_cache_delete($key, 'options');

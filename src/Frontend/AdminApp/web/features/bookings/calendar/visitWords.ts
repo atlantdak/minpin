@@ -1,6 +1,6 @@
 // visitWords.ts — what the calendar says about a visit, on screen and to a screen reader.
 import { __, _n, sprintf } from '@wordpress/i18n';
-import { BOOKING_STATUS_META } from '@core/schemas/booking.schema';
+import { BOOKING_STATUS_META, type BookingStatus } from '@core/schemas/booking.schema';
 import { bookingStatusLabel, bookingStatusTone } from '@web/components/ui/bookingStatusTone';
 import { clockText } from './calendarDates';
 import { blockStatus, peopleIn, type Block } from './calendarLayout';
@@ -56,7 +56,10 @@ export function blockLabel(block: Block, names: Names, timeFormat: string): stri
 
 /** Colour and edge of a status: the edge tells it apart without the colour. */
 export function statusLook(block: Block): { 'data-tone': string; 'data-edge': string } {
-  const status = blockStatus(block);
+  return lookOf(blockStatus(block));
+}
+
+export function lookOf(status: BookingStatus): { 'data-tone': string; 'data-edge': string } {
   return { 'data-tone': bookingStatusTone(status), 'data-edge': status === 'cancelled' ? 'struck' : BOOKING_STATUS_META[status].borderStyle };
 }
 

@@ -12,6 +12,7 @@ import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 import type { ReservationDraft, ReservationEntity } from '@core/schemas/booking.schema';
 import { PICKABLE } from '@core/queries/pickable';
 import { termsFor } from '@core/catalog/terms';
+import type { ServiceEntity } from '@core/schemas/services.schema';
 import { useServices } from '@web/features/services/service-queries';
 import { useLocations } from '@web/features/locations/location-queries';
 import { useAvailability, type AvailabilitySlot } from '@/features/bookings/availability-queries';
@@ -22,7 +23,7 @@ import {
   useEmployeeLocations,
   worksAt,
 } from '@/features/bookings/employee-locations';
-import { useBookableEmployees } from './hooks/useBookableEmployees';
+import { useBookableEmployees, useBookableServices } from './hooks/useBookableEmployees';
 import { fitPeople, PeopleField, peopleRange, peopleText, visitPrice } from './PeopleField';
 import { AvailabilityPicker } from './AvailabilityPicker';
 import { Combobox } from '@web/components/ui/Combobox';
@@ -32,6 +33,7 @@ import { IconAlertCircle, IconGlobe } from '@web/components/ui/Icons';
 import { formatMinutes, reservationMinutes } from './bookingRowFormat';
 import { COMMON_TIMEZONES, slotWallTime } from './reservationFormat';
 import { __, sprintf } from '@wordpress/i18n';
+import { wallClock } from '@core/time/siteClock';
 
 /** What the editor hands over: a reservation draft plus its time zone and, for a picked free time, its instants. */
 export type ReservationEditorDraft = ReservationDraft & {
@@ -78,6 +80,7 @@ const COMPARED: ReadonlyArray<keyof Fields> = [
   'service_id', 'employee_id', 'location_id', 'date', 'start_time', 'end_time', 'timezone', 'capacity',
 ];
 
+const NO_SERVICES: ServiceEntity[] = [];
 const NO_TIME = { start_time: '', end_time: '', start_gmt: undefined, end_gmt: undefined };
 
 function hhmm(time: string | null | undefined): string {
@@ -187,7 +190,7 @@ export function ReservationEditor({
 
   // ── Lists ────────────────────────────────────────────────────────────────
   const { data: servicesPage } = useServices(PICKABLE);
-  const services = servicesPage?.items ?? [];
+  const services = useBookableServices(servicesPage?.items ?? NO_SERVICES);
   const service = fields.service_id > 0 ? services.find((s) => s.id === fields.service_id) : undefined;
   const fromInitial = (key: 'service_id' | 'employee_id' | 'location_id') =>
     initial !== undefined && !isNew && fields[key] !== null && fields[key] === initial[key];
@@ -325,7 +328,7 @@ export function ReservationEditor({
         {minutes !== null && (
           <p className="res-editor__ends">
             {fields.start_time !== '' && fields.end_time !== ''
-              ? sprintf(__('Ends at %1$s · %2$s', 'minpin'), fields.end_time, formatMinutes(minutes))
+              ? sprintf(__('Ends at %1$s · %2$s', 'minpin'), wallClock(fields.end_time), formatMinutes(minutes))
               : sprintf(__('Lasts %s', 'minpin'), formatMinutes(minutes))}
           </p>
         )}

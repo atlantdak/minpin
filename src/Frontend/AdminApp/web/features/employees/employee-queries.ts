@@ -18,7 +18,7 @@ import {
   useCalendarAction as _useCalendarAction,
 } from '@core/queries/useEmployeeCalendar';
 
-export function useEmployees(params: Record<string, string | number | boolean | undefined> = {}, options?: { keepRows?: boolean }) {
+export function useEmployees(params: Record<string, string | number | boolean | undefined> = {}, options?: { keepRows?: boolean; enabled?: boolean }) {
   return _useEmployees(useRestClient(), params, options);
 }
 

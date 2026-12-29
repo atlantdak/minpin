@@ -96,6 +96,17 @@ final class DirectLinks
                 $pageId,
             );
         }
+        if ($this->policy->isTooLate($booking)) {
+            return LinkAnswer::page(
+                $title,
+                self::text(sprintf(
+                    /* translators: %s: date and time. */
+                    __('This booking could be cancelled online until %s. To cancel it now, please contact us.', 'minpin'),
+                    $this->view->moment($this->policy->until($booking->getReservations())),
+                )),
+                $pageId,
+            );
+        }
         if (!$this->policy->allows($booking)) {
             return LinkAnswer::page($title, self::text(__('This booking can no longer be cancelled online. Please contact us.', 'minpin')), $pageId);
         }

@@ -67,7 +67,24 @@ class CustomerDirectory
     private function searchCriteria(string $term, array $filters): array
     {
         $criteria = $this->buildCriteria($filters);
+        $term  = trim($term);
+        $words = preg_split('/\s+/u', $term) ?: [];
+        // "Hugo Edwards" is a first and a last name, in either order; either may have several words.
+        $names = [];
+        for ($i = 1; $i < count($words) && $i <= 4; $i++) {
+            $head    = '%' . implode(' ', array_slice($words, 0, $i)) . '%';
+            $tail    = '%' . implode(' ', array_slice($words, $i)) . '%';
+            $names[] = ['first_name__like' => $head, 'last_name__like' => $tail];
+            $names[] = ['first_name__like' => $tail, 'last_name__like' => $head];
+        }
+        // A phone is found however it is spaced, here and in the record.
+        $digits = preg_replace('/\D/', '', $term) ?? '';
+        if (strlen($digits) >= 5 && preg_match('/^[\d\s()+.\/-]+$/', $term) === 1) {
+            $names[] = ['phone__like' => '%' . implode('%', str_split($digits)) . '%'];
+            $names[] = ['phone_e164__like' => '%' . $digits . '%'];
+        }
         $criteria['__or'] = [
+            ...$names,
             ['first_name__like' => '%' . $term . '%'],
             ['last_name__like'  => '%' . $term . '%'],
             ['email__like'      => '%' . $term . '%'],
